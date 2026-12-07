@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ChevronRight, MoonStar, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
@@ -57,10 +57,13 @@ export default function StationHome({ leads, articles, telemetry, toolsBase }: {
   const atlas = atlasSlugs.map(slug => articles.find(a => a.slug === slug)).filter((a): a is Story => Boolean(a));
   const picks = atlas.length ? atlas : leads;
   const active = instruments[instrument];
+  const viewer = useRef<HTMLDialogElement>(null);
   const [category,setCategory] = useState("all");
   const [limit,setLimit] = useState(6);
   const lead = picks[index] ?? picks[0];
   const uranus = lead?.slug === uranusStory;
+  const photo = uranus ? "https://science.nasa.gov/wp-content/uploads/2024/05/webb-stsci-01hhfp5g5bxsc5m7dx6dg9yxmb.png?w=1120" : lead?.image;
+  const credit = lead?.slug === atlasSlugs[0] ? "NSF NOIRLab / DECam / CTIO" : uranus ? "NASA, ESA, CSA, STScI" : lead?.slug === atlasSlugs[2] ? "NASA / JPL-Caltech / MSSS" : "";
   const date = (value:string) => new Date(value).toLocaleDateString("pl-PL",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Warsaw"});
   const sections = Array.from(new Set(articles.map(a=>a.category)));
   const filtered = articles.filter(a=>category === "all" || a.category === category);
@@ -68,13 +71,20 @@ export default function StationHome({ leads, articles, telemetry, toolsBase }: {
     <div className={css.wrap}>
       <div className={css.edition}>
         {lead && <section className={css.atlas} aria-label="Atlas kosmosu">
-          <div className={css.atlasImage}><CoverImage key={lead.slug} src={uranus ? "https://science.nasa.gov/wp-content/uploads/2024/05/webb-stsci-01hhfp5g5bxsc5m7dx6dg9yxmb.png?w=1120" : lead.image} alt="" fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
+          <div className={css.atlasImage}><CoverImage key={lead.slug} src={photo || lead.image} alt="" fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
           <div className={css.atlasTop}><span>Atlas kosmosu</span><div aria-label="Wybór obiektu">{picks.map((item,i)=><button type="button" key={item.slug} aria-pressed={i===index} onClick={()=>setIndex(i)}>{["M104","Uran","Mars"][atlasSlugs.indexOf(item.slug)] || getCategoryInfo(item.category).label}</button>)}</div></div>
           <div className={css.atlasBody} aria-live="polite"><p className={css.eyebrow}>{getCategoryInfo(lead.category).label}</p>
           <h1><Link href={`/aktualnosci/${lead.slug}`}>{lead.slug===atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Księżyce Urana" : lead.slug===atlasSlugs[2] ? "Ślady życia na Marsie?" : lead.title}</Link></h1>
           <p className={css.deck}>{lead.title}</p>
           <Link className={css.read} href={`/aktualnosci/${lead.slug}`}>Czytaj artykuł <ArrowRight size={17}/></Link>
           </div>
+          <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
+            <span>{credit}</span><button type="button" onClick={()=>viewer.current?.showModal()} className="rounded-full border border-white/40 px-3 py-1.5">Powiększ zdjęcie</button>
+          </div>
+          <dialog ref={viewer} aria-label="Powiększone zdjęcie" className="fixed inset-0 m-auto w-[94vw] max-w-[1400px] rounded-xl bg-[#131017] p-4 text-white backdrop:bg-black/85">
+            <div className="relative h-[70vh]"><CoverImage src={photo || lead.image} alt={lead.title} fill sizes="94vw" fallbackCategory={lead.category} fallbackSeed={lead.slug} className="object-contain"/></div>
+            <div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs">{credit}</span><button type="button" onClick={()=>viewer.current?.close()} className="rounded-full bg-[#eedcf2] px-4 py-2 text-sm text-[#221828]">Zamknij</button></div>
+          </dialog>
         </section>}
         <aside className={css.digest} aria-label="Najnowsze artykuły"><h2>Najnowsze</h2>{articles.filter(a=>a.slug!==lead?.slug).slice(0,3).map(a=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link>)}<Link className={css.archive} href="/aktualnosci">Archiwum artykułów <ArrowRight size={17}/></Link></aside>
       </div>
