@@ -91,11 +91,15 @@ export function buildHomepageDerived(
 /** Single homepage data fetch — shared by page shell (LCP preload) and ContentGrid. */
 export async function loadHomepageContent(): Promise<HomepageContent> {
   const weekTopicConfig = getWeekTopicConfig();
-  const [allPublished, cmsHeroSlides, cmsWeekTopicSlides] = await Promise.all([
+  const [published, cmsHeroSlides, cmsWeekTopicSlides] = await Promise.all([
     getHomepageArticles(HOMEPAGE_POOL_LIMIT),
     getHeroSlideArticles(),
     getWeekTopicSlideArticles(),
   ]);
+  const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
+  const allPublished = offlinePreview && published.length === 0
+    ? (await import("./preview-articles")).default
+    : published;
   return {
     allPublished,
     derived: buildHomepageDerived(
