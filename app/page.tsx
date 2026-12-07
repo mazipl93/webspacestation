@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import ContentGrid from "@/components/sections/ContentGrid";
+import StationHome from "@/components/home/StationHome";
+import HomepageOpsStrip from "@/components/sections/HomepageOpsStrip";
+import type { NewsArticle } from "@/types";
 import { loadHomepageContent } from "@/lib/home/homepage-content";
-import {
-  buildHeroLcpPreloadHref,
-  getHeroPreconnectOrigin,
-} from "@/lib/home/hero-lcp";
 import { getSiteUrl } from "@/lib/site-url";
 import { getPageKeywords } from "@/lib/seo/page-og-registry";
 import { getPageOgImageForPath } from "@/lib/seo/site-og";
@@ -51,32 +49,22 @@ export const metadata: Metadata = {
 // On-demand revalidatePath("/") on publish; ISR aligned with department pages (300 s).
 export const revalidate = 300;
 
-export default async function HomePage() {
-  const homepage = await loadHomepageContent();
-  const heroImage = homepage.derived.heroSlides[0]?.image;
-  const lcpPreloadHref = buildHeroLcpPreloadHref(heroImage);
-  const lcpPreconnect = getHeroPreconnectOrigin(heroImage);
+function card({ title, slug, image, category, publishedAt }: NewsArticle) {
+  return { title, slug, image, category, publishedAt };
+}
 
+export default async function HomePage() {
+  const { derived, allPublished } = await loadHomepageContent();
+  const leads = Array.from(new Map([...derived.heroSlides, ...derived.latest].map(a => [a.slug, a])).values()).slice(0, 4);
+  const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (
     <>
-      {lcpPreconnect ? (
-        <link
-          rel="preconnect"
-          href={lcpPreconnect}
-          crossOrigin="anonymous"
-        />
-      ) : null}
-      {lcpPreloadHref ? (
-        <link
-          rel="preload"
-          as="image"
-          href={lcpPreloadHref}
-          fetchPriority="high"
-        />
-      ) : null}
       <Navbar />
       <main className="relative z-[1]">
-        <ContentGrid homepage={homepage} />
+        <StationHome leads={leads.map(card)} articles={allPublished.map(card)}
+          toolsBase={offlinePreview ? "https://webspacestation.pl" : ""}
+          telemetry={offlinePreview ? null : <details className="mt-4"><summary className="cursor-pointer text-sm text-text-secondary">Dane i pomiary</summary><HomepageOpsStrip /></details>}
+        />
       </main>
       <Footer />
     </>
