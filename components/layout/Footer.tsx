@@ -2,8 +2,6 @@ import Link from "next/link";
 import WssLogo from "@/components/brand/WssLogo";
 import CookieSettingsButton from "@/components/consent/CookieSettingsButton";
 import SocialFollowStrip from "@/components/social/SocialFollowStrip";
-import { cn } from "@/lib/cn";
-import { SITE_CONTAINER } from "@/lib/site-layout";
 import { WSS_SOCIAL_SECONDARY } from "@/lib/social/wss-social-links";
 
 const FOOTER_NAV = {
@@ -51,115 +49,15 @@ const FOOTER_LEGAL = [
 ] as const;
 
 export default function Footer() {
-  return (
-    <footer className="relative mt-14 overflow-hidden border-t border-hairline">
-      {/* Kotwica wizualna — pas nad treścią stopki */}
-      <div
-        aria-hidden
-        className="h-[3px] w-full"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, #2f6dff 18%, #22d3ee 50%, #2f6dff 82%, transparent 100%)",
-        }}
-      />
-
-      <div
-        className="relative"
-        style={{
-          background:
-            "radial-gradient(ellipse 70% 120% at 0% 0%, rgba(47,109,255,0.14) 0%, transparent 55%), radial-gradient(ellipse 50% 80% at 100% 100%, rgba(34,211,238,0.06) 0%, transparent 50%), linear-gradient(180deg, #0a0f18 0%, #060910 100%)",
-        }}
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 top-0 h-64 w-64 rounded-full opacity-30 blur-3xl"
-          style={{ background: "rgba(47,109,255,0.35)" }}
-        />
-
-        <div className={cn(SITE_CONTAINER, "relative py-10 sm:py-12")}>
-          <div className="card-surface editorial-surface overflow-hidden rounded-2xl border border-hairline">
-            <div className="grid grid-cols-1 gap-0 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
-              {/* Punkt zaczepienia — marka */}
-              <div className="relative border-b border-hairline-faint bg-[#0c111a] px-6 py-8 sm:px-8 lg:border-b-0 lg:border-r">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 left-0 w-[3px]"
-                  style={{
-                    background:
-                      "linear-gradient(180deg, #2f6dff 0%, #22d3ee 55%, transparent 100%)",
-                  }}
-                />
-                <WssLogo
-                  asLink
-                  height={120}
-                  className="rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-cyan"
-                />
-                <p className="mt-5 text-[13px] leading-relaxed text-text-secondary">
-                  Polski portal o kosmosie, astronomii i technologiach
-                  kosmicznych. Newsy, misje i odkrycia.
-                </p>
-                <SocialFollowStrip variant="footer" />
-              </div>
-
-              {/* Mapa linków — zwarte kolumny */}
-              <div className="px-6 py-8 sm:px-8">
-                <nav aria-label="Nawigacja w stopce">
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4 sm:gap-x-8">
-                    {Object.entries(FOOTER_NAV).map(([title, links]) => (
-                      <div key={title}>
-                        <h4 className="mb-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-text-tertiary">
-                          <span
-                            className="h-3 w-[2px] shrink-0 rounded-full bg-accent-cyan/80"
-                            aria-hidden
-                          />
-                          {title}
-                        </h4>
-                        <ul className="space-y-1.5">
-                          {links.map((link) => (
-                            <li key={link.href}>
-                              <Link
-                                href={link.href}
-                                className="inline-flex min-h-[32px] items-center text-[13px] text-text-secondary transition-colors hover:text-accent-cyan"
-                                {...(link.href.startsWith("http") || link.href === "/zorza"
-                                  ? {
-                                      target: "_blank",
-                                      rel: "noopener noreferrer",
-                                    }
-                                  : {})}
-                              >
-                                {link.label}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                </nav>
-              </div>
-            </div>
-          </div>
-
-          {/* Dolny pasek — jedna linia, bez pustego rozwodu */}
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <p className="text-[12px] text-text-muted">
-              © 2026 Web Space Station · Wszelkie prawa zastrzeżone
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {FOOTER_LEGAL.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-[12px] text-text-tertiary transition-colors hover:text-text-primary"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <CookieSettingsButton className="text-[12px] text-text-tertiary transition-colors hover:text-text-primary" />
-            </div>
-          </div>
-        </div>
+  return <footer className="relative bg-[#201923] px-5 py-10 text-[#e4dbe8] sm:px-10">
+    <div className="mx-auto max-w-[1500px]">
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[#504251] pb-6">
+        <WssLogo asLink height={60} /><SocialFollowStrip variant="footer" />
       </div>
-    </footer>
-  );
+      <nav aria-label="Nawigacja w stopce" className="grid grid-cols-2 gap-6 py-7 md:grid-cols-4">
+        {Object.entries(FOOTER_NAV).map(([name,links]) => <section key={name}><h2 className="mb-3 text-lg font-semibold">{name}</h2><ul className="space-y-2">{links.map(link => <li key={link.href}><Link className="text-sm text-[#c8bdcd] hover:text-white" href={link.href}>{link.label}</Link></li>)}</ul></section>)}
+      </nav>
+      <div className="flex flex-wrap items-center gap-4 border-t border-[#504251] pt-5 text-xs"><span>© Web Space Station</span>{FOOTER_LEGAL.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}<CookieSettingsButton className="text-xs" /></div>
+    </div>
+  </footer>;
 }

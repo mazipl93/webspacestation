@@ -116,6 +116,14 @@ export function toNewsArticle(a: ArticleWithRelations | ArticleListItem): NewsAr
   };
 }
 
+const previewEdition = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
+async function previewPage(page: number, pageSize: number, category?: string): Promise<PaginatedNewsArticles> {
+  const { default: edition } = await import("@/lib/home/preview-articles");
+  const pool = category ? edition.filter(a => a.category === category) : edition;
+  const start = (page - 1) * pageSize;
+  return { items: pool.slice(start, start + pageSize), page, pageSize, total: pool.length, totalPages: Math.ceil(pool.length / pageSize) };
+}
+
 export async function getAllArticles(): Promise<NewsArticle[]> {
   const articles = await getPublishedArticles();
   return articles.map(toNewsArticle);
@@ -195,6 +203,7 @@ export async function getLatestArticlesPage(
   pageSize = ARTICLE_FEED_PAGE_SIZE,
   options: PublishedReadOptions = {},
 ): Promise<PaginatedNewsArticles> {
+  if (previewEdition) return previewPage(page, pageSize);
   const result = await dbGetPublishedArticlesPage(page, pageSize, options);
   return mapPaginatedArticles(result);
 }
@@ -216,6 +225,7 @@ export async function getArticlesByCategoryPage(
   pageSize = ARTICLE_FEED_PAGE_SIZE,
   options: PublishedReadOptions = {},
 ): Promise<PaginatedNewsArticles> {
+  if (previewEdition) return previewPage(page, pageSize, category);
   const result = await dbGetArticlesByCategoryPage(
     category,
     page,
@@ -238,6 +248,15 @@ export type ArticlePageResolve =
 export async function resolveArticlePage(
   slug: string,
 ): Promise<ArticlePageResolve> {
+  if (previewEdition) {
+    const [{ default: cards }, { default: bodies }] = await Promise.all([
+      import("@/lib/home/preview-articles"), import("@/lib/home/preview-bodies"),
+    ]);
+    const card = cards.find(a => a.slug === slug);
+    const body = bodies[slug];
+    if (card && body) return { kind: "article", article: { ...card, ...body } };
+    return { kind: "not-found" };
+  }
   const article = await getPublishedArticleBySlug(slug);
   if (article) {
     return { kind: "article", article: toNewsArticle(article) };

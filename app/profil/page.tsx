@@ -23,7 +23,7 @@ export default async function ProfilePage() {
   return (
     <>
       <Navbar />
-      <main>
+      <main className="wss-account">
         <ProfileClient />
       </main>
       <Footer />

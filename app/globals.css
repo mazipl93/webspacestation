@@ -4442,3 +4442,14 @@ html[data-portal-theme] .ops-map-pin-detail--overlay .ops-map-pin-detail__desc {
   color: rgb(255 255 255 / 0.92);
   pointer-events: none;
 }
+
+/* Shared reader surfaces */
+.wss-reader,.wss-listing,.wss-account{background:#151219;color:#f5eef3;--accent-cyan:#ebbea9;--accent-blue:#9763a6}
+.wss-reader>div:first-child{background:#19151c;border-color:#554452}
+.wss-reader h1,.wss-listing h1,.wss-account h1{font-family:var(--font-wss-control-loaded),system-ui,sans-serif;letter-spacing:-.04em!important;line-height:1.04!important}
+.wss-listing h1{font-size:clamp(44px,6.8vw,98px)!important}
+.wss-reader #article-body{max-width:76ch;margin-inline:auto}
+.wss-reader #article-body p{font-size:clamp(17px,1.3vw,20px);line-height:1.75;color:#e2dbe3}
+.wss-reader .article-panel,.wss-listing .card-surface,.wss-account .card-surface{background:#26202b;border-color:#554653}
+.wss-account{background:radial-gradient(ellipse at 75% 20%,#3f304b,transparent 58%),#161319}
+.wss-account h1{font-size:clamp(38px,5vw,62px)!important}

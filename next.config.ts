@@ -6,15 +6,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react"],
   },
   async redirects() {
-    const previewArchive = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL
-      ? ["/aktualnosci/:path*", "/astronomia", "/misje", "/nauka", "/technologie", "/iss", "/ziemia-z-kosmosu"].map(source => ({
-          source,
-          destination: `https://webspacestation.pl${source}`,
-          permanent: false,
-        }))
-      : [];
     return [
-      ...previewArchive,
       {
         source: "/index",
         destination: "/",

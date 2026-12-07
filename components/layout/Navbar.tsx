@@ -22,26 +22,14 @@ import {
   NAV_OVERLAY_PANEL_STYLE,
 } from "@/lib/ui/nav-overlay-panel";
 import {
-  NAV_DESKTOP_ACTIONS,
-  NAV_DESKTOP_TRACK,
-  navTrackLinkClass,
-} from "@/lib/ui/nav-desktop";
-import {
-  NAV_CATEGORY_LINKS,
   NAV_MOBILE_SECTIONS,
-  NAV_MORE_LINKS,
   NAV_PRIMARY_LINKS,
-  NAV_HUB_LINKS,
   navLinkAccent,
 } from "@/lib/ui/nav-menu-config";
 import {
-  NavDropdownMenu,
-  NavMenuItem,
-  NavMenuSectionLabel,
   NavMobileAccordion,
 } from "@/components/layout/NavMenuPrimitives";
 import SocialIconLinks from "@/components/social/SocialIconLinks";
-import SocialMobileRail from "@/components/social/SocialMobileRail";
 
 const NAV_ICON_BTN =
   "flex h-11 w-11 items-center justify-center rounded-lg transition-colors duration-200 lg:h-8 lg:w-8";
@@ -75,8 +63,8 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 export default function Navbar() {
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [categoriesOpen, setCategoriesOpen] = useState(false);
+
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileMounted, setMobileMounted] = useState(false);
   const [mobileShown, setMobileShown] = useState(false);
@@ -170,8 +158,8 @@ export default function Navbar() {
   }
 
   useEffect(() => {
-    setMoreOpen(false);
-    setCategoriesOpen(false);
+
+
     setNotificationsOpen(false);
     setMobileOpen(false);
   }, [pathname]);
@@ -203,8 +191,8 @@ export default function Navbar() {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setMoreOpen(false);
-        setCategoriesOpen(false);
+
+
         setMobileOpen(false);
       }
     }
@@ -279,103 +267,16 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className="wss-nav-bar"
+        className="border-b border-[#574653] bg-[#19151cf5] backdrop-blur-xl"
         data-scrolled={scrolled ? "true" : "false"}
       >
-        <div className={cn(SITE_CONTAINER, "flex h-28 items-center gap-3 sm:gap-4")}>
-          <WssLogo asLink height={68} className="shrink-0 overflow-visible" />
+        <div className={cn(SITE_CONTAINER, "flex h-[66px] items-center gap-2 sm:h-[76px] sm:gap-4")}>
+          <WssLogo asLink height={48} className="shrink-0 overflow-visible" />
 
-          <span
-            aria-hidden
-            className="hidden h-7 w-px shrink-0 bg-white/[0.08] lg:block"
-          />
-
-          {/* Desktop — pill track (wyśrodkowany) */}
-          <nav
-            className="hidden min-w-0 flex-1 justify-center lg:flex"
-            aria-label="Główne menu"
-          >
-            <div className={NAV_DESKTOP_TRACK}>
-              {NAV_PRIMARY_LINKS.map((link) => {
-                const active = isActive(link.href);
-                const accent = navLinkAccent(link);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    className={navTrackLinkClass(active)}
-                  >
-                    {link.label}
-                    {active ? (
-                      <span
-                        aria-hidden
-                        className="absolute inset-x-2 bottom-0.5 h-0.5 rounded-full"
-                        style={{ background: accent }}
-                      />
-                    ) : null}
-                  </Link>
-                );
-              })}
-
-              <NavDropdownMenu
-                label="Kategorie"
-                open={categoriesOpen}
-                onToggle={() => {
-                  setCategoriesOpen((v) => !v);
-                  setMoreOpen(false);
-                }}
-                onClose={() => setCategoriesOpen(false)}
-                active={
-                  NAV_CATEGORY_LINKS.some((l) => isActive(l.href)) ||
-                  NAV_HUB_LINKS.some((l) => isActive(l.href))
-                }
-                panelWidth="w-[min(100vw-2rem,19rem)]"
-              >
-                <NavMenuSectionLabel>Działy tematyczne</NavMenuSectionLabel>
-                {NAV_CATEGORY_LINKS.map((link, i) => (
-                  <NavMenuItem
-                    key={link.href}
-                    link={link}
-                    index={i}
-                    onSelect={() => setCategoriesOpen(false)}
-                  />
-                ))}
-                <NavMenuSectionLabel>Przewodniki</NavMenuSectionLabel>
-                {NAV_HUB_LINKS.map((link, i) => (
-                  <NavMenuItem
-                    key={link.href}
-                    link={link}
-                    index={NAV_CATEGORY_LINKS.length + i}
-                    onSelect={() => setCategoriesOpen(false)}
-                  />
-                ))}
-              </NavDropdownMenu>
-
-              <NavDropdownMenu
-                label="Więcej"
-                open={moreOpen}
-                onToggle={() => {
-                  setMoreOpen((v) => !v);
-                  setCategoriesOpen(false);
-                }}
-                onClose={() => setMoreOpen(false)}
-                active={NAV_MORE_LINKS.some((l) => isActive(l.href))}
-                panelWidth="w-[min(100vw-2rem,19rem)]"
-              >
-                <NavMenuSectionLabel>Odkrywaj WSS</NavMenuSectionLabel>
-                {NAV_MORE_LINKS.map((link, i) => (
-                  <NavMenuItem
-                    key={link.href}
-                    link={link}
-                    index={i}
-                    onSelect={() => setMoreOpen(false)}
-                  />
-                ))}
-              </NavDropdownMenu>
-            </div>
+          <nav aria-label="Główne menu" className="hidden min-w-0 flex-1 items-center gap-6 pl-6 xl:flex">
+            {NAV_PRIMARY_LINKS.map(link => <Link key={link.href} aria-current={isActive(link.href) ? "page" : undefined} href={link.href} className="text-sm font-semibold text-[#e2d9e7] hover:text-[#ffbd9c]">{link.label}</Link>)}
           </nav>
-
-          <div className={cn("ml-auto flex shrink-0 items-center gap-2", NAV_DESKTOP_ACTIONS)}>
+          <div className="ml-auto flex items-center gap-1">
             <div className="relative">
               <button
                 aria-label="Szukaj"
@@ -514,7 +415,7 @@ export default function Navbar() {
               />
             </div>
 
-            <SocialIconLinks layout="inline" tone="nav" />
+            
 
             {authLoading ? (
               <div
@@ -535,7 +436,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href={loginHref}
-                  className="hidden items-center rounded-lg bg-accent-blue px-3 py-1.5 text-[12px] font-semibold text-white transition-all hover:bg-accent-blue-hover active:scale-[0.98] sm:flex"
+                  className="hidden items-center rounded-full bg-[#eedcf2] px-4 py-2 text-[12px] font-semibold text-[#221828] hover:bg-white sm:flex"
                 >
                   Zaloguj
                 </Link>
@@ -543,9 +444,9 @@ export default function Navbar() {
             )}
 
             <button
-              aria-label="Menu"
+              aria-label="Menu" aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((v) => !v)}
-              className={cn(NAV_ICON_BTN, "text-text-secondary hover:bg-white/[0.06] hover:text-text-primary lg:hidden")}
+              className={cn(NAV_ICON_BTN, "text-text-secondary hover:bg-white/[0.06] hover:text-text-primary")}
             >
               {mobileOpen ? <X className={NAV_ICON_CLASS} /> : <Menu className={NAV_ICON_CLASS} />}
             </button>
@@ -558,7 +459,7 @@ export default function Navbar() {
         <>
           <div
             className={cn(
-              "fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 ease-out lg:hidden",
+              "fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 ease-out",
               mobileShown ? "opacity-100" : "opacity-0"
             )}
             onClick={closeMobileNav}
@@ -566,7 +467,7 @@ export default function Navbar() {
           />
           <div
             className={cn(
-              "relative z-[45] border-b border-hairline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+              "relative z-[45] ml-auto max-w-[500px] border-b border-hairline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
               mobileShown
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none -translate-y-3 opacity-0"
@@ -629,7 +530,7 @@ export default function Navbar() {
                 />
               ))}
 
-              <div className="mt-4 border-t border-hairline-faint pt-4 lg:hidden">
+              <div className="mt-4 border-t border-hairline-faint pt-4">
                 <SocialIconLinks layout="drawer" size="md" tone="nav" />
               </div>
 
@@ -684,9 +585,6 @@ export default function Navbar() {
         </>
       ) : null}
 
-      <SocialMobileRail
-        suppressed={mobileOpen || searchOpen || notificationsOpen}
-      />
     </header>
   );
 }

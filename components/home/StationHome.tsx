@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ChevronLeft, ChevronRight, MoonStar, Radio, Rocket, Satellite } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronRight, MoonStar, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
@@ -52,29 +52,36 @@ function SkyPlanner() {
 
 export default function StationHome({ leads, articles, telemetry, toolsBase }: { leads: Story[]; articles: Story[]; telemetry: ReactNode; toolsBase: string }) {
   const [index,setIndex] = useState(0);
+  const [instrument,setInstrument] = useState(0);
+  const atlasSlugs = ["galaktyka-sombrero-decam-nowe-zdjecie-2026", uranusStory, "perseverance-wegiel-organiczny-mars-biosygnatura"];
+  const atlas = atlasSlugs.map(slug => articles.find(a => a.slug === slug)).filter((a): a is Story => Boolean(a));
+  const picks = atlas.length ? atlas : leads;
+  const active = instruments[instrument];
   const [category,setCategory] = useState("all");
   const [limit,setLimit] = useState(6);
-  const lead = leads[index] ?? leads[0];
+  const lead = picks[index] ?? picks[0];
   const uranus = lead?.slug === uranusStory;
   const date = (value:string) => new Date(value).toLocaleDateString("pl-PL",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Warsaw"});
   const sections = Array.from(new Set(articles.map(a=>a.category)));
   const filtered = articles.filter(a=>category === "all" || a.category === category);
   return <div className={css.station}>
     <div className={css.wrap}>
-      {lead && <section className={css.feature} aria-label="Wyróżnione artykuły">
-        <div className={css.photo}><CoverImage key={lead.slug} src={uranus ? "https://science.nasa.gov/wp-content/uploads/2024/05/webb-stsci-01hhfp5g5bxsc5m7dx6dg9yxmb.png?w=1120" : lead.image} alt={uranus ? "Uran i jego pierścienie w podczerwieni" : ""} fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 700px) 100vw, 58vw" className={uranus ? css.planet : css.cover}/>
-          {uranus && <a className={css.credit} href="https://science.nasa.gov/solar-system/resources/resource-packages/ice-giant-resources/">JWST / NASA, ESA, CSA, STScI</a>}
-        </div>
-        <div className={css.lead} aria-live="polite"><p className={css.eyebrow}>{getCategoryInfo(lead.category).label} <span> / </span> {date(lead.publishedAt)}</p>
-          <h1><Link href={`/aktualnosci/${lead.slug}`}>{uranus ? "Skąd na księżycach Urana bierze się dwutlenek węgla?" : lead.title}</Link></h1>
+      <div className={css.edition}>
+        {lead && <section className={css.atlas} aria-label="Atlas kosmosu">
+          <div className={css.atlasImage}><CoverImage key={lead.slug} src={uranus ? "https://science.nasa.gov/wp-content/uploads/2024/05/webb-stsci-01hhfp5g5bxsc5m7dx6dg9yxmb.png?w=1120" : lead.image} alt="" fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
+          <div className={css.atlasTop}><span>Atlas kosmosu</span><div aria-label="Wybór obiektu">{picks.map((item,i)=><button type="button" key={item.slug} aria-pressed={i===index} onClick={()=>setIndex(i)}>{["M104","Uran","Mars"][atlasSlugs.indexOf(item.slug)] || getCategoryInfo(item.category).label}</button>)}</div></div>
+          <div className={css.atlasBody} aria-live="polite"><p className={css.eyebrow}>{getCategoryInfo(lead.category).label}</p>
+          <h1><Link href={`/aktualnosci/${lead.slug}`}>{lead.slug===atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Księżyce Urana" : lead.slug===atlasSlugs[2] ? "Ślady życia na Marsie?" : lead.title}</Link></h1>
+          <p className={css.deck}>{lead.title}</p>
           <Link className={css.read} href={`/aktualnosci/${lead.slug}`}>Czytaj artykuł <ArrowRight size={17}/></Link>
-        </div>
-        {leads.length>1 && <div className={css.pager}><button aria-label="Poprzedni artykuł" onClick={()=>setIndex((index+leads.length-1)%leads.length)}><ChevronLeft/></button><span>{index+1} / {leads.length}</span><button aria-label="Następny artykuł" onClick={()=>setIndex((index+1)%leads.length)}><ChevronRight/></button></div>}
-      </section>}
-      {articles.length>1 && <aside className={css.latest} aria-label="Najnowsze artykuły"><strong>Najnowsze</strong>{articles.filter(a=>a.slug!==lead?.slug).slice(0,2).map(a=><Link key={a.slug} href={`/aktualnosci/${a.slug}`}>{a.title}</Link>)}</aside>}
-      <nav className={css.jump} aria-label="Sekcje strony"><a href="#centrum">Centrum operacyjne</a><a href="#obserwacje">Niebo dzisiaj</a><a href="#redakcja">Artykuły <ArrowDown size={13}/></a></nav>
-      <section id="centrum" className={css.section}><h2>Centrum operacyjne</h2><div className={css.tools}>{instruments.map(({title,detail,href,photo,Icon})=><Link className={css.tool} href={toolsBase + href} key={href} style={{backgroundImage:`linear-gradient(90deg,rgba(5,12,23,.94) 5%,rgba(5,12,23,.50) 65%,rgba(5,12,23,.18)),url(${photo})`}}><Icon size={20}/><strong>{title}</strong><span>{detail} <ArrowRight size={14}/></span></Link>)}</div>{telemetry}</section>
-      <div id="obserwacje" className={css.anchor}><SkyPlanner/></div>
+          </div>
+        </section>}
+        <aside className={css.digest} aria-label="Najnowsze artykuły"><h2>Najnowsze</h2>{articles.filter(a=>a.slug!==lead?.slug).slice(0,3).map(a=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link>)}<Link className={css.archive} href="/aktualnosci">Archiwum artykułów <ArrowRight size={17}/></Link></aside>
+      </div>
+      <section id="centrum" className={css.console}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
+        <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#0b0a15 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
+        <div id="obserwacje" className={css.sky}><SkyPlanner/></div>
+      </section>{telemetry}
       <section id="redakcja" className={css.section}><div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>
         <div className={css.filters}>{["all",...sections].map(key=><button key={key} aria-pressed={key===category} onClick={()=>{setCategory(key);setLimit(6);}}>{key==="all" ? "Najnowsze" : getCategoryInfo(key).label}</button>)}</div>
         <div className={css.grid}>{filtered.slice(0,limit).map(a=><Link key={a.slug} className={css.story} href={`/aktualnosci/${a.slug}`}><div className={css.thumb}><CoverImage src={a.image} fill alt="" sizes="(max-width: 680px) 34vw, 32vw" fallbackSeed={a.slug} fallbackCategory={a.category} className={css.cover}/></div><div><p className={css.meta}>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</p><h3>{a.title}</h3></div></Link>)}</div>

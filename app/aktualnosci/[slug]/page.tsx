@@ -467,7 +467,7 @@ export default async function ArticlePage({ params }: Props) {
       <Navbar />
       {/* Reading context bar — appears after hero scroll, tracks article progress */}
       <StickyArticleBar title={article.title} category={article.category} slug={article.slug} />
-      <main className={cn("relative z-[1]", ARTICLE_PAGE_MAIN_OFFSET_CLASS)}>
+      <main className={cn("wss-reader relative z-[1]", ARTICLE_PAGE_MAIN_OFFSET_CLASS)}>
         <ArticleBody
           article={article}
           sidebarRelated={sidebarRelated}

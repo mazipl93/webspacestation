@@ -59,7 +59,7 @@ export default async function ArticleListingPageShell({
         ])}
       />
       <Navbar />
-      <main className="min-h-screen">
+      <main className="wss-listing min-h-screen">
         <ArticleFeedSection
           category={category}
           page={page}
