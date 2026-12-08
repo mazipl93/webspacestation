@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ChevronRight, MoonStar, Radio, Rocket, Satellite } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
@@ -50,6 +50,36 @@ function SkyPlanner() {
   </section>;
 }
 
+function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title: string; caption: string; credit: string }) {
+  const viewer = useRef<HTMLDialogElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(1);
+  function magnify(level: number, x = 0.5, y = 0.5) {
+    setZoom(level);
+    requestAnimationFrame(() => {
+      const area = viewport.current;
+      if (area) area.scrollTo(x * area.scrollWidth - area.clientWidth / 2, y * area.scrollHeight - area.clientHeight / 2);
+    });
+  }
+  return <>
+    <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => viewer.current?.showModal()} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
+      <span className="relative grid size-14 place-items-center rounded-full border border-white/65 bg-black/35 shadow-[0_0_0_7px_#ffffff14] backdrop-blur-sm transition-transform group-hover:scale-110 motion-reduce:transition-none"><ScanLine size={24}/></span>
+      <span className="rounded-full bg-black/60 px-3 py-2 text-xs font-semibold tracking-wide">Zobacz z bliska</span>
+    </button>
+    <dialog ref={viewer} onClose={() => setZoom(1)} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-2xl border border-white/15 bg-[#151219] p-3 text-white backdrop:bg-black/90 sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-3"><strong>{title}</strong><button type="button" onClick={() => viewer.current?.close()} className="rounded-full border border-white/40 px-4 py-2 text-sm">Zamknij</button></div>
+      <div ref={viewport} tabIndex={0} aria-label="Zdjęcie. Po powiększeniu możesz przesuwać kadr." className="h-[52dvh] overflow-auto overscroll-contain rounded-lg bg-black sm:h-[62dvh]">
+        <button type="button" aria-label={zoom === 1 ? "Powiększ wybrany fragment" : "Przywróć cały kadr"} style={{width: zoom * 100 + "%", height: zoom * 100 + "%", cursor: zoom === 1 ? "zoom-in" : "zoom-out"}} className="block" onClick={event => {
+          const box = event.currentTarget.getBoundingClientRect();
+          magnify(zoom === 1 ? 2 : 1, event.detail ? (event.clientX - box.left) / box.width : 0.5, event.detail ? (event.clientY - box.top) / box.height : 0.5);
+        }}><img src={photo} alt={title} className="size-full object-contain" draggable={false}/></button>
+      </div>
+      <div className="my-3 flex items-center justify-between gap-2"><small className="text-white/70">{credit}</small><div className="flex shrink-0 rounded-full border border-white/30 p-1">{[1,2,3].map(level => <button key={level} type="button" aria-pressed={zoom === level} onClick={() => magnify(level)} className="min-h-10 min-w-10 rounded-full text-sm aria-pressed:bg-[#eedcf2] aria-pressed:text-black">{level}×</button>)}</div></div>
+      {caption && <p className="max-w-[65ch] text-sm leading-relaxed text-[#eee5ed]">{caption}</p>}
+    </dialog>
+  </>;
+}
+
 export default function StationHome({ leads, articles, telemetry, toolsBase }: { leads: Story[]; articles: Story[]; telemetry: ReactNode; toolsBase: string }) {
   const [index,setIndex] = useState(0);
   const [instrument,setInstrument] = useState(0);
@@ -57,7 +87,6 @@ export default function StationHome({ leads, articles, telemetry, toolsBase }: {
   const atlas = atlasSlugs.map(slug => articles.find(a => a.slug === slug)).filter((a): a is Story => Boolean(a));
   const picks = atlas.length ? atlas : leads;
   const active = instruments[instrument];
-  const viewer = useRef<HTMLDialogElement>(null);
   const [category,setCategory] = useState("all");
   const [limit,setLimit] = useState(6);
   const lead = picks[index] ?? picks[0];
@@ -73,18 +102,15 @@ export default function StationHome({ leads, articles, telemetry, toolsBase }: {
         {lead && <section className={css.atlas} aria-label="Atlas kosmosu">
           <div className={css.atlasImage}><CoverImage key={lead.slug} src={photo || lead.image} alt="" fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
           <div className={css.atlasTop}><span>Atlas kosmosu</span><div aria-label="Wybór obiektu">{picks.map((item,i)=><button type="button" key={item.slug} aria-pressed={i===index} onClick={()=>setIndex(i)}>{["M104","Uran","Mars"][atlasSlugs.indexOf(item.slug)] || getCategoryInfo(item.category).label}</button>)}</div></div>
+          {photo && <PhotoExplorer key={lead.slug} photo={photo} title={lead.slug === atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Uran w podczerwieni" : lead.title} credit={credit} caption={lead.slug === atlasSlugs[0] ? "Przyjrzyj się ciemnej smudze przecinającej jasne centrum. To pył w dysku galaktyki. Z Ziemi oglądamy ten dysk niemal z boku." : uranus ? "Spójrz na cienkie pierścienie wokół tarczy Urana. Teleskop Webba sfotografował je w podczerwieni." : ""}/>}
           <div className={css.atlasBody} aria-live="polite"><p className={css.eyebrow}>{getCategoryInfo(lead.category).label}</p>
           <h1><Link href={`/aktualnosci/${lead.slug}`}>{lead.slug===atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Księżyce Urana" : lead.slug===atlasSlugs[2] ? "Ślady życia na Marsie?" : lead.title}</Link></h1>
           <p className={css.deck}>{lead.title}</p>
           <Link className={css.read} href={`/aktualnosci/${lead.slug}`}>Czytaj artykuł <ArrowRight size={17}/></Link>
           </div>
           <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
-            <span>{credit}</span><button type="button" onClick={()=>viewer.current?.showModal()} className="rounded-full border border-white/40 px-3 py-1.5">Powiększ zdjęcie</button>
+            <span>{credit}</span>
           </div>
-          <dialog ref={viewer} aria-label="Powiększone zdjęcie" className="fixed inset-0 m-auto w-[94vw] max-w-[1400px] rounded-xl bg-[#131017] p-4 text-white backdrop:bg-black/85">
-            <div className="relative h-[70vh]"><CoverImage src={photo || lead.image} alt={lead.title} fill sizes="94vw" fallbackCategory={lead.category} fallbackSeed={lead.slug} className="object-contain"/></div>
-            <div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs">{credit}</span><button type="button" onClick={()=>viewer.current?.close()} className="rounded-full bg-[#eedcf2] px-4 py-2 text-sm text-[#221828]">Zamknij</button></div>
-          </dialog>
         </section>}
         <aside className={css.digest} aria-label="Najnowsze artykuły"><h2>Najnowsze</h2>{articles.filter(a=>a.slug!==lead?.slug).slice(0,3).map(a=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link>)}<Link className={css.archive} href="/aktualnosci">Archiwum artykułów <ArrowRight size={17}/></Link></aside>
       </div>
