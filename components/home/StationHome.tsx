@@ -102,18 +102,33 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
   const filtered = articles.filter(a=>category === "all" || a.category === category);
   return <div className={css.station}>
     <div className={css.wrap}>
-      <div className={orbit.opening}>
+      <div className={story ? orbit.opening : orbit.openingSolo}>
         <OrbitalEarth tracker={toolsBase + "/sledziss"} />
-        {story && <div className={orbit.storyStack}><Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
+        {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
           <div className={orbit.featureImage}>
             <CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
             <span className={orbit.latestLabel}>Najnowszy artykuł</span>
           </div>
           <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
-        </Link>
-        <aside className={`${css.digest} ${orbit.latestStack}`} aria-label="Najnowsze artykuły"><h2>Z ostatnich publikacji</h2>{latest.slice(1,4).map(a=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link>)}<Link className={css.archive} href="/aktualnosci">Archiwum artykułów <ArrowRight size={17}/></Link></aside>
-        </div>}
+        </Link>}
       </div>
+      {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
+        <div className={orbit.recentHeader}>
+          <h2 id="recent-title">Z ostatnich publikacji</h2>
+          <Link href="/aktualnosci">Archiwum <ArrowRight size={15} aria-hidden="true"/></Link>
+        </div>
+        <ul className={orbit.recentGrid}>
+          {latest.slice(1,4).map(article=><li key={article.slug}>
+            <Link href={`/aktualnosci/${article.slug}`} className={orbit.recentLink}>
+              <div className={orbit.recentThumb}><CoverImage src={article.image} fill alt="" sizes="56px" fallbackCategory={article.category} fallbackSeed={article.slug} className={css.cover}/></div>
+              <div>
+                <small>{getCategoryInfo(article.category).label}</small>
+                <h3>{article.title}</h3>
+              </div>
+            </Link>
+          </li>)}
+        </ul>
+      </section>}
       <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>
       <div className={lead ? css.edition : undefined}>
