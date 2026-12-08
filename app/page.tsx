@@ -54,14 +54,13 @@ function card({ title, slug, image, category, publishedAt }: NewsArticle) {
 }
 
 export default async function HomePage() {
-  const { derived, allPublished } = await loadHomepageContent();
-  const leads = Array.from(new Map([...derived.heroSlides, ...derived.latest].map(a => [a.slug, a])).values()).slice(0, 4);
+  const { allPublished } = await loadHomepageContent();
   const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (
     <>
       <Navbar />
       <main className="relative z-[1]">
-        <StationHome leads={leads.map(card)} articles={allPublished.map(card)}
+        <StationHome articles={allPublished.map(card)}
           toolsBase={offlinePreview ? "https://webspacestation.pl" : ""}
           telemetry={offlinePreview ? null : <details className="mt-4"><summary className="cursor-pointer text-sm text-text-secondary">Dane i pomiary</summary><HomepageOpsStrip /></details>}
         />

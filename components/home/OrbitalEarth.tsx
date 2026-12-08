@@ -78,7 +78,7 @@ export default function OrbitalEarth({ tracker }: { tracker: string }) {
       const shift = ((center % 360 + 360) % 360) / 360 * 1536;
       for (const point of samples) {
         const pos = (point.row + (Math.floor(point.lon + shift) % 1536)) * 4;
-        const light = 0.14 + 0.9 * Math.sqrt(Math.max(0, point.nx * sx + point.ny * sy + point.nz * sz));
+        const light = 0.22 + 0.82 * Math.sqrt(Math.max(0, point.nx * sx + point.ny * sy + point.nz * sz));
         const rim = (1 - point.nz) ** 4;
         const i = point.pixel;
         output.data[i] = texture[pos] * light + 37 * rim;
@@ -115,6 +115,7 @@ export default function OrbitalEarth({ tracker }: { tracker: string }) {
     </div>
     <div className={styles.earthFoot}><div className={styles.buttons}><button aria-label="Obróć Ziemię na zachód" onClick={()=>setCenter(center-25)}>←</button><button disabled={!iss} onClick={showStation}>Znajdź ISS</button><button aria-label="Obróć Ziemię na wschód" onClick={()=>setCenter(center+25)}>→</button></div>
     <small>{iss ? "Pozycja ISS · " + new Date(iss.timestamp*1000).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw"}) : "Brak aktualnej pozycji ISS"}</small>
+    <small>Granica dnia i nocy · czas rzeczywisty</small>
     {route && <small>{globeFuture.length ? "Jasna linia pokazuje dalszy przelot." : "Trasa chwilowo niedostępna."}</small>}
     <a href={tracker}>Pełny tracker ISS ↗</a></div>
     <small className={styles.credit}>NASA Blue Marble</small>
