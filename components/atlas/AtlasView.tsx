@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDown, ArrowRight, BookOpen, Orbit, Sparkles, Telescope } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Satellite, Orbit, Sparkles, Telescope } from "lucide-react";
 import { atlasGroups, ATLAS_PATH } from "@/lib/atlas/catalog";
 import { resolveArticlePage } from "@/lib/articles";
 import type { NewsArticle } from "@/types";
@@ -10,7 +10,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
 import css from "./AtlasView.module.css";
 
-const icons = [Orbit, Sparkles, Telescope];
+const icons = [Satellite, Orbit, Sparkles, Telescope];
 type Group = (typeof atlasGroups)[number];
 const groupPath = (group: Group) => `${ATLAS_PATH}/${group.slug}`;
 

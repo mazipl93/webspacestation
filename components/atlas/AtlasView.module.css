@@ -11,7 +11,7 @@
 .hero h1{font-size:clamp(52px,8.5vw,118px)}
 .hero p{margin-top:16px;font-size:clamp(16px,1.8vw,23px);line-height:1.45}
 .credit{position:absolute;z-index:1;right:13px;bottom:9px;font-size:10px;color:#e3d7e8}
-.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
 .group,.object{color:#211923;background:#f8f4fa;border-radius:18px;border:1px solid #cdbdd1}
 .group{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,3vw,32px);transition:background .2s}
 .group:hover{background:#eaddef}
@@ -33,4 +33,5 @@
 .links{margin-top:16px}
 .links a{color:#663968}
 .atlas a:focus-visible{outline:2px solid #cf7aa2;outline-offset:3px}
+@media(max-width:1080px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.groups,.object:has(.picture){grid-template-columns:minmax(0,1fr)}.picture{min-height:175px}.heroText{padding-inline:19px}}
