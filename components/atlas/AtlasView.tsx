@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BookOpen, Satellite, Orbit, Sparkles, Telescope } from "lucide-react";
 import { atlasGroups, ATLAS_PATH } from "@/lib/atlas/catalog";
-import { resolveArticlePage } from "@/lib/articles";
+import { getArticlesByTagPage, resolveArticlePage } from "@/lib/articles";
 import type { NewsArticle } from "@/types";
 import CoverImage from "@/components/article/CoverImage";
 import Navbar from "@/components/layout/Navbar";
@@ -27,6 +27,12 @@ export default async function AtlasView({group}: {group?: Group}) {
     if (result.status === "fulfilled" && result.value) bySlug.set(...result.value);
     else if (result.status === "rejected") console.error("[atlas] Nie udało się odczytać artykułu",result.reason);
   }
+  const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
+  const relatedByObject = new Map<string, NewsArticle[]>(offlinePreview ? [] : await Promise.all(
+    (group?.objects ?? []).map(async (object):Promise<[string, NewsArticle[]]> => [
+      object.id, (await getArticlesByTagPage(object.name, 1, 3)).items,
+    ]),
+  ));
   const backdrop = bySlug.get("galaktyka-sombrero-decam-nowe-zdjecie-2026");
   const path = group ? groupPath(group) : ATLAS_PATH;
   const absolute = (part:string)=>new URL(part,getSiteUrl()).toString();
@@ -56,11 +62,13 @@ export default async function AtlasView({group}: {group?: Group}) {
           <nav className={css.chips} aria-label="Obiekty w tym dziale">{group.objects.map(object=><a href={"#"+object.id} key={object.id}>{object.name} <ArrowDown size={14} aria-hidden="true"/></a>)}</nav>
           <div className={css.objects}>{group.objects.map(object=>{
             const article = object.articleSlug ? bySlug.get(object.articleSlug) : undefined;
+            const related = (relatedByObject.get(object.id) ?? []).filter(item=>item.slug!==article?.slug);
             return <article id={object.id} className={css.object} key={object.id}>
               {article?.image && <div className={css.picture}><CoverImage src={article.image} alt="" fill sizes="(max-width: 720px) 100vw, 35vw" fallbackCategory={article.category}/></div>}
               <div className={css.objectBody}><small>{object.kind}</small><h2>{object.name}</h2><p>{object.description}</p>
                 <div className={css.links}>
                   {article && <Link href={`/aktualnosci/${article.slug}`}><BookOpen size={16} aria-hidden="true"/> {article.title}</Link>}
+                  {related.map(item=><Link key={item.slug} href={`/aktualnosci/${item.slug}`}><BookOpen size={16} aria-hidden="true"/> {item.title}</Link>)}
                   {object.source && <a href={object.source}>Źródło NASA <ArrowRight size={14} aria-hidden="true"/></a>}
                 </div>
               </div>

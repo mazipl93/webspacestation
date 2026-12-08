@@ -68,24 +68,24 @@ export default function EditorTopBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        {status !== "PUBLISHED" && (
+        {status !== "ARCHIVED" && (
           <Button
             variant="ghost"
             onClick={onSave}
             disabled={saving}
             className="hidden py-1.5 text-[13px] sm:inline-flex"
           >
-            Zapisz
+            {status === "PUBLISHED" ? "Zaktualizuj" : "Zapisz"}
           </Button>
         )}
-        <Button
+        {status !== "PUBLISHED" && status !== "ARCHIVED" && <Button
           variant="ghost"
           onClick={onSaveDraft}
           disabled={saving}
           className="hidden py-1.5 text-[13px] sm:inline-flex"
         >
           {status === "REVIEW" ? "Przenieś do szkiców" : "Zapisz szkic"}
-        </Button>
+        </Button>}
         {canPublish && status !== "PUBLISHED" && (
           <Button
             variant="primary"
@@ -100,7 +100,7 @@ export default function EditorTopBar({
           type="button"
           onClick={onOpenMobileSidebar}
           className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline text-text-tertiary transition-colors hover:text-text-primary lg:hidden"
-          aria-label="Ustawienia artykułu"
+          aria-label="Ustawienia i publikacja"
         >
           <Settings2 className="h-4 w-4" />
         </button>

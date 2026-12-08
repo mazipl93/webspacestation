@@ -1,4 +1,4 @@
-import { buildExcerpt, stripHtml } from "@/lib/rss/normalize";
+import { buildExcerpt, stripHtml } from "@/lib/articles/excerpt";
 import type { NewsArticle } from "@/types";
 
 /** Google snippet sweet spot — keep under hard cap. */

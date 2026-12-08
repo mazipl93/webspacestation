@@ -188,9 +188,10 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
   const slugTouched = useRef(Boolean(articleId));
   const dirty = useRef(false);
   const savingRef = useRef(false);
+  const autosaveRequest = useRef<Promise<void> | null>(null);
+  const editVersion = useRef(0);
   const articleIdRef = useRef<string | null>(articleId ?? null);
   const createInFlightRef = useRef(false);
-  const slugConflictRef = useRef(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
   const contentSelectionRef = useRef({ start: 0, end: 0 });
   const pendingContentCaretRef = useRef<{ start: number; end: number } | null>(null);
@@ -241,7 +242,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
     let active = true;
     adminApi.listBylineAuthors().then((rows) => {
       if (active) setBylineAuthors(rows);
-    });
+    }).catch(() => {});
     return () => { active = false; };
   }, []);
 
@@ -287,7 +288,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
     try {
       const article = await adminApi.getArticle(id);
       setLoadedArticle(article);
-      setForm(toForm(article));
+      if (!dirty.current && !savingRef.current) setForm(toForm(article));
       setStatus(article.status);
       setPublishedSlug(article.status === "PUBLISHED" ? article.slug : null);
       setPublishMode(
@@ -303,9 +304,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
   useEffect(() => {
     const onPublished = async () => {
       await reloadArticle();
-      setEnhanceSuccess(
-        "Zaplanowana publikacja wykonana. Jeśli artykułu nie ma w Najnowsze na homepage — odśwież ją (Ctrl+F5)."
-      );
+
     };
     window.addEventListener("wss:scheduled-published", onPublished);
     return () => window.removeEventListener("wss:scheduled-published", onPublished);
@@ -325,22 +324,26 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
 
   useEffect(() => {
     const idSnapshot = currentId;
-    if (!isDirtyDisplay || !idSnapshot || status === "PUBLISHED" || savingRef.current) return;
-
+    if (!isDirtyDisplay || !idSnapshot || status === "PUBLISHED" || status === "ARCHIVED" || saving) return;
+    const version = editVersion.current;
     const timer = setTimeout(async () => {
-      if (!dirty.current || savingRef.current) return;
-      try {
-        await adminApi.updateArticle(idSnapshot, toDraftPayload(form));
-        dirty.current = false;
-        setIsDirtyDisplay(false);
+      await autosaveRequest.current;
+      if (!dirty.current || savingRef.current || version !== editVersion.current) return;
+      const request = adminApi.updateArticle(idSnapshot, toDraftPayload(form)).then(() => {
+        if (version === editVersion.current) {
+          dirty.current = false;
+          setIsDirtyDisplay(false);
+        }
         setLastSavedAt(new Date());
-      } catch {
-        // silent — topbar pokazuje "Niezapisany"
-      }
-    }, 3000);
-
+      }).catch(() => {
+        // Keep the dirty indicator so an unsuccessful save is visible.
+      });
+      autosaveRequest.current = request;
+      await request;
+      if (autosaveRequest.current === request) autosaveRequest.current = null;
+    },3000);
     return () => clearTimeout(timer);
-  }, [form, currentId, status, isDirtyDisplay]);
+  },[form,currentId,status,isDirtyDisplay,saving]);
 
   // ── Persist ───────────────────────────────────────────────────────────────────
 
@@ -358,12 +361,12 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
         setError("Tytuł jest wymagany.");
         return;
       }
-      if (
-        !form.categoryId &&
-        !opts.draft &&
-        (opts.publish || opts.schedule || opts.review || Boolean(articleIdRef.current))
-      ) {
-        setError("Wybierz kategorię przed zapisem lub publikacją.");
+      if (!form.categoryId) {
+        setError("Wybierz kategorię.");
+        return;
+      }
+      if ((opts.publish || opts.schedule || opts.review) && !isFormPublishReady(form)) {
+        setError("Uzupełnij treść lub zajawkę.");
         return;
       }
       if (opts.schedule && !form.publishAtLocal.trim()) {
@@ -391,8 +394,10 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
       setError(null);
 
       const publishAtLocalDraft = form.publishAtLocal;
+      const version = editVersion.current;
 
       try {
+        await autosaveRequest.current;
         let saved: AdminArticle;
         const activeId = articleIdRef.current;
 
@@ -405,14 +410,14 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
               ? "PUBLISHED"
               : opts.schedule
                 ? "SCHEDULED"
-                : "DRAFT",
+                : opts.review ? "REVIEW" : "DRAFT",
           };
           if (opts.schedule) {
             createPayload.publishAt = datetimeLocalToIso(form.publishAtLocal);
           }
           saved = await adminApi.createArticle(createPayload);
           articleIdRef.current = saved.id;
-          slugConflictRef.current = false;
+
           setCurrentId(saved.id);
           window.history.replaceState(null, "", `/admin/articles/${saved.id}/edit`);
         } else if (opts.publish) {
@@ -438,16 +443,18 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
           saved = await adminApi.updateArticle(activeId, toPayload(form));
         }
 
-        dirty.current = false;
-        setIsDirtyDisplay(false);
         setLoadedArticle(saved);
-        setForm(() => {
-          const next = toForm(saved);
-          if (publishAtLocalDraft.trim() && !next.publishAtLocal.trim()) {
-            next.publishAtLocal = publishAtLocalDraft;
-          }
-          return next;
-        });
+        if (version === editVersion.current) {
+          dirty.current = false;
+          setIsDirtyDisplay(false);
+          setForm(() => {
+            const next = toForm(saved);
+            if (publishAtLocalDraft.trim() && !next.publishAtLocal.trim()) {
+              next.publishAtLocal = publishAtLocalDraft;
+            }
+            return next;
+          });
+        }
         setStatus(saved.status);
         setPublishedSlug(saved.status === "PUBLISHED" ? saved.slug : null);
         setPublishMode(saved.status === "SCHEDULED" ? "schedule" : "now");
@@ -455,7 +462,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
         setEnhanceSuccess("Zapisano zmiany w artykule.");
       } catch (e) {
         if (e instanceof ApiError && e.status === 409 && !articleIdRef.current) {
-          slugConflictRef.current = true;
+
           setError(
             "Ten slug jest już zajęty. Zmień slug albo otwórz istniejący artykuł z listy."
           );
@@ -478,17 +485,18 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
     key: K,
     value: ArticleFormValues[K]
   ) => {
+    editVersion.current++;
     dirty.current = true;
     setIsDirtyDisplay(true);
     setEnhanceSuccess(null);
     if (key === "slug") {
-      slugConflictRef.current = false;
+
     }
     setForm((prev) => {
       const next = { ...prev, [key]: value };
       if (key === "title" && !slugTouched.current) {
         next.slug = slugify(String(value));
-        slugConflictRef.current = false;
+
       }
       if (key === "categoryId") {
         const cat = categories.find((c) => c.id === value);
@@ -572,17 +580,14 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {/* ── Content area ── */}
         <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <div className="mx-auto w-full max-w-3xl px-6 py-8 lg:px-10 lg:py-10">
+          <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
 
             {/* Banners */}
             {schedulePastDue && (
               <div className="mb-5">
                 <Banner tone="error">
-                  Termin publikacji minął
-                  {scheduleDueLabel ? ` (${scheduleDueLabel})` : ""}. Cron mógł jeszcze
-                  nie zadziałać. Kliknij <strong>Zaplanuj/Opublikuj</strong> w panelu
-                  po prawej lub użyj{" "}
-                  <code className="rounded bg-white/10 px-1">npm run publish:scheduled</code>.
+                  Termin publikacji minął{scheduleDueLabel ? ` (${scheduleDueLabel})` : ""}.
+                  W zakładce Publikacja możesz ustawić nowy termin lub opublikować teraz.
                 </Banner>
               </div>
             )}
@@ -599,6 +604,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
 
             {/* Title */}
             <input
+              aria-label="Tytuł artykułu"
               id="title"
               type="text"
               value={form.title}
@@ -744,6 +750,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
             {/* Content */}
             <textarea
               ref={contentRef}
+              aria-label="Treść artykułu"
               id="content"
               value={form.content}
               placeholder="Zacznij pisać…"
@@ -752,7 +759,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
               onKeyUp={syncContentSelection}
               onClick={syncContentSelection}
               onFocus={syncContentSelection}
-              className={`${BARE_INPUT} min-h-[420px] resize-none font-mono text-[15px] leading-[1.8] text-text-primary`}
+              className={`${BARE_INPUT} min-h-[360px] resize-y text-[15px] leading-[1.8] text-text-primary`}
             />
 
             <div className="my-4 border-b border-hairline-faint" />
@@ -761,7 +768,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
             <Field
               label="Zajawka (lead)"
               htmlFor="excerpt"
-              hint="Lead na kartach artykułu i w Google — 2–3 zdania."
+              hint="Krótki opis artykułu na listach i w metadanych."
             >
               <textarea
                 id="excerpt"
@@ -776,6 +783,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
             {/* Collapsible preview */}
             <button
               type="button"
+              aria-expanded={showPreview}
               onClick={() => setShowPreview((p) => !p)}
               className="mt-8 flex items-center gap-2 text-meta text-text-muted transition-colors hover:text-text-primary"
             >
@@ -811,7 +819,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
               className="absolute inset-0 bg-black/60"
               onClick={() => setMobileSidebarOpen(false)}
             />
-            <div className="absolute bottom-0 right-0 top-0 w-[320px] overflow-y-auto border-l border-hairline bg-space-surface">
+            <div className="absolute bottom-0 right-0 top-0 w-full max-w-[360px] overflow-y-auto border-l border-hairline bg-space-surface">
               <EditorSidebar {...sidebarProps} />
             </div>
           </div>

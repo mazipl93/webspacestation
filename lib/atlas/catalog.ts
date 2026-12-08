@@ -56,9 +56,18 @@ export const atlasGroups: AtlasGroup[] = [
   },
 ];
 
-export function atlasLinkForArticle(slug: string) {
+export function canonicalAtlasTag(tag: string) {
+  const name = tag.toLowerCase();
   for (const group of atlasGroups) {
-    const object = group.objects.find(entry => entry.articleSlug === slug);
+    const object = group.objects.find(entry=>entry.name.toLowerCase()===name);
+    if (object) return object.name;
+  }
+  return tag;
+}
+
+export function atlasLinkForArticle(slug: string, tags: string[] = []) {
+  for (const group of atlasGroups) {
+    const object = group.objects.find(entry => entry.articleSlug === slug || tags.includes(entry.name));
     if (object) return { href: `${ATLAS_PATH}/${group.slug}#${object.id}`, name:object.name };
   }
   return null;

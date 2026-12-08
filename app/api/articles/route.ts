@@ -94,13 +94,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (
-      parsed.value.status === "PUBLISHED" &&
+      (parsed.value.status === "PUBLISHED" || parsed.value.status === "SCHEDULED") &&
       !canPublishArticle(guard.user.role)
     ) {
       return forbidden();
     }
 
-    if (parsed.value.status === "PUBLISHED") {
+    if (["PUBLISHED","SCHEDULED","REVIEW"].includes(parsed.value.status)) {
       const pubCheck = validatePublishReady({
         title: parsed.value.title,
         content: parsed.value.content,
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     }
 
     const payload =
-      guard.user.role === "AUTHOR"
+      guard.user.role === "AUTHOR" && parsed.value.status !== "REVIEW"
         ? { ...parsed.value, status: "DRAFT" as const }
         : parsed.value;
 

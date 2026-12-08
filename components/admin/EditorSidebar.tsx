@@ -1,8 +1,11 @@
 "use client";
 
+import EditorSeoPanel from "@/components/admin/EditorSeoPanel";
+import { toDatetimeLocalValue } from "@/lib/admin/schedule-datetime";
+
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Image, Send, Settings2 } from "lucide-react";
+import { ExternalLink, Image, Search, Send, Settings2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   Button,
@@ -34,7 +37,7 @@ import type {
   BylineAuthorOption,
 } from "@/lib/admin/types";
 
-type Tab = "meta" | "cover" | "publish";
+type Tab = "meta" | "cover" | "seo" | "publish";
 
 const STATUS_DESCRIPTIONS: Record<ArticleStatus, string> = {
   DRAFT: "Szkic — widoczny tylko dla redakcji",
@@ -69,8 +72,9 @@ export interface EditorSidebarProps {
 }
 
 const TABS: { id: Tab; label: string; Icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: "meta", label: "Meta", Icon: Settings2 },
+  { id: "meta", label: "Artykuł", Icon: Settings2 },
   { id: "cover", label: "Okładka", Icon: Image },
+  { id: "seo", label: "SEO", Icon: Search },
   { id: "publish", label: "Publikacja", Icon: Send },
 ];
 
@@ -100,7 +104,7 @@ export default function EditorSidebar({
   const [activeTab, setActiveTab] = useState<Tab>("meta");
 
   const previewCredit = form.coverImageCredit.trim() || null;
-  const todayMin = new Date(Date.now() + 60_000).toISOString().slice(0, 16);
+  const todayMin = toDatetimeLocalValue(new Date(Date.now()+60_000).toISOString());
 
   return (
     <div className="flex h-full flex-col">
@@ -111,8 +115,9 @@ export default function EditorSidebar({
             key={id}
             type="button"
             onClick={() => setActiveTab(id)}
+            aria-pressed={activeTab===id}
             className={cn(
-              "flex flex-1 items-center justify-center gap-1.5 border-b-2 px-3 py-2.5 text-meta font-medium transition-colors",
+              "flex flex-1 items-center justify-center gap-1.5 border-b-2 px-1.5 py-3 text-meta font-medium transition-colors",
               activeTab === id
                 ? "border-accent-blue text-text-primary"
                 : "border-transparent text-text-tertiary hover:text-text-primary"
@@ -127,19 +132,6 @@ export default function EditorSidebar({
       {/* ── META ── */}
       {activeTab === "meta" && (
         <div className="flex flex-col gap-4 p-4">
-          <Field
-            label="Slug"
-            htmlFor="sidebar-slug"
-            hint="Generowany z tytułu — można nadpisać"
-          >
-            <TextInput
-              id="sidebar-slug"
-              value={form.slug}
-              placeholder="slug-artykulu"
-              onChange={(e) => onSlugChange(e.target.value)}
-            />
-          </Field>
-
           <Field
             label="Kategoria"
             htmlFor="sidebar-category"
@@ -185,19 +177,7 @@ export default function EditorSidebar({
             </Select>
           </Field>
 
-          <Field
-            label="Tagi"
-            htmlFor="sidebar-tags"
-            hint="Oddziel przecinkami (maks. 5)"
-          >
-            <TextInput
-              id="sidebar-tags"
-              value={form.tagsText}
-              placeholder="np. Space, NASA, Starship"
-              onChange={(e) => update("tagsText", e.target.value)}
-            />
-          </Field>
-
+          <details className="space-y-4 rounded-lg border border-hairline p-3"><summary className="cursor-pointer text-sm font-medium">Ustawienia dodatkowe</summary>
           <Field label="Czas czytania (min)" htmlFor="sidebar-readingTime">
             <TextInput
               id="sidebar-readingTime"
@@ -277,6 +257,7 @@ export default function EditorSidebar({
             </Field>
           )}
 
+          </details>
           <AuthorBylineField
             bylineUserId={form.bylineUserId}
             authorByline={form.authorByline}
@@ -333,6 +314,8 @@ export default function EditorSidebar({
         </div>
       )}
 
+      {activeTab==="seo" && <EditorSeoPanel form={form} onSlugChange={onSlugChange} onTagsChange={value=>update("tagsText",value)}/>}
+
       {/* ── PUBLIKACJA ── */}
       {activeTab === "publish" && (
         <div className="flex flex-col gap-4 p-4">
@@ -343,6 +326,14 @@ export default function EditorSidebar({
               {STATUS_DESCRIPTIONS[status]}
             </p>
           </div>
+
+          <ul className="space-y-1 rounded-xl border border-hairline p-3 text-xs text-text-secondary" aria-label="Gotowość do publikacji">
+            <li>{form.title.trim() ? "✓" : "○"} Tytuł</li>
+            <li>{form.categoryId ? "✓" : "○"} Kategoria</li>
+            <li>{hasPublishableBody(form) ? "✓" : "○"} Treść lub zajawka</li>
+            <li>{form.coverImage.trim() ? "✓" : "○"} Okładka</li>
+            {form.coverImage.trim() && <li>{form.coverImageCredit.trim() ? "✓" : "○"} Podpis i źródło zdjęcia</li>}
+          </ul>
 
           {/* Opublikowany — tylko aktualizacja */}
           {status === "PUBLISHED" && canPublish && (
@@ -437,16 +428,16 @@ export default function EditorSidebar({
           )}
 
           {/* Workflow: do sprawdzenia / przenieś do szkiców */}
-          {currentId && (
+          {(status === "DRAFT" || status === "REVIEW") && (
             <div className="flex flex-col gap-2">
               {status === "DRAFT" && (
                 <Button
                   variant="ghost"
                   onClick={onSubmitReview}
-                  disabled={saving || !form.categoryId}
+                  disabled={saving || !isPublishReady}
                   className="w-full justify-center"
                 >
-                  Do sprawdzenia
+                  Przekaż do sprawdzenia
                 </Button>
               )}
               {status === "REVIEW" && (
@@ -482,7 +473,7 @@ export default function EditorSidebar({
                 className="inline-flex items-center gap-1.5 text-[13px] text-accent-cyan transition-colors hover:text-accent-cyan/80"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Preview publikacji
+                Podgląd publikacji
               </Link>
             ) : null}
           </div>

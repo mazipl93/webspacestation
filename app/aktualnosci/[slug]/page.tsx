@@ -126,6 +126,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           ? [article.authorByline]
           : undefined,
       section: catMeta(article.category).label,
+      tags: article.tags,
     },
     twitter: {
       card: "summary_large_image",
@@ -440,7 +441,7 @@ export default async function ArticlePage({ params }: Props) {
     publishedAt: article.publishedAt,
     launches: ops.launches,
   });
-  const atlasLink = atlasLinkForArticle(article.slug);
+  const atlasLink = atlasLinkForArticle(article.slug, article.tags);
   const readNextList = await getReadNextArticles(article, undefined, { pool: all });
   const weaveCandidates = await getWeaveInternalLinkCandidates(article, { pool: all });
 

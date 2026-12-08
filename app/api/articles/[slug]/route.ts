@@ -122,7 +122,7 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 
     let article = (await getArticleById(id))!;
 
-    if (status !== undefined && existing.status !== status) {
+    if (status !== undefined && (existing.status !== status || (status === "SCHEDULED" && publishAt))) {
       const action = statusToAction(status);
       if (!action) {
         return jsonError(400, "VALIDATION_ERROR", "Invalid status transition.");
