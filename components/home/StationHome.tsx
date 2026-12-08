@@ -44,7 +44,7 @@ function SkyPlanner() {
     finally { setBusy(false); }
   }
   return <section className={css.planner}>
-    <div><p className={css.eyebrow}><MoonStar size={15}/> Obserwacje</p><h2>Niebo dzisiaj</h2></div>
+    <div><p className={css.eyebrow}><MoonStar size={15}/> Obserwacje</p><h2>Pogoda do obserwacji</h2></div>
     <div className={css.forecast}><div className={css.controls}>
       <select aria-label="Miejscowość" value={city} disabled={busy} onChange={event=>{setCity(event.target.value as City);setReport("");}}>{Object.keys(cities).map(name=><option key={name}>{name}</option>)}</select>
       <button type="button" disabled={busy} onClick={check}>{busy ? "Pobieranie…" : "Sprawdź wieczór"} <ArrowRight size={16}/></button>
@@ -106,7 +106,7 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
           <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
         </Link>}
       </div>
-      <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Wieczorne niebo</a>{lead && <a href="#atlas">Atlas kosmosu</a>}<a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
+      <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a>{lead && <a href="#atlas">Atlas kosmosu</a>}<a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>
       <div className={lead ? css.edition : undefined}>
         {lead && <section id="atlas" className={`${css.atlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
