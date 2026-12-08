@@ -115,8 +115,7 @@ export default function OrbitalEarth({ tracker }: { tracker: string }) {
     </div>
     <div className={styles.earthFoot}><div className={styles.buttons}><button aria-label="Obróć Ziemię na zachód" onClick={()=>setCenter(center-25)}>←</button><button disabled={!iss} onClick={showStation}>Znajdź ISS</button><button aria-label="Obróć Ziemię na wschód" onClick={()=>setCenter(center+25)}>→</button></div>
     <small>{iss ? "Pozycja ISS · " + new Date(iss.timestamp*1000).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw"}) : "Brak aktualnej pozycji ISS"}</small>
-    <small>Granica dnia i nocy · czas rzeczywisty</small>
-    {route && <small>{globeFuture.length ? "Jasna linia pokazuje dalszy przelot." : "Trasa chwilowo niedostępna."}</small>}
+    {route && !globeFuture.length && <small>Trasa chwilowo niedostępna.</small>}
     <a href={tracker}>Pełny tracker ISS ↗</a></div>
     <small className={styles.credit}>NASA Blue Marble</small>
   </section>;
