@@ -74,20 +74,14 @@ export default function EveningSky() {
   const minutes = Math.min(last, chosenMinutes ?? (now === null ? 0 : Math.floor((now-midnight(today))/60000)));
   const hour = day ? clock.format(firstMinute + minutes*60000) : "–";
   const observer = useMemo(()=>new Observer(cities[city][0],cities[city][1],0),[city]);
-  const panorama = useMemo(()=>{
-    if (now === null) return null;
-    const time = new Date(now);
-    const sun = Equator(Body.Sun,time,observer,true,true);
-    return Horizon(time,observer,sun.ra,sun.dec).altitude >= -0.833 ? panoramas.day : panoramas.night;
-  },[now,observer]);
   const sky = useMemo(()=>{
     if (!day) return null;
     const time = new Date(firstMinute + minutes*60000);
     function position(body:Body) {
       const eq = Equator(body,time,observer,true,true);
-      return Horizon(time,observer,eq.ra,eq.dec,"normal");
+      return Horizon(time,observer,eq.ra,eq.dec,body === Body.Sun ? undefined : "normal");
     }
-    return {sun:position(Body.Sun).altitude, points:objects.map(o=>({...o,...position(o.body)}))};
+    return {sun:position(Body.Sun), points:objects.map(o=>({...o,...position(o.body)}))};
   },[day,firstMinute,minutes,observer]);
   const visible = sky?.points.filter(point => point.altitude >= 0) ?? [];
   const active = sky?.points.find(point => point.body === selected)
@@ -98,12 +92,26 @@ export default function EveningSky() {
   const direction = (degrees: number) => Math.round(degrees / 45) % 8;
   const center = bearing ?? (active && active.altitude >= 0 ? direction(active.azimuth) * 45 : 180);
   const x = (azimuth: number) => 50 + (((azimuth - center + 540) % 360) - 180) / 160 * 100;
-  const glow = Math.max(0, Math.min(1, ((sky?.sun ?? -18) + 18) / 22));
+  const glow = Math.max(0, Math.min(1, ((sky?.sun.altitude ?? -18) + 18) / 22));
+  const daylight = !!sky && sky.sun.altitude >= -0.833;
+  const panorama = daylight ? panoramas.day : panoramas.night;
+  const moon = sky?.points.find(point => point.body === Body.Moon);
+  const scenePosition = ({azimuth, altitude}: {azimuth:number; altitude:number}) => ({
+    left: (10 + azimuth / 360 * 80) + "%",
+    bottom: Math.max(-12, 12 + altitude * 0.8) + "%",
+  });
   const selectObject = (body: Body) => { setSelected(body); setBearing(null); };
   return <section className={styles.evening} aria-label="Niebo nad Polską">
-    <div style={panorama ? {backgroundImage:`linear-gradient(180deg,#0b14246b 0%,#111827df 48%,#151b2af5 100%),url(${panorama.image})`,backgroundSize:"cover",backgroundPosition:"center top"} : undefined}>
+    <div>
       <small>Obserwacje z Polski</small>
       <h2>Niebo nad Polską</h2>
+      <div className={styles.skyScene} aria-hidden="true">
+        <div className={styles.skyBackdrop} style={{backgroundImage:`url(${panoramas.night.image})`}} />
+        <div className={styles.skyBackdrop} style={{backgroundImage:`url(${panoramas.day.image})`,opacity:daylight ? 1 : 0}} />
+        {sky && <span className={styles.sceneSun} style={{...scenePosition(sky.sun),opacity:daylight ? 1 : 0}} />}
+        {moon && <span className={styles.sceneMoon} style={{...scenePosition(moon),opacity:!daylight && moon.altitude >= 0 ? 1 : 0}}><Avatar body={Body.Moon} large/></span>}
+      </div>
+      {sky && <small className="mb-4 block text-[#d3ddeb]">{daylight ? "Słońce nad horyzontem" : moon && moon.altitude >=0 ? "Księżyc nad horyzontem" : "Noc · Księżyc pod horyzontem"}</small>
       <label>Miejscowość <select value={city} onChange={e=>{setCity(e.target.value as keyof typeof cities);setBearing(null);}}>{Object.keys(cities).map(c=><option key={c}>{c}</option>)}</select></label>
       <label className="mt-3">Data <select value={day} disabled={!today} onChange={event=>{setPickedDay(event.target.value);setMinutes(minutes);}}>
         {!today && <option value="">Ładowanie…</option>}
@@ -119,8 +127,8 @@ export default function EveningSky() {
           <span className="inline-flex items-center gap-1.5"><Avatar body={o.body}/>{o.name}</span>{sky && !above && <span aria-hidden="true"> ↓</span>}
         </button>;
       })}</div>
-      <p aria-live="polite">{!sky ? "Obliczanie położenia…" : active ? active.altitude >= 0 ? <><strong>{active.name}</strong> · {directions[direction(active.azimuth)]}, <strong>{altitudeHint(active.altitude)}</strong>.{sky.sun >= 0 && " Słońce jest jeszcze nad horyzontem."}</> : <>{active.name} jest pod horyzontem. Przesuń godzinę lub wybierz inny obiekt.</> : "O tej godzinie żaden z tych obiektów nie jest nad horyzontem."}</p>
-      {panorama && <small className="mt-3 block text-[#d3ddeb]">Tło poglądowe z Paranal · <a href={panorama.source} className="underline">{panorama.credit}</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>}
+      <p aria-live="polite">{!sky ? "Obliczanie położenia…" : active ? active.altitude >= 0 ? <><strong>{active.name}</strong> · {directions[direction(active.azimuth)]}, <strong>{altitudeHint(active.altitude)}</strong>.{sky.sun.altitude >= 0 && " Słońce jest jeszcze nad horyzontem."}</> : <>{active.name} jest pod horyzontem. Przesuń godzinę lub wybierz inny obiekt.</> : "O tej godzinie żaden z tych obiektów nie jest nad horyzontem."}</p>
+      {sky && <small className="mt-3 block text-[#d3ddeb]">Panorama poglądowa z Paranal · <a href={panorama.source} className="underline">{panorama.credit}</a> · <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small>}
     </div>
     <div className="min-w-0 bg-[#121b2c] px-3 py-4 text-[#ecf3ff] sm:px-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm"><strong>Patrzysz na {["północ","północny wschód","wschód","południowy wschód","południe","południowy zachód","zachód","północny zachód"][direction(center)]}</strong>
