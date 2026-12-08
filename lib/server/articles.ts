@@ -914,6 +914,7 @@ export function getCategories(): Promise<CategoryRecord[]> {
 // once Phase 4 lands.
 
 export interface AdminArticleQuery {
+  scope?: "desk" | "rss";
   status?: ArticleStatus | "ALL";
   categorySlug?: string;
   take?: number;
@@ -926,6 +927,8 @@ export async function getArticlesForAdmin(
 ): Promise<ArticleAdminListItem[]> {
   await maybeTickScheduledPublish();
   const where: Prisma.ArticleWhereInput = {};
+  if (query.scope === "desk") where.contentOrigin = { not: ArticleContentOrigin.RSS };
+  if (query.scope === "rss") where.contentOrigin = ArticleContentOrigin.RSS;
   if (query.status && query.status !== "ALL") {
     where.status = query.status;
   } else {

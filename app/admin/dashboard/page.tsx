@@ -1,214 +1,52 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Newspaper,
-  CheckCircle2,
-  FileEdit,
-  FolderTree,
-  ArrowRight,
-  ClipboardCheck,
-  Clock,
-} from "lucide-react";
-import { adminApi, type AdminArticleStats } from "@/lib/admin/api";
-import type { AdminArticle } from "@/lib/admin/types";
-import PageHeader from "@/components/admin/PageHeader";
-import StatusBadge from "@/components/admin/StatusBadge";
-import { Banner } from "@/components/admin/primitives";
+import { redirect } from "next/navigation";
+import type { ArticleStatus, Prisma } from "@prisma/client";
+import { getAuthContext } from "@/lib/auth/user";
+import { canAccessCms, canCreateArticle } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
 
-function waitingHours(createdAt: string): number {
-  return (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60);
+const queues = [
+  { title: "Do sprawdzenia", status: "REVIEW", filter: "review", empty: "Brak tekstów czekających na sprawdzenie." },
+  { title: "Szkice", status: "DRAFT", filter: "draft", empty: "Tutaj pojawi się pierwszy szkic redakcji." },
+  { title: "Zaplanowane", status: "SCHEDULED", filter: "scheduled", empty: "Brak zaplanowanych publikacji." },
+] as const;
+
+async function getQueue(status: ArticleStatus) {
+  const scheduled = status === "SCHEDULED";
+  const where: Prisma.ArticleWhereInput = { status };
+  if (!scheduled) where.contentOrigin = { not: "RSS" };
+  return prisma.article.findMany({
+    where,
+    orderBy: scheduled ? { publishAt: "asc" } : { updatedAt: "desc" },
+    take: 5,
+    select: { id: true, title: true, publishAt: true, updatedAt: true, category: { select: { name: true } } },
+  });
 }
 
-function formatWaitTime(createdAt: string): string {
-  const h = waitingHours(createdAt);
-  if (h < 1) return "< 1 godz.";
-  if (h < 24) return `${Math.floor(h)} godz.`;
-  const d = Math.floor(h / 24);
-  return d === 1 ? "1 dzień" : `${d} dni`;
-}
+const formatter = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
 
-export default function DashboardPage() {
-  const [stats, setStats] = useState<AdminArticleStats | null>(null);
-  const [recent, setRecent] = useState<AdminArticle[]>([]);
-  const [reviewQueue, setReviewQueue] = useState<AdminArticle[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    (async () => {
-      try {
-        const [articleStats, articles, reviewArticles] = await Promise.all([
-          adminApi.getArticleStats(),
-          adminApi.listArticles({ status: "ALL" }),
-          adminApi.listArticles({ status: "REVIEW" }),
-        ]);
-        if (!active) return;
-        setStats(articleStats);
-        setRecent(articles.slice(0, 5));
-        // oldest first
-        setReviewQueue(
-          [...reviewArticles].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-        );
-      } catch (e) {
-        if (active) setError(e instanceof Error ? e.message : "Błąd ładowania.");
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const cards = [
-    { label: "Wszystkie artykuły", value: stats?.total, icon: Newspaper, tint: "text-text-primary" },
-    { label: "Opublikowane", value: stats?.published, icon: CheckCircle2, tint: "text-emerald-300" },
-    {
-      label: "Do sprawdzenia",
-      value: stats?.review,
-      icon: ClipboardCheck,
-      tint: "text-accent-amber",
-      href: "/admin/articles",
-    },
-    { label: "Szkice", value: stats?.draft, icon: FileEdit, tint: "text-text-secondary" },
-    { label: "Kategorie", value: stats?.categories, icon: FolderTree, tint: "text-accent-cyan" },
-  ];
-
-  return (
-    <div>
-      <PageHeader
-        overline="Redakcja"
-        title="Pulpit"
-        description="Przegląd stanu treści w Web Space Station."
-      />
-
-      {error ? (
-        <div className="mb-6">
-          <Banner tone="error">{error}</Banner>
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        {cards.map(({ label, value, icon: Icon, tint, href }) => {
-          const inner = (
-            <>
-              <div className="mb-3 flex items-center justify-between">
-                <span className="overline text-text-tertiary">{label}</span>
-                <Icon className={`h-4 w-4 ${tint}`} />
-              </div>
-              <span className="tabular-nums text-headline font-semibold">
-                {value ?? "—"}
-              </span>
-            </>
-          );
-          return href ? (
-            <Link
-              key={label}
-              href={href}
-              className="card-surface block p-4 transition-colors hover:bg-white/[0.03]"
-            >
-              {inner}
-            </Link>
-          ) : (
-            <div key={label} className="card-surface p-4">
-              {inner}
-            </div>
-          );
-        })}
-      </div>
-
-      {(reviewQueue.length > 0 || stats?.review === 0) && (
-        <section className="card-surface mt-8 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
-            <h2 className="flex items-center gap-2 text-title-sm font-semibold">
-              Czeka na review
-              {reviewQueue.length > 0 && (
-                <span className="rounded-badge bg-accent-amber/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-accent-amber">
-                  {reviewQueue.length}
-                </span>
-              )}
-            </h2>
-            <Link
-              href="/admin/articles?filter=review"
-              className="inline-flex items-center gap-1 text-meta text-text-tertiary transition-colors hover:text-text-primary"
-            >
-              Otwórz kolejkę <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <ul>
-            {reviewQueue.length === 0 ? (
-              <li className="px-5 py-6 text-meta text-text-tertiary">
-                Kolejka pusta — wszystko sprawdzone.
-              </li>
-            ) : (
-              reviewQueue.map((a) => {
-                const hours = waitingHours(a.createdAt);
-                const overdue = hours >= 24;
-                return (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between gap-4 border-b border-hairline-faint px-5 py-3 last:border-b-0"
-                  >
-                    <Link
-                      href={`/admin/articles/${a.id}/edit`}
-                      className="min-w-0 flex-1 truncate text-meta text-text-secondary transition-colors hover:text-text-primary"
-                    >
-                      {a.title}
-                    </Link>
-                    <span className="hidden shrink-0 text-caption text-text-tertiary sm:block">
-                      {a.category.name}
-                    </span>
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 text-caption tabular-nums ${overdue ? "text-red-400" : "text-text-muted"}`}
-                      title={overdue ? "Czeka ponad 24h" : undefined}
-                    >
-                      <Clock className="h-3 w-3" />
-                      {formatWaitTime(a.createdAt)}
-                    </span>
-                  </li>
-                );
-              })
-            )}
-          </ul>
-        </section>
-      )}
-
-      <section className="card-surface mt-8 overflow-hidden">
-        <div className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
-          <h2 className="text-title-sm font-semibold">Ostatnie artykuły</h2>
-          <Link
-            href="/admin/articles"
-            className="inline-flex items-center gap-1 text-meta text-text-tertiary transition-colors hover:text-text-primary"
-          >
-            Zobacz wszystkie <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <ul>
-          {recent.length === 0 ? (
-            <li className="px-5 py-6 text-meta text-text-tertiary">
-              {stats ? "Brak artykułów." : "Ładowanie…"}
-            </li>
-          ) : (
-            recent.map((a) => (
-              <li
-                key={a.id}
-                className="flex items-center justify-between gap-4 border-b border-hairline-faint px-5 py-3 last:border-b-0"
-              >
-                <Link
-                  href={`/admin/articles/${a.id}/edit`}
-                  className="min-w-0 flex-1 truncate text-meta text-text-secondary transition-colors hover:text-text-primary"
-                >
-                  {a.title}
-                </Link>
-                <span className="hidden text-caption text-text-tertiary sm:block">
-                  {a.category.name}
-                </span>
-                <StatusBadge status={a.status} />
-              </li>
-            ))
-          )}
-        </ul>
-      </section>
-    </div>
-  );
+export default async function DashboardPage() {
+  const { user, authenticated } = await getAuthContext();
+  if (!authenticated) redirect("/login");
+  if (!user || !canAccessCms(user.role)) redirect("/");
+  const lists = await Promise.all(queues.map(queue => getQueue(queue.status)));
+  return <div className="space-y-7">
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
+      <div><p className="mb-1 text-sm text-text-secondary">Redakcja WSS</p><h1 className="text-3xl font-semibold text-text-primary">Biurko redakcyjne</h1></div>
+      {canCreateArticle(user.role) && <Link href="/admin/articles/new" className="rounded-lg bg-accent-blue px-5 py-3 text-sm font-semibold text-white">Nowy artykuł</Link>}
+    </header>
+    <div className="grid gap-4 xl:grid-cols-3">{queues.map((queue, i) => <section key={queue.status} className="flex flex-col rounded-xl border border-hairline bg-space-surface p-5">
+      <h2 className="mb-4 text-xl font-semibold text-text-primary">{queue.title}</h2>
+      {lists[i].length ? <ul className="mb-5 divide-y divide-hairline">{lists[i].map(article => <li key={article.id}>
+        <Link href={`/admin/articles/${article.id}/edit`} className="block py-3 hover:underline"><strong className="block break-words text-sm text-text-primary">{article.title}</strong>
+        <span className="mt-1 block text-xs text-text-secondary">{article.category.name} · {formatter.format(queue.status === "SCHEDULED" && article.publishAt ? article.publishAt : article.updatedAt)}</span></Link>
+      </li>)}</ul> : <p className="mb-5 text-sm text-text-secondary">{queue.empty}</p>}
+      <Link href={`/admin/articles?filter=${queue.filter}`} className="mt-auto border-t border-hairline pt-3 text-sm text-accent-blue">Pełna lista</Link>
+    </section>)}</div>
+    <nav aria-label="Pozostałe materiały" className="flex flex-wrap gap-5 text-sm text-text-secondary">
+      <Link href="/admin/articles?filter=published">Opublikowane artykuły</Link>
+      <Link href="/admin/articles?filter=rss">Dawne importy RSS</Link>
+      <Link href="/admin/articles?filter=archive">Archiwum</Link>
+    </nav>
+  </div>;
 }

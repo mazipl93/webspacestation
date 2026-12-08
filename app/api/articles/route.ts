@@ -45,7 +45,9 @@ export async function GET(request: NextRequest) {
       if (normalized !== "ALL" && !isArticleStatus(normalized)) {
         return jsonError(400, "INVALID_PARAM", "Invalid 'status' parameter.");
       }
+      const scope = params.get("scope");
       const articles = await getArticlesForAdmin({
+        scope: scope === "desk" || scope === "rss" ? scope : undefined,
         status: normalized === "ALL" ? "ALL" : normalized,
         categorySlug: categoryParam ?? undefined,
       });

@@ -33,7 +33,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
 };
 
 const NAV = [
-  { href: "/admin/dashboard", label: "Pulpit", icon: LayoutDashboard },
+  { href: "/admin/dashboard", label: "Biurko redakcyjne", icon: LayoutDashboard },
   { href: "/admin/articles", label: "Artykuły", icon: Newspaper },
   { href: "/admin/categories", label: "Kategorie", icon: FolderTree },
   { href: "/admin/users", label: "Użytkownicy", icon: Users, adminOnly: true },

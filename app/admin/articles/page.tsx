@@ -1,7 +1,9 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { canCreateArticle } from "@/lib/auth/permissions";
 import { Archive, CheckCircle, PlusCircle, Trash2, Search, X, User } from "lucide-react";
 import {
   isBulkArchivableStatus,
@@ -61,6 +63,7 @@ const FILTERS = [
   { id: "published", label: "Opublikowane", status: "PUBLISHED" },
   { id: "scheduled", label: "Zaplanowane", status: "SCHEDULED" },
   { id: "all", label: "Wszystkie", status: "ALL" },
+  { id: "rss", label: "Dawne importy RSS", status: "ALL" },
   { id: "archive", label: "Archiwum", status: "ARCHIVED" },
 ] as const;
 
@@ -71,7 +74,9 @@ export default function ArticlesListPage() {
   const mayDelete = canDeleteArticle(role);
   const mayPublish = canPublishArticle(role);
 
-  const [filter, setFilter] = useState<FilterId>("all");
+  const params = useSearchParams();
+  const filter = FILTERS.find(item => item.id === params.get("filter"))?.id ?? "draft";
+  const latestLoad = useRef(0);
   const [articles, setArticles] = useState<AdminArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +86,7 @@ export default function ArticlesListPage() {
   const [bulkPublishBusy, setBulkPublishBusy] = useState(false);
   const [bulkArchiveBusy, setBulkArchiveBusy] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [reviewQueueCount, setReviewQueueCount] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
   const [sortKey, setSortKey] = useState<ArticleSortKey>("createdAt");
   const [sortDir, setSortDir] = useState<ArticleSortDir>("desc");
   const [onlyMine, setOnlyMine] = useState(false);
@@ -126,7 +130,7 @@ export default function ArticlesListPage() {
     (a) => a.status === "SCHEDULED" && isPublishScheduleDue(a.publishAt)
   ).length;
 
-  const allIds = useMemo(() => articles.map((a) => a.id), [articles]);
+  const allIds = (isArchiveView ? articles : displayedArticles).map(a => a.id);
   const selectedCount = selectedIds.size;
 
   const selectedArticles = useMemo(
@@ -144,21 +148,17 @@ export default function ArticlesListPage() {
     [selectedArticles]
   );
 
-  const refreshReviewCount = useCallback(async () => {
-    try {
-      const stats = await adminApi.getArticleStats();
-      setReviewQueueCount(stats.review);
-    } catch {
-      // Badge optional — lista działa bez licznika
-    }
-  }, []);
 
   const load = useCallback(async (current: FilterId) => {
+    const requestId = ++latestLoad.current;
     setLoading(true);
+    setArticles([]);
+    setSelectedIds(new Set());
     setError(null);
     try {
       const status = FILTERS.find((f) => f.id === current)?.status ?? "ALL";
-      const data = await adminApi.listArticles({ status });
+      const data = await adminApi.listArticles({ status, scope: current === "rss" ? "rss" : current === "draft" || current === "review" ? "desk" : undefined });
+      if (requestId !== latestLoad.current) return;
       traceArticleCmsRender(data);
       setArticles(data);
       setSelectedIds((prev) => {
@@ -169,9 +169,9 @@ export default function ArticlesListPage() {
         return next;
       });
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Nie udało się załadować artykułów.");
+      if (requestId === latestLoad.current) setError(e instanceof ApiError ? e.message : "Nie udało się załadować artykułów.");
     } finally {
-      setLoading(false);
+      if (requestId === latestLoad.current) setLoading(false);
     }
   }, []);
 
@@ -179,21 +179,18 @@ export default function ArticlesListPage() {
     load(filter);
   }, [filter, load]);
 
-  useEffect(() => {
-    void refreshReviewCount();
-  }, [refreshReviewCount]);
 
   useEffect(() => {
     const onPublished = () => {
       void load(filter);
-      void refreshReviewCount();
+
     };
     window.addEventListener("wss:scheduled-published", onPublished);
     return () => window.removeEventListener("wss:scheduled-published", onPublished);
-  }, [filter, load, refreshReviewCount]);
+  }, [filter, load]);
 
   const handleFilterChange = (id: FilterId) => {
-    setFilter(id);
+    window.history.replaceState(null, "", "?filter=" + id);
     setSelectedIds(new Set());
   };
 
@@ -206,7 +203,7 @@ export default function ArticlesListPage() {
           ? prev.map((a) => a.id === article.id ? { ...a, status: "PUBLISHED" as const } : a)
           : prev.filter((a) => a.id !== article.id)
       );
-      await refreshReviewCount();
+
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się opublikować.");
       await load(filter);
@@ -221,7 +218,7 @@ export default function ArticlesListPage() {
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
-      await refreshReviewCount();
+
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się odrzucić.");
       await load(filter);
@@ -241,7 +238,7 @@ export default function ArticlesListPage() {
         );
       }
       await load(filter);
-      await refreshReviewCount();
+
     } catch (e) {
       setError(
         e instanceof ApiError ? e.message : "Nie udało się opublikować zaplanowanych."
@@ -257,7 +254,7 @@ export default function ArticlesListPage() {
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
-      await refreshReviewCount();
+
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się zarchiwizować.");
       await load(filter);
@@ -320,7 +317,7 @@ export default function ArticlesListPage() {
           ? prev.map((a) => idSet.has(a.id) ? { ...a, status: "PUBLISHED" as const } : a)
           : prev.filter((a) => !idSet.has(a.id))
       );
-      await refreshReviewCount();
+
       setSelectedIds(new Set());
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się opublikować zaznaczonych.");
@@ -353,7 +350,7 @@ export default function ArticlesListPage() {
       }
       const archiveIdSet = new Set(ids);
       setArticles((prev) => prev.filter((a) => !archiveIdSet.has(a.id)));
-      await refreshReviewCount();
+
       setSelectedIds(new Set());
     } catch (e) {
       setError(
@@ -383,7 +380,7 @@ export default function ArticlesListPage() {
         setError("Nie usunięto żadnego artykułu (mogły już nie być w archiwum).");
       }
       await load(filter);
-      await refreshReviewCount();
+
       setSelectedIds(new Set());
     } catch (e) {
       setError(
@@ -405,7 +402,7 @@ export default function ArticlesListPage() {
             : "Szkice trafiają do kolejki. Na stronę trafia tylko to, co opublikujesz."
         }
         actions={
-          !isArchiveView ? (
+          !isArchiveView && canCreateArticle(role) ? (
             <Link
               href="/admin/articles/new"
               className="inline-flex items-center gap-2 rounded-badge bg-accent-blue px-3.5 py-2 text-meta font-semibold text-white transition-colors hover:bg-accent-blue-hover"
@@ -431,29 +428,9 @@ export default function ArticlesListPage() {
             )}
           >
             {f.label}
-            {f.id === "review" && reviewQueueCount !== null ? (
-              <span className="ml-1.5 tabular-nums text-text-secondary">
-                ({reviewQueueCount})
-              </span>
-            ) : null}
           </button>
         ))}
       </div>
-
-      {filter === "review" && reviewQueueCount !== null && !loading ? (
-        <p className="mb-5 text-meta text-text-tertiary">
-          W kolejce:{" "}
-          <span className="font-medium tabular-nums text-text-secondary">
-            {reviewQueueCount}
-          </span>
-          {articles.length !== reviewQueueCount ? (
-            <span>
-              {" "}
-              · wyświetlono {articles.length}
-            </span>
-          ) : null}
-        </p>
-      ) : null}
 
       {filter === "scheduled" && dueScheduledCount > 0 ? (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[0.6rem] border border-hairline bg-white/[0.02] px-4 py-3">
