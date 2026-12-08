@@ -6,6 +6,9 @@ import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket,
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
+import OrbitalEarth from "./OrbitalEarth";
+import EveningSky from "./EveningSky";
+import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
 
 type Story = Pick<NewsArticle, "slug" | "title" | "image" | "category" | "publishedAt">;
@@ -98,13 +101,21 @@ export default function StationHome({ leads, articles, telemetry, toolsBase }: {
   const filtered = articles.filter(a=>category === "all" || a.category === category);
   return <div className={css.station}>
     <div className={css.wrap}>
+      <div className={orbit.opening}>
+        <OrbitalEarth tracker={toolsBase + "/sledziss"} />
+        {(leads[0] ?? articles[0]) && (() => {
+          const story = leads[0] ?? articles[0];
+          return <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}><div className={orbit.featureImage}><CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/></div><div><small>{getCategoryInfo(story.category).label}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div></Link>;
+        })()}
+      </div>
+      <EveningSky/>
       <div className={css.edition}>
         {lead && <section className={css.atlas} aria-label="Atlas kosmosu">
           <div className={css.atlasImage}><CoverImage key={lead.slug} src={photo || lead.image} alt="" fill priority={index===0} fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
           <div className={css.atlasTop}><span>Atlas kosmosu</span><div aria-label="Wybór obiektu">{picks.map((item,i)=><button type="button" key={item.slug} aria-pressed={i===index} onClick={()=>setIndex(i)}>{["M104","Uran","Mars"][atlasSlugs.indexOf(item.slug)] || getCategoryInfo(item.category).label}</button>)}</div></div>
           {photo && <PhotoExplorer key={lead.slug} photo={photo} title={lead.slug === atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Uran w podczerwieni" : lead.title} credit={credit} caption={lead.slug === atlasSlugs[0] ? "Przyjrzyj się ciemnej smudze przecinającej jasne centrum. To pył w dysku galaktyki. Z Ziemi oglądamy ten dysk niemal z boku." : uranus ? "Spójrz na cienkie pierścienie wokół tarczy Urana. Teleskop Webba sfotografował je w podczerwieni." : ""}/>}
           <div className={css.atlasBody} aria-live="polite"><p className={css.eyebrow}>{getCategoryInfo(lead.category).label}</p>
-          <h1><Link href={`/aktualnosci/${lead.slug}`}>{lead.slug===atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Księżyce Urana" : lead.slug===atlasSlugs[2] ? "Ślady życia na Marsie?" : lead.title}</Link></h1>
+          <h2 className={orbit.atlasTitle}><Link href={`/aktualnosci/${lead.slug}`}>{lead.slug===atlasSlugs[0] ? "Galaktyka Sombrero" : uranus ? "Księżyce Urana" : lead.slug===atlasSlugs[2] ? "Ślady życia na Marsie?" : lead.title}</Link></h2>
           <p className={css.deck}>{lead.title}</p>
           <Link className={css.read} href={`/aktualnosci/${lead.slug}`}>Czytaj artykuł <ArrowRight size={17}/></Link>
           </div>
