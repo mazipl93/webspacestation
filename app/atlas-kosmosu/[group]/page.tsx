@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import AtlasView from "@/components/atlas/AtlasView";
+import { atlasGroups, ATLAS_PATH } from "@/lib/atlas/catalog";
+
+type Props = {params:Promise<{group:string}>};
+export const revalidate = 300;
+export const dynamicParams = false;
+export function generateStaticParams() {return atlasGroups.map(group=>({group:group.slug}));}
+async function resolve(params:Props["params"]) {
+  const {group} = await params;
+  const entry = atlasGroups.find(item=>item.slug===group);
+  if (!entry) notFound();
+  return entry;
+}
+export async function generateMetadata({params}:Props):Promise<Metadata> {
+  const group = await resolve(params);
+  const title = `${group.title} | Atlas kosmosu WSS`;
+  const url = `${ATLAS_PATH}/${group.slug}`;
+  return {title:{absolute:title},description:group.description,alternates:{canonical:url},openGraph:{title,description:group.description,url,type:"website",locale:"pl_PL"}};
+}
+export default async function AtlasGroupPage({params}:Props) {return <AtlasView group={await resolve(params)}/>;}

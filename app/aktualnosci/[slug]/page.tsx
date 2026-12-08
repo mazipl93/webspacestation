@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Orbit } from "lucide-react";
+import { atlasLinkForArticle } from "@/lib/atlas/catalog";
 import type { Metadata } from "next";
 import type { NewsArticle } from "@/types";
 import {
@@ -439,6 +440,7 @@ export default async function ArticlePage({ params }: Props) {
     publishedAt: article.publishedAt,
     launches: ops.launches,
   });
+  const atlasLink = atlasLinkForArticle(article.slug);
   const readNextList = await getReadNextArticles(article, undefined, { pool: all });
   const weaveCandidates = await getWeaveInternalLinkCandidates(article, { pool: all });
 
@@ -474,6 +476,7 @@ export default async function ArticlePage({ params }: Props) {
           weaveCandidates={weaveCandidates}
           matchedLaunch={matchedLaunch}
         />
+        {atlasLink && <ArticleMainColumnShell><Link href={atlasLink.href} className="wss-reader-atlas-link"><Orbit size={19} aria-hidden="true"/><span>W Atlasie kosmosu <strong>{atlasLink.name}</strong></span><ChevronRight size={16} aria-hidden="true"/></Link></ArticleMainColumnShell>}
         <ArticleInteractions slug={article.slug} title={article.title} />
         <ReturnBand category={article.category} />
         <RelatedHubsWidget tags={article.tags ?? []} />

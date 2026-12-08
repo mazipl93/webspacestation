@@ -1,0 +1,57 @@
+export const ATLAS_PATH = "/atlas-kosmosu";
+
+interface AtlasObject {
+  id: string;
+  name: string;
+  kind: string;
+  description: string;
+  articleSlug?: string;
+  source?: string;
+}
+
+interface AtlasGroup {
+  slug: string;
+  title: string;
+  description: string;
+  objects: AtlasObject[];
+}
+
+export const atlasGroups: AtlasGroup[] = [
+  {
+    slug: "uklad-sloneczny",
+    title: "Układ Słoneczny",
+    description: "Słońce, jego planety i mniejsze ciała. Zaczynamy od miejsc, które możemy oglądać z Ziemi i badać z bliska sondami.",
+    objects: [
+      { id:"ksiezyc",name:"Księżyc",kind:"Naturalny satelita",description:"Jaśniejsze wyżyny i ciemniejsze równiny tworzą wzór, który można dostrzec gołym okiem. Ciemne obszary nazwano morzami, choć są to równiny zastygłej lawy.",source:"https://science.nasa.gov/moon/facts/" },
+      { id:"uran",name:"Uran",kind:"Lodowy olbrzym",description:"Uran obraca się niemal na boku. Ma też pierścienie i własne księżyce. Teleskopy badają lód na ich powierzchni, żeby dowiedzieć się, co dzieje się w tym odległym układzie.",articleSlug:"skad-na-ksiezycach-urana-bierze-sie-dwutlenek-wegla-nowe-badanie-przybliza-naukowcow-do-rozwiazania-wieloletniej-zagadki",source:"https://science.nasa.gov/uranus/" },
+      { id:"240p-neat",name:"240P/NEAT",kind:"Kometa",description:"Gdy kometa zbliża się do Słońca, z jej jądra uwalniają się gaz i pył. Zdarza się, że samo jądro rozpada się na fragmenty. Astronomowie mogą wtedy śledzić, jak oddalają się od siebie.",articleSlug:"kometa-240p-neat-rozpad-komety-samozniszczenie" },
+    ],
+  },
+  {
+    slug: "droga-mleczna",
+    title: "Droga Mleczna",
+    description: "Nasza galaktyka. Są tu gwiazdy widoczne na nocnym niebie, planety krążące wokół innych słońc i obłoki, z których powstają nowe gwiazdy.",
+    objects: [
+      { id:"gj-504-b",name:"GJ 504 b",kind:"Egzoplaneta",description:"Ta planeta krąży wokół innej gwiazdy niż Słońce. Jej światło można oddzielić od blasku gwiazdy, a obserwacje w podczerwieni pomagają badać atmosferę.",articleSlug:"slone-chmury-rozowa-planeta-gj504b-jwst",source:"https://science.nasa.gov/exoplanets/what-is-an-exoplanet/" },
+      { id:"sagittarius-c",name:"Sagittarius C",kind:"Obszar powstawania gwiazd",description:"W pobliżu centrum Drogi Mlecznej gaz i pył skrywają młode gwiazdy. W podczerwieni teleskop może zobaczyć część tego, co znika na zdjęciach w świetle widzialnym.",articleSlug:"niebieska-plama-sagittarius-c-supernowa" },
+      { id:"hd-135344b",name:"HD 135344B",kind:"Młoda gwiazda",description:"Wokół młodej gwiazdy znajduje się dysk gazu i pyłu. Jego struktura może zdradzać obecność formującej się planety, nawet gdy samej planety trudno wypatrzyć.",articleSlug:"hd-135344b-nowe-dowody-na-formowanie-planety" },
+    ],
+  },
+  {
+    slug: "gleboki-kosmos",
+    title: "Głęboki kosmos",
+    description: "W tym dziale wychodzimy poza Drogę Mleczną. Zobacz, czym różnią się inne galaktyki i co sprawia, że ich centra potrafią świecić tak jasno.",
+    objects: [
+      { id:"m104",name:"Galaktyka Sombrero (M104)",kind:"Galaktyka",description:"Jasne centrum otacza dysk z pasem pyłu. Z Ziemi widzimy go niemal z boku, dlatego galaktyka przypomina kapelusz.",articleSlug:"galaktyka-sombrero-decam-nowe-zdjecie-2026" },
+      { id:"j2318",name:"Kwazar J2318",kind:"Kwazar",description:"Kwazar to bardzo jasne centrum galaktyki. Światło powstaje, gdy materia opada w kierunku supermasywnej czarnej dziury. Obserwacje J2318 pozwalają badać także materię wyrzucaną z okolicy centrum.",articleSlug:"kwazar-j2318-rekordowy-wyplyw-materii",source:"https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-quasars/" },
+    ],
+  },
+];
+
+export function atlasLinkForArticle(slug: string) {
+  for (const group of atlasGroups) {
+    const object = group.objects.find(entry => entry.articleSlug === slug);
+    if (object) return { href: `${ATLAS_PATH}/${group.slug}#${object.id}`, name:object.name };
+  }
+  return null;
+}

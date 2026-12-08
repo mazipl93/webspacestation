@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import {
   CheckCircle2,
   Lock,
-  MessageCircle,
+  MessagesSquare,
   Pencil,
-  Send,
+  SendHorizontal,
   Trash2,
   X,
 } from "lucide-react";
@@ -117,7 +117,7 @@ export default function Comments({ slug }: { slug: string }) {
   return (
     <section className="article-panel card-surface p-5 sm:p-7" aria-label="Komentarze">
       <div className="mb-5 flex items-center gap-2.5">
-        <MessageCircle size={16} className="text-accent-cyan" />
+        <MessagesSquare size={16} className="text-accent-cyan" />
         <h2 className="text-[15px] font-bold text-text-primary">Komentarze</h2>
         <span className="text-[12px] text-text-muted">· {heading}</span>
       </div>
@@ -166,7 +166,7 @@ export default function Comments({ slug }: { slug: string }) {
                 disabled={!draft.trim() || saving}
                 className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-accent-blue px-4 py-2.5 text-[12.5px] font-semibold text-white transition-all duration-300 hover:bg-accent-blue-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
-                <Send size={14} />
+                <SendHorizontal size={14} />
                 Opublikuj
               </button>
             </div>

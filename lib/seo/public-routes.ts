@@ -1,9 +1,13 @@
+import { ATLAS_PATH, atlasGroups } from "@/lib/atlas/catalog";
+
 /** Public paths that belong in sitemap.xml (indexable, real content). */
 export const SEO_SITEMAP_PATHS = [
   "/",
   "/aktualnosci",
   "/misje",
   "/astronomia",
+  ATLAS_PATH,
+  ...atlasGroups.map(group=>`${ATLAS_PATH}/${group.slug}`),
   "/nauka",
   "/technologie",
   "/iss",

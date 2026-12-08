@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ATLAS_PATH, atlasGroups } from "@/lib/atlas/catalog";
 import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
@@ -85,13 +86,10 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
 export default function StationHome({ articles, telemetry, toolsBase }: { articles: Story[]; telemetry: ReactNode; toolsBase: string }) {
   const [instrument,setInstrument] = useState(0);
   const lead = articles.find(article => article.slug === "galaktyka-sombrero-decam-nowe-zdjecie-2026");
-  const objectStories = [
-    {slug:"kometa-240p-neat-rozpad-komety-samozniszczenie",name:"Kometa 240P/NEAT"},
-    {slug:"slone-chmury-rozowa-planeta-gj504b-jwst",name:"Egzoplaneta GJ 504 b"},
-    {slug:"kwazar-j2318-rekordowy-wyplyw-materii",name:"Kwazar J2318"},
-  ].flatMap(({slug,name}) => {
-    const article = articles.find(item=>item.slug===slug);
-    return article ? [{name,article}] : [];
+  const objectStories = atlasGroups.flatMap(group => {
+    const object = group.objects.find(entry => entry.articleSlug && entry.id !== "m104");
+    const article = object?.articleSlug ? articles.find(item=>item.slug===object.articleSlug) : undefined;
+    return object && article ? [{name:object.name,article}] : [];
   });
   const latest = [...articles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const story = latest[0];
@@ -116,9 +114,9 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
         <aside className={`${css.digest} ${orbit.latestStack}`} aria-label="Najnowsze artykuły"><h2>Z ostatnich publikacji</h2>{latest.slice(1,4).map(a=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link>)}<Link className={css.archive} href="/aktualnosci">Archiwum artykułów <ArrowRight size={17}/></Link></aside>
         </div>}
       </div>
-      <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a>{lead && <a href="#atlas">Atlas kosmosu</a>}<a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
+      <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>
-      <div className={lead && objectStories.length ? css.edition : undefined}>
+      <div className={lead ? css.edition : undefined}>
         {lead && <section id="atlas" className={`${css.atlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
           <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image} alt="" fill  fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
           <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
@@ -132,7 +130,7 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
             <span>{credit}</span>
           </div>
         </section>}
-        {lead && objectStories.length > 0 && <aside className={css.digest} aria-label="Publikacje o obiektach"><h2>Publikacje o obiektach</h2>{objectStories.map(({name,article:a})=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{name}</small><h3>{a.title}</h3></div></Link>)}</aside>}
+        <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>{objectStories.map(({name,article:a})=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{name}</small><h3>{a.title}</h3></div></Link> )}<Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link></aside>
       </div>
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
         <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#0b0a15 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
