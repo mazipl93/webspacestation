@@ -111,7 +111,7 @@ export default function EveningSky() {
         {sky && <span className={styles.sceneSun} style={{...scenePosition(sky.sun),opacity:daylight ? 1 : 0}} />}
         {moon && <span className={styles.sceneMoon} style={{...scenePosition(moon),opacity:!daylight && moon.altitude >= 0 ? 1 : 0}}><Avatar body={Body.Moon} large/></span>}
       </div>
-      {sky && <small className="mb-4 block text-[#d3ddeb]">{daylight ? "Słońce nad horyzontem" : moon && moon.altitude >=0 ? "Księżyc nad horyzontem" : "Noc · Księżyc pod horyzontem"}</small>
+      {sky && <small className="mb-4 block text-[#d3ddeb]">{daylight ? "Słońce nad horyzontem" : moon && moon.altitude >=0 ? "Księżyc nad horyzontem" : "Noc · Księżyc pod horyzontem"}</small>}
       <label>Miejscowość <select value={city} onChange={e=>{setCity(e.target.value as keyof typeof cities);setBearing(null);}}>{Object.keys(cities).map(c=><option key={c}>{c}</option>)}</select></label>
       <label className="mt-3">Data <select value={day} disabled={!today} onChange={event=>{setPickedDay(event.target.value);setMinutes(minutes);}}>
         {!today && <option value="">Ładowanie…</option>}
