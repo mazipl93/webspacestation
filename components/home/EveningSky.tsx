@@ -25,7 +25,7 @@ function Avatar({body, large = false}: {body: Body; large?: boolean}) {
 
 const timeZone = "Europe/Warsaw";
 const clock = new Intl.DateTimeFormat("pl-PL",{timeZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-const calendar = new Intl.DateTimeFormat("pl-PL",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});
+const calendar = new Intl.DateTimeFormat("pl-PL",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const offsetHours = new Intl.DateTimeFormat("en",{timeZone,timeZoneName:"longOffset"});
 const formatDay = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"});
 function midnight(day: string) {
@@ -48,7 +48,7 @@ function altitudeHint(altitude: number) {
 }
 
 const panoramas = {
-  day: {image:"https://cdn.eso.org/images/screen/yb_vlt_pan_sunset_cc.jpg",source:"https://www.eso.org/public/images/yb_vlt_pan_sunset_cc/",credit:"ESO/Y. Beletsky"},
+  day: {image:"https://cdn.eso.org/images/screen/vlt_atudorica032-cc.jpg",source:"https://www.eso.org/public/images/vlt_atudorica032-cc/",credit:"A. Tudorica/ESO"},
   night: {image:"https://cdn.eso.org/images/screen/vlt-mw-potw.jpg",source:"https://www.eso.org/public/images/vlt-mw-potw/",credit:"ESO/H.H. Heyer"},
 };
 
