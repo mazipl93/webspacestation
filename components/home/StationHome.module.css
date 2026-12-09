@@ -698,3 +698,24 @@
 .orbitalPanorama::before{inset:0;background-image:linear-gradient(180deg,#0b1018bb 0%,#0b10184a 21%,#0b10187d 56%,#101720 100%),linear-gradient(90deg,#0b10184d,#0b10182b 52%,#0b101866),var(--wss-atlas-panorama);background-position:center,center,center 42%;background-size:100% 100%,100% 100%,cover;background-repeat:no-repeat;}
 @media(max-width:860px){.atlasOpening{grid-template-columns:1fr;gap:10px;}.atlasOpening .topAtlas{min-height:440px;}.paperDigest{display:flex;}.paperDigestList{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;}.paperDigest .dispatch:nth-of-type(3){display:flex;}.paperDigest .archive{margin-top:12px;}.orbitalPanorama{inset-block-end:-90px;}}
 @media(max-width:580px){.atlasOpening{margin-top:8px;}.atlasOpening .topAtlas{min-height:395px;}.atlasOpening .atlasBody h1{font-size:clamp(37px,10vw,62px);}.paperDigest{padding:20px;}.paperDigestList{grid-template-columns:1fr;}.paperDigest .dispatch{padding:12px 0;}.paperDigest .dispatch h3{font-size:16px;}.paperDigest .mini{width:56px;}.orbitalPanorama::before{background-position:center,center,center top;}.skyCredit{font-size:10px;}}
+
+/* Preview: compact editorial panorama strips, preserving the paper panel. */
+.paperDigest{padding:clamp(17px,1.9vw,30px) clamp(20px,2.1vw,34px);}
+.paperDigestHeader h2{padding-bottom:12px;}
+.paperDigestList{display:flex;flex-direction:column;flex:1;gap:0;min-width:0;}
+.paperDigest .panoramaDispatch{display:flex;flex:1 0 auto;flex-direction:column;align-items:stretch;justify-content:center;gap:5px;padding:8px 0;min-width:0;}
+.dispatchPanorama{position:relative;width:100%;aspect-ratio:16/5;max-height:clamp(65px,6.1vw,98px);overflow:hidden;background:#080b10;isolation:isolate;}
+.dispatchPanorama img{object-fit:cover;object-position:50% 46%;transition:transform 420ms ease;}
+.panoramaDispatch[data-object="ziemia"] .dispatchPanorama img{object-position:50% 43%;}
+.panoramaDispatch[data-object="iss"] .dispatchPanorama img{object-position:50% 44%;}
+.panoramaDispatch[data-object="m87"] .dispatchPanorama img{object-position:50% 50%;}
+.panoramaDispatch[data-object="merkury"] .dispatchPanorama img{object-position:50% 46%;}
+.panoramaDispatch[data-object="saturn"] .dispatchPanorama img{object-position:50% 52%;}
+.panoramaDispatch:hover .dispatchPanorama img{transform:scale(1.035);}
+.dispatchCaption{min-width:0;}
+.paperDigest .dispatchCaption small{display:block;font-size:10px;line-height:1.25;letter-spacing:.025em;}
+.paperDigest .dispatchCaption h3{margin:2px 0 0;font-size:clamp(14px,1.15vw,19px);line-height:1.14;}
+.paperDigest .archive{margin-top:5px;padding-top:8px;min-height:30px;}
+@media(max-width:860px){.paperDigestList{display:flex;}.paperDigest .panoramaDispatch{flex:none;padding:10px 0;}.dispatchPanorama{max-height:150px;aspect-ratio:16/5;}.paperDigest .dispatchCaption h3{font-size:18px;}.paperDigest .archive{margin-top:10px;}}
+@media(max-width:580px){.paperDigest{padding:18px;}.dispatchPanorama{max-height:none;aspect-ratio:16/6;}.paperDigest .dispatchCaption h3{font-size:17px;}}
+@media(prefers-reduced-motion:reduce){.dispatchPanorama img{transition:none;}.panoramaDispatch:hover .dispatchPanorama img{transform:none;}}

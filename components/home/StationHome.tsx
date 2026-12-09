@@ -120,17 +120,17 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
         </section>}
         <aside className={`${css.digest} ${css.paperDigest}`} aria-label="Z Atlasu kosmosu"><div className={css.paperDigestHeader}><h2>Z Atlasu kosmosu</h2></div><div className={css.paperDigestList}>
           {!lead && <p className={css.paperEmpty}>Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
-          {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
-            {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
-            <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
+          {objectStories.map(object=><Link className={`${css.dispatch} ${css.panoramaDispatch}`} data-object={object.slug} key={object.slug} href={atlasHref(object)}>
+            {object.image && <div className={css.dispatchPanorama}><CoverImage src={object.image.url} fill alt="" sizes="(max-width: 860px) 90vw, 32vw" suppressFallback className={css.cover}/></div>}
+            <div className={css.dispatchCaption}><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
           </Link>)}
           </div>
           <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
         </aside>
           </div>
           <p className={css.skyCredit}>
-            Tło: Lupus 3 · <a href="https://www.eso.org/public/images/eso1804a/">ESO/R. Colombari</a>
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie i przyciemnienie
+            <a href="https://www.eso.org/public/images/eso1804a/" title="Lupus 3, fotografia ESO/R. Colombari">ESO/R. Colombari</a>
+            · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span title="Kadrowanie i przyciemnienie fotografii">zmodyfikowano</span>
           </p>
         </div>
         <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
