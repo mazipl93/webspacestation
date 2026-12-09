@@ -20,6 +20,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: test-only-not-a-real-key
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -41,3 +43,26 @@ jobs:
           npm run test:articles
       - name: Bundle Worker without deployment
         run: npx --no-install wrangler deploy --dry-run --outdir .cloudflare-dry-run
+
+  save-lock:
+    needs: verify
+    if: ${{ always() && !cancelled() && github.ref == 'refs/heads/migration/cloudflare' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-package-lock
+      - name: Save resolved lockfile on migration branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- package-lock.json; then
+            git add -- package-lock.json
+            git commit -m "Pin resolved Cloudflare migration dependencies"
+            git push origin HEAD:refs/heads/migration/cloudflare
+          fi

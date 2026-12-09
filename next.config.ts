@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  async headers() {
+    const site = process.env.NEXT_PUBLIC_SITE_URL || "";
+    if (!site.includes(".workers.dev")) return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },

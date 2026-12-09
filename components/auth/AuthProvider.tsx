@@ -9,7 +9,6 @@ import {
   useState,
 } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { prepareLikesForLogout } from "@/lib/likes/logout-likes";
 import { createClient } from "@/lib/supabase/client";
 import { toSessionUser, type SessionUser } from "@/lib/auth/session-user";
 
@@ -70,12 +69,8 @@ export function AuthProvider({
     clientRef.current = supabase;
 
     async function bootstrap() {
-      const [serverUser, clientSession] = await Promise.all([
-        fetchServerUser(),
-        supabase
-          ? supabase.auth.getSession().then(({ data }) => data.session)
-          : Promise.resolve(null),
-      ]);
+      const clientSession = supabase ? (await supabase.auth.getSession()).data.session : null;
+      const serverUser = clientSession?.user ? await fetchServerUser() : null;
 
       if (!active) return;
 
@@ -101,13 +96,8 @@ export function AuthProvider({
           return;
         }
 
-        // Client lost session (often after middleware cookie refresh on navigation).
-        // Confirm with the server before clearing UI state.
-        void fetchServerUser().then((serverUser) => {
-          if (!active) return;
-          setUser(serverUser);
-          setLoading(false);
-        });
+        setUser(null);
+        setLoading(false);
       });
 
       setLoading(false);
@@ -137,11 +127,6 @@ export function AuthProvider({
 
   const signOut = useCallback(async (next = "/") => {
     const target = next.startsWith("/") && !next.startsWith("//") ? next : "/";
-    try {
-      await prepareLikesForLogout(clientRef.current);
-    } catch {
-      /* logout even if like transfer fails */
-    }
     window.location.assign(`/logout?next=${encodeURIComponent(target)}`);
   }, []);
 

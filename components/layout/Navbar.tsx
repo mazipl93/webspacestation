@@ -3,18 +3,12 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, Bell, ChevronDown, Menu, X, Loader2, CornerDownLeft, LogOut, User } from "lucide-react";
+import { Search, Menu, X, Loader2, CornerDownLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SITE_CONTAINER } from "@/lib/site-layout";
 import { matchesArticle } from "@/lib/search";
 import type { AdminArticle } from "@/lib/admin/types";
-import { useAuth } from "@/components/auth/AuthProvider";
-import AccountMenu from "@/components/auth/AccountMenu";
-import LogoutButton from "@/components/auth/LogoutButton";
 import WssLogo from "@/components/brand/WssLogo";
-import Avatar from "@/components/profile/Avatar";
-import NotificationsPopover from "@/components/notifications/NotificationsPopover";
-import { useNotifications } from "@/hooks/useNotifications";
 import {
   NAV_OVERLAY_BACKDROP,
   NAV_OVERLAY_PANEL_BASE,
@@ -78,7 +72,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
   // play both an open AND a close transition instead of an instant unmount.
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchShown, setSearchShown] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [catalogue, setCatalogue] = useState<AdminArticle[] | null>(null);
@@ -87,14 +80,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
   const closeTimer = useRef<number | null>(null);
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
-  const { hasUnread: hasUnreadNotifications } = useNotifications();
-
-  // Preserve where the user is so login/register can return them here.
-  const redirectQuery =
-    pathname && pathname !== "/" ? `?redirectTo=${encodeURIComponent(pathname)}` : "";
-  const loginHref = `/logowanie${redirectQuery}`;
-  const registerHref = `/rejestracja${redirectQuery}`;
 
   function isActive(href: string) {
     // Aktualności is active both on /aktualnosci and on any article page
@@ -106,7 +91,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
       window.clearTimeout(closeTimer.current);
       closeTimer.current = null;
     }
-    setNotificationsOpen(false);
     setSearchOpen(true);
     // Next frame: flip to the shown state so the transition actually animates.
     requestAnimationFrame(() => setSearchShown(true));
@@ -157,9 +141,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
   }
 
   useEffect(() => {
-
-
-    setNotificationsOpen(false);
     setMobileOpen(false);
   }, [pathname]);
 
@@ -402,60 +383,9 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
               )}
             </div>
 
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Powiadomienia"
-                aria-expanded={notificationsOpen}
-                onClick={() => {
-                  setSearchOpen(false);
-                  setSearchShown(false);
-                  setNotificationsOpen((v) => !v);
-                }}
-                className={cn(NAV_ICON_BTN, "relative text-[var(--wss-muted)] hover:bg-white/[0.06] hover:text-text-primary")}
-              >
-                <Bell className={NAV_ICON_CLASS} strokeWidth={2} />
-                {hasUnreadNotifications && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-accent-blue ring-2 ring-[#05070d]"
-                  />
-                )}
-              </button>
-              <NotificationsPopover
-                open={notificationsOpen}
-                onClose={() => setNotificationsOpen(false)}
-                loginHref={loginHref}
-              />
-            </div>
 
             
 
-            {authLoading ? (
-              <div
-                aria-hidden="true"
-                className="ml-1.5 hidden h-9 w-[148px] animate-pulse rounded-lg bg-glass sm:block"
-              />
-            ) : user ? (
-              <div className="ml-1.5 hidden sm:block">
-                <AccountMenu />
-              </div>
-            ) : (
-              <>
-                <Link
-                  href={registerHref}
-                  className="hidden items-center rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-text-secondary transition-colors hover:bg-white/[0.06] hover:text-text-primary sm:flex"
-                >
-                  Rejestracja
-                </Link>
-                <Link
-                  href={loginHref}
-                  className="hidden items-center rounded-md bg-[var(--wss-paper)] px-4 py-2 text-[12px] font-semibold text-[var(--wss-ink)] hover:bg-white sm:flex"
-                >
-                  Zaloguj
-                </Link>
-              </>
-            )}
 
             <button
               aria-label="Menu" aria-expanded={mobileOpen}
@@ -536,52 +466,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
                 <SocialIconLinks layout="drawer" size="md" tone="nav" />
               </div>
 
-              {user ? (
-                <div className="mt-4 flex flex-col gap-2 border-t border-hairline-faint pt-4">
-                  <div className="flex items-center gap-3 rounded-xl border border-hairline bg-glass px-3 py-2.5">
-                    <Avatar name={user.name} src={user.avatarUrl} size={32} squared />
-                    <div className="min-w-0">
-                      <p className="truncate text-[13px] font-semibold text-text-primary">
-                        {user.name}
-                      </p>
-                      <p className="truncate text-[11.5px] text-text-muted">{user.email}</p>
-                    </div>
-                  </div>
-                  <Link
-                    href="/profil"
-                    onClick={closeMobileNav}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-hairline px-4 py-2.5 text-[14px] font-semibold text-text-secondary transition-colors hover:border-hairline-strong hover:text-text-primary"
-                  >
-                    <User size={16} />
-                    Profil
-                  </Link>
-                  <LogoutButton
-                    next="/"
-                    formClassName="w-full"
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-hairline px-4 py-2.5 text-[14px] font-semibold text-text-secondary transition-colors hover:border-accent-live/60 hover:text-accent-live"
-                  >
-                    <LogOut size={16} />
-                    Wyloguj się
-                  </LogoutButton>
-                </div>
-              ) : (
-                <div className="mt-4 flex flex-col gap-2 border-t border-hairline-faint pt-4">
-                  <Link
-                    href={loginHref}
-                    onClick={closeMobileNav}
-                    className="flex items-center justify-center rounded-md bg-[var(--wss-paper)] px-4 py-2.5 text-[14px] font-semibold text-[var(--wss-ink)]"
-                  >
-                    Zaloguj się
-                  </Link>
-                  <Link
-                    href={registerHref}
-                    onClick={closeMobileNav}
-                    className="flex items-center justify-center rounded-xl border border-hairline px-4 py-2.5 text-[14px] font-semibold text-text-secondary transition-colors hover:border-hairline-strong hover:text-text-primary"
-                  >
-                    Zarejestruj się
-                  </Link>
-                </div>
-              )}
             </nav>
           </div>
         </>

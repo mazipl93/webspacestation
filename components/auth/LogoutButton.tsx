@@ -1,7 +1,6 @@
 "use client";
 
 import type { MouseEvent, ReactNode } from "react";
-import { prepareLikesForLogout } from "@/lib/likes/logout-likes";
 
 type Props = {
   next?: string;
@@ -12,7 +11,7 @@ type Props = {
   "aria-label"?: string;
 };
 
-/** POST /logout after moving likes to anon cookie (unlike works while logged out). */
+/** Sign out without invoking retired engagement endpoints. */
 export default function LogoutButton({
   next = "/",
   className,
@@ -27,11 +26,6 @@ export default function LogoutButton({
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.();
     event.preventDefault();
-    try {
-      await prepareLikesForLogout();
-    } catch {
-      /* proceed with logout */
-    }
     window.location.assign(action);
   };
 

@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  provisionSessionUser,
   redirectAfterAuth,
   safeRedirectPath,
 } from "@/lib/auth/login-redirect";
@@ -41,7 +40,13 @@ export default function LoginForm() {
       return;
     }
 
-    await provisionSessionUser();
+    const check = await fetch("/api/auth/admin-check", { cache: "no-store" }).catch(() => null);
+    if (!check?.ok) {
+      await supabase.auth.signOut();
+      setError("Dostęp wyłącznie dla administratora.");
+      setLoading(false);
+      return;
+    }
     redirectAfterAuth(redirectTo);
   };
 
