@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StationHome from "@/components/home/StationHome";
+import { getHomepageAtlasObjects } from "@/lib/atlas/homepage";
 import HomepageOpsStrip from "@/components/sections/HomepageOpsStrip";
 import type { NewsArticle } from "@/types";
 import { loadHomepageContent } from "@/lib/home/homepage-content";
@@ -54,13 +55,13 @@ function card({ title, slug, image, category, publishedAt }: NewsArticle) {
 }
 
 export default async function HomePage() {
-  const { allPublished } = await loadHomepageContent();
+  const [{ allPublished }, atlasObjects] = await Promise.all([loadHomepageContent(), getHomepageAtlasObjects()]);
   const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (
     <>
       <Navbar home />
       <main className="relative z-[1]">
-        <StationHome articles={allPublished.map(card)}
+        <StationHome articles={allPublished.map(card)} atlasObjects={atlasObjects}
           toolsBase={offlinePreview ? "https://webspacestation.pl" : ""}
           telemetry={offlinePreview ? null : <details className="mt-4"><summary className="cursor-pointer text-sm text-text-secondary">Dane i pomiary</summary><HomepageOpsStrip /></details>}
         />

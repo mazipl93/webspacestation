@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle, canPublishArticle } from "@/lib/auth/permissions";
 import { createAtlasDrafts, reviseAtlasEntry } from "@/lib/atlas/server";
@@ -30,6 +31,11 @@ export async function POST(request: Request) {
       id: body.id, version: body.version, operation, input: body.draft, editorId: guard.user.id,
       restoreNumber: body.restoreNumber, mayPublish, canEditOthers: mayPublish,
     });
+    if (operation === "PUBLISH") {
+      revalidateTag("atlas-home");
+      revalidatePath("/");
+      revalidatePath("/atlas");
+    }
     return Response.json({ data: saved });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {

@@ -2,7 +2,8 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ATLAS_PATH, atlasGroups } from "@/lib/atlas/catalog";
+import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
+const ATLAS_PATH = "/atlas";
 import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
@@ -83,17 +84,16 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
   </>;
 }
 
-export default function StationHome({ articles, telemetry, toolsBase }: { articles: Story[]; telemetry: ReactNode; toolsBase: string }) {
+export type HomeAtlasObject = Pick<AtlasDraft, "name" | "slug" | "category" | "summary" | "image">;
+
+export default function StationHome({ articles, atlasObjects, telemetry, toolsBase }: { articles: Story[]; atlasObjects: HomeAtlasObject[]; telemetry: ReactNode; toolsBase: string }) {
   const [instrument,setInstrument] = useState(0);
-  const lead = articles.find(article => article.slug === "galaktyka-sombrero-decam-nowe-zdjecie-2026");
-  const objectStories = atlasGroups.flatMap(group => {
-    const object = group.objects.find(entry => entry.articleSlug && entry.id !== "m104");
-    const article = object?.articleSlug ? articles.find(item=>item.slug===object.articleSlug) : undefined;
-    return object && article ? [{name:object.name,article}] : [];
-  });
+  const lead = atlasObjects.find(object => object.slug === "m104" && object.image) ?? atlasObjects.find(object => object.image) ?? atlasObjects[0];
+  const objectStories = atlasObjects.filter(object => object.slug !== lead?.slug).slice(0, 4);
+  const atlasHref = (object: HomeAtlasObject) => `/atlas/${object.category}/${object.slug}`;
   const latest = [...articles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const story = latest[0];
-  const credit = "NSF NOIRLab / DECam / CTIO";
+
   const active = instruments[instrument];
   const [category,setCategory] = useState("all");
   const [limit,setLimit] = useState(6);
@@ -142,19 +142,26 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>
       <div className={lead ? css.edition : undefined}>
         {lead && <section id="atlas" className={`${css.atlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
-          <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image} alt="" fill  fallbackSeed={lead.slug} fallbackCategory={lead.category} sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>
+          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>}
           <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
-          {lead.image && <PhotoExplorer photo={lead.image} title="Galaktyka Sombrero" credit={credit} caption="Przyjrzyj się ciemnej smudze przecinającej jasne centrum. To pył w dysku galaktyki. Z Ziemi oglądamy ten dysk niemal z boku."/>}
-          <div className={css.atlasBody} aria-live="polite"><p className={css.eyebrow}>Galaktyka · M104</p>
-          <h2 className={orbit.atlasTitle}><Link href={`/aktualnosci/${lead.slug}`}>Galaktyka Sombrero</Link></h2>
-          <p className={css.deck}>Jasne centrum i pas pyłu oglądany niemal z boku nadają tej galaktyce charakterystyczny kształt.</p>
-          <Link className={css.read} href={`/aktualnosci/${lead.slug}`}>Czytaj artykuł <ArrowRight size={17}/></Link>
+          {lead.image && <PhotoExplorer photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary}/>}
+          <div className={css.atlasBody}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
+          <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
+          <p className={css.deck}>{lead.summary}</p>
+          <Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
           </div>
-          <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
-            <span>{credit}</span>
-          </div>
+          {lead.image && <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
+            <a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>
+          </div>}
         </section>}
-        <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>{objectStories.map(({name,article:a})=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{name}</small><h3>{a.title}</h3></div></Link> )}<Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link></aside>
+        <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>
+          {!lead && <p className="text-sm text-text-secondary">Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
+          {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
+            {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
+            <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
+          </Link>)}
+          <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
+        </aside>
       </div>
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
         <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
