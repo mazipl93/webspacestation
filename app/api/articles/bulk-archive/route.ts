@@ -26,8 +26,8 @@ export async function POST(request: NextRequest) {
     if (ids === null) {
       return jsonError(400, "VALIDATION_ERROR", "Field 'ids' must be a non-empty array of strings.");
     }
-    if (ids.length === 0) {
-      return jsonError(400, "VALIDATION_ERROR", "No article ids provided.");
+    if (ids.length === 0 || ids.length > 100) {
+      return jsonError(400, "VALIDATION_ERROR", "Provide between 1 and 100 article ids.");
     }
 
     const result = await bulkArchiveArticles(ids);

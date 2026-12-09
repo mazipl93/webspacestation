@@ -88,12 +88,26 @@ export interface ArticleWritePayload {
 }
 
 export const adminApi = {
-  listArticles(opts: { status?: string; category?: string } = {}) {
-    const params = new URLSearchParams();
-    // Always pass a status so the API returns every status (admin view).
-    params.set("status", opts.status && opts.status !== "all" ? opts.status : "ALL");
-    if (opts.category) params.set("category", opts.category);
-    return request<AdminArticle[]>(`/api/articles?${params.toString()}`);
+  listArticles(opts: {
+    status: string;
+    page: number;
+    search: string;
+    mine: boolean;
+    sort: string;
+    direction: "asc" | "desc";
+    signal?: AbortSignal;
+  }) {
+    const params = new URLSearchParams({
+      status: opts.status,
+      page: String(opts.page),
+      q: opts.search,
+      mine: opts.mine ? "1" : "0",
+      sort: opts.sort,
+      direction: opts.direction,
+    });
+    return request<{ items: AdminArticle[]; hasNext: boolean }>(
+      `/api/articles?${params}`, { signal: opts.signal }
+    );
   },
 
   getArticleStats() {
@@ -127,7 +141,7 @@ export const adminApi = {
   },
 
   permanentlyDeleteArchived(ids: string[]) {
-    return request<{ deleted: number; slugs: string[]; categorySlugs: string[] }>(
+    return request<{ deleted: number; ids: string[]; slugs: string[]; categorySlugs: string[] }>(
       `/api/articles/permanent-delete`,
       {
         method: "POST",

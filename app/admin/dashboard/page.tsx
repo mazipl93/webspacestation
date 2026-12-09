@@ -41,16 +41,14 @@ export default function DashboardPage() {
       try {
         const [articleStats, articles, reviewArticles] = await Promise.all([
           adminApi.getArticleStats(),
-          adminApi.listArticles({ status: "ALL" }),
-          adminApi.listArticles({ status: "REVIEW" }),
+          adminApi.listArticles({ status: "ALL", page: 0, search: "", mine: false, sort: "updatedAt", direction: "desc" }),
+          adminApi.listArticles({ status: "REVIEW", page: 0, search: "", mine: false, sort: "createdAt", direction: "asc" }),
         ]);
         if (!active) return;
         setStats(articleStats);
-        setRecent(articles.slice(0, 5));
+        setRecent(articles.items.slice(0, 5));
         // oldest first
-        setReviewQueue(
-          [...reviewArticles].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-        );
+        setReviewQueue(reviewArticles.items);
       } catch (e) {
         if (active) setError(e instanceof Error ? e.message : "Błąd ładowania.");
       }

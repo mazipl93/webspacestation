@@ -922,14 +922,17 @@ export interface AdminArticleQuery {
   categorySlug?: string;
   take?: number;
   skip?: number;
+  search?: string;
+  authorId?: string;
+  sort?: "createdAt" | "updatedAt" | "title" | "status";
+  direction?: "asc" | "desc";
 }
 
 /** Admin listing: any status, optional status + category filters, recently edited first. */
 export async function getArticlesForAdmin(
   query: AdminArticleQuery = {}
 ): Promise<ArticleAdminListItem[]> {
-  await maybeTickScheduledPublish();
-  const where: Prisma.ArticleWhereInput = {};
+  const where: Prisma.ArticleWhereInput = { contentOrigin: { not: ArticleContentOrigin.RSS } };
   if (query.status && query.status !== "ALL") {
     where.status = query.status;
   } else {
@@ -938,9 +941,11 @@ export async function getArticlesForAdmin(
   if (query.categorySlug) {
     where.category = { slug: query.categorySlug };
   }
+  if (query.search) where.title = { contains: query.search, mode: "insensitive" };
+  if (query.authorId) where.authorId = query.authorId;
   return prisma.article.findMany({
     where,
-    orderBy: { updatedAt: "desc" },
+    orderBy: [{ [query.sort ?? "updatedAt"]: query.direction ?? "desc" }, { id: "desc" }],
     take: query.take ?? 100,
     skip: query.skip ?? 0,
     select: articleAdminListSelect,
@@ -1462,29 +1467,22 @@ export async function refreshArticleRanking(articleId: string): Promise<void> {
 /** Hard delete — only rows already in ARCHIVED (trash). */
 export async function permanentlyDeleteArchivedArticles(
   ids: string[]
-): Promise<{ deleted: number; slugs: string[]; categorySlugs: string[] }> {
-  const uniqueIds = [...new Set(ids.filter(Boolean))];
-  if (uniqueIds.length === 0) {
-    return { deleted: 0, slugs: [], categorySlugs: [] };
-  }
+): Promise<{ deleted: number; ids: string[]; slugs: string[]; categorySlugs: string[] }> {
+  if (ids.length === 0) return { deleted: 0, ids: [], slugs: [], categorySlugs: [] };
 
-  const rows = await prisma.article.findMany({
-    where: { id: { in: uniqueIds }, status: ArticleStatus.ARCHIVED },
-    select: { id: true, slug: true, category: { select: { slug: true } } },
-  });
-
-  if (rows.length === 0) {
-    return { deleted: 0, slugs: [], categorySlugs: [] };
-  }
-
-  await prisma.article.deleteMany({
-    where: { id: { in: rows.map((r) => r.id) } },
-  });
-
+  const rows = await prisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string }>>`
+    DELETE FROM articles AS article
+    USING categories AS category
+    WHERE article.id IN (${Prisma.join(ids)})
+      AND article.status = 'ARCHIVED'::"ArticleStatus"
+      AND category.id = article."categoryId"
+    RETURNING article.id, article.slug, category.slug AS "categorySlug"
+  `;
   return {
     deleted: rows.length,
-    slugs: rows.map((r) => r.slug),
-    categorySlugs: [...new Set(rows.map((r) => r.category.slug))],
+    ids: rows.map((row) => row.id),
+    slugs: rows.map((row) => row.slug),
+    categorySlugs: [...new Set(rows.map((row) => row.categorySlug))],
   };
 }
 

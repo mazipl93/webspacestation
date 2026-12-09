@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Archive, CheckCircle, PlusCircle, Trash2, Search, X, User } from "lucide-react";
 import {
@@ -35,26 +35,6 @@ function readStoredSort(): { key: ArticleSortKey; dir: ArticleSortDir } {
   };
 }
 
-function sortArticles(
-  list: AdminArticle[],
-  key: ArticleSortKey,
-  dir: ArticleSortDir,
-): AdminArticle[] {
-  return [...list].sort((a, b) => {
-    let cmp = 0;
-    if (key === "title") {
-      cmp = a.title.localeCompare(b.title, "pl");
-    } else if (key === "createdAt") {
-      cmp = a.createdAt.localeCompare(b.createdAt);
-    } else if (key === "updatedAt") {
-      cmp = a.updatedAt.localeCompare(b.updatedAt);
-    } else if (key === "status") {
-      cmp = a.status.localeCompare(b.status);
-    }
-    return dir === "asc" ? cmp : -cmp;
-  });
-}
-
 const FILTERS = [
   { id: "draft", label: "Szkic", status: "DRAFT" },
   { id: "review", label: "Do sprawdzenia", status: "REVIEW" },
@@ -67,11 +47,14 @@ const FILTERS = [
 type FilterId = (typeof FILTERS)[number]["id"];
 
 export default function ArticlesListPage() {
-  const { role, userId } = useAdminAuth();
+  const { role } = useAdminAuth();
   const mayDelete = canDeleteArticle(role);
   const mayPublish = canPublishArticle(role);
 
   const [filter, setFilter] = useState<FilterId>("all");
+  const latestLoad = useRef<AbortController | null>(null);
+  const [page, setPage] = useState(0);
+  const [hasNext, setHasNext] = useState(false);
   const [articles, setArticles] = useState<AdminArticle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,6 +71,7 @@ export default function ArticlesListPage() {
   const [onlyMine, setOnlyMine] = useState(false);
 
   const isArchiveView = filter === "archive";
+  const mutationBusy = Boolean(busyId || publishingDue || permanentBusy || bulkPublishBusy || bulkArchiveBusy);
 
   // Initialise sort from localStorage on mount
   useEffect(() => {
@@ -96,24 +80,19 @@ export default function ArticlesListPage() {
     setSortDir(stored.dir);
   }, []);
 
-  const displayedArticles = useMemo(() => {
-    let list = articles;
-    if (searchQuery.trim()) {
-      const q = searchQuery.trim().toLowerCase();
-      list = list.filter((a) => a.title.toLowerCase().includes(q));
-    }
-    if (onlyMine && userId) {
-      list = list.filter((a) => a.author.id === userId);
-    }
-    // In review view sort oldest first by default unless user overrode
-    const effectiveKey = filter === "review" && sortKey === "createdAt" ? "createdAt" : sortKey;
-    const effectiveDir = filter === "review" && sortKey === "createdAt" ? "asc" : sortDir;
-    return sortArticles(list, effectiveKey, effectiveDir);
-  }, [articles, searchQuery, onlyMine, userId, sortKey, sortDir, filter]);
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setPage(0);
+      setSearch(searchQuery.trim());
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
   const handleSort = (key: ArticleSortKey) => {
     const newDir: ArticleSortDir =
       sortKey === key && sortDir === "asc" ? "desc" : sortKey === key ? "asc" : "desc";
+    setPage(0);
     setSortKey(key);
     setSortDir(newDir);
     if (typeof window !== "undefined") {
@@ -153,46 +132,54 @@ export default function ArticlesListPage() {
     }
   }, []);
 
-  const load = useCallback(async (current: FilterId) => {
-    setLoading(true);
-    setError(null);
+  const load = useCallback(async (current: FilterId, refresh = false) => {
+    latestLoad.current?.abort();
+    const controller = new AbortController();
+    latestLoad.current = controller;
+    if (!refresh) {
+      setLoading(true);
+      setSelectedIds(new Set());
+      setError(null);
+    }
     try {
       const status = FILTERS.find((f) => f.id === current)?.status ?? "ALL";
-      const data = await adminApi.listArticles({ status });
-      traceArticleCmsRender(data);
-      setArticles(data);
-      setSelectedIds((prev) => {
-        const next = new Set<string>();
-        for (const id of prev) {
-          if (data.some((a) => a.id === id)) next.add(id);
-        }
-        return next;
+      const data = await adminApi.listArticles({
+        status, page, search: current === "archive" ? "" : search,
+        mine: current !== "archive" && onlyMine,
+        sort: sortKey,
+        direction: current === "review" && sortKey === "createdAt" ? "asc" : sortDir,
+        signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
+      if (data.items.length === 0 && page > 0) {
+        setPage((value) => Math.max(0, value - 1));
+      }
+      traceArticleCmsRender(data.items);
+      setArticles(data.items);
+      setHasNext(data.hasNext);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Nie udało się załadować artykułów.");
+      if (!controller.signal.aborted) setError(e instanceof ApiError ? e.message : "Nie udało się załadować artykułów.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, []);
+  }, [page, search, onlyMine, sortKey, sortDir]);
 
   useEffect(() => {
-    load(filter);
+    void load(filter);
+    return () => latestLoad.current?.abort();
   }, [filter, load]);
 
-  useEffect(() => {
-    void refreshReviewCount();
-  }, [refreshReviewCount]);
+  useEffect(() => { void refreshReviewCount(); }, [refreshReviewCount]);
 
   useEffect(() => {
-    const onPublished = () => {
-      void load(filter);
-      void refreshReviewCount();
-    };
+    if (filter !== "published" && filter !== "scheduled" && filter !== "all") return;
+    const onPublished = () => { void load(filter, true); };
     window.addEventListener("wss:scheduled-published", onPublished);
     return () => window.removeEventListener("wss:scheduled-published", onPublished);
   }, [filter, load, refreshReviewCount]);
 
   const handleFilterChange = (id: FilterId) => {
+    setPage(0);
     setFilter(id);
     setSelectedIds(new Set());
   };
@@ -206,7 +193,7 @@ export default function ArticlesListPage() {
           ? prev.map((a) => a.id === article.id ? { ...a, status: "PUBLISHED" as const } : a)
           : prev.filter((a) => a.id !== article.id)
       );
-      await refreshReviewCount();
+      void refreshReviewCount();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się opublikować.");
       await load(filter);
@@ -221,7 +208,7 @@ export default function ArticlesListPage() {
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
-      await refreshReviewCount();
+      void refreshReviewCount();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się odrzucić.");
       await load(filter);
@@ -241,7 +228,7 @@ export default function ArticlesListPage() {
         );
       }
       await load(filter);
-      await refreshReviewCount();
+      void refreshReviewCount();
     } catch (e) {
       setError(
         e instanceof ApiError ? e.message : "Nie udało się opublikować zaplanowanych."
@@ -257,7 +244,7 @@ export default function ArticlesListPage() {
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
-      await refreshReviewCount();
+      void refreshReviewCount();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się zarchiwizować.");
       await load(filter);
@@ -314,13 +301,14 @@ export default function ArticlesListPage() {
       } else if (partial) {
         setError(partial);
       }
-      const idSet = new Set(ids);
+      const failedIds = new Set(result.failed.map((item) => item.id));
+      const idSet = new Set(ids.filter((id) => !failedIds.has(id)));
       setArticles((prev) =>
         filter === "all" || filter === "published"
           ? prev.map((a) => idSet.has(a.id) ? { ...a, status: "PUBLISHED" as const } : a)
           : prev.filter((a) => !idSet.has(a.id))
       );
-      await refreshReviewCount();
+      void refreshReviewCount();
       setSelectedIds(new Set());
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Nie udało się opublikować zaznaczonych.");
@@ -351,10 +339,12 @@ export default function ArticlesListPage() {
       } else if (partial) {
         setError(partial);
       }
-      const archiveIdSet = new Set(ids);
+      const failedIds = new Set(result.failed.map((item) => item.id));
+      const archiveIdSet = new Set(ids.filter((id) => !failedIds.has(id)));
       setArticles((prev) => prev.filter((a) => !archiveIdSet.has(a.id)));
-      await refreshReviewCount();
+      void refreshReviewCount();
       setSelectedIds(new Set());
+      if (hasNext || (page > 0 && result.succeeded >= articles.length)) await load(filter, true);
     } catch (e) {
       setError(
         e instanceof ApiError ? e.message : "Nie udało się zarchiwizować zaznaczonych."
@@ -382,9 +372,12 @@ export default function ArticlesListPage() {
       if (result.deleted === 0) {
         setError("Nie usunięto żadnego artykułu (mogły już nie być w archiwum).");
       }
-      await load(filter);
-      await refreshReviewCount();
+      const deleted = new Set(result.ids);
+      setArticles((prev) => prev.filter((article) => !deleted.has(article.id)));
       setSelectedIds(new Set());
+      if (hasNext || (page > 0 && result.deleted >= articles.length) || result.deleted < selectedCount) {
+        await load(filter, true);
+      }
     } catch (e) {
       setError(
         e instanceof ApiError ? e.message : "Nie udało się trwale usunąć artykułów."
@@ -422,6 +415,7 @@ export default function ArticlesListPage() {
           <button
             key={f.id}
             type="button"
+            disabled={mutationBusy}
             onClick={() => handleFilterChange(f.id)}
             className={cn(
               "rounded-badge border px-3 py-1.5 text-meta font-medium transition-colors",
@@ -446,12 +440,7 @@ export default function ArticlesListPage() {
           <span className="font-medium tabular-nums text-text-secondary">
             {reviewQueueCount}
           </span>
-          {articles.length !== reviewQueueCount ? (
-            <span>
-              {" "}
-              · wyświetlono {articles.length}
-            </span>
-          ) : null}
+
         </p>
       ) : null}
 
@@ -561,6 +550,7 @@ export default function ArticlesListPage() {
             <input
               type="search"
               placeholder="Szukaj po tytule…"
+              disabled={mutationBusy}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-[0.55rem] border border-hairline bg-space-surface py-2 pl-8 pr-8 text-meta text-text-primary placeholder:text-text-muted focus:border-accent-blue/60 focus:outline-none"
@@ -578,7 +568,8 @@ export default function ArticlesListPage() {
           </div>
           <button
             type="button"
-            onClick={() => setOnlyMine((v) => !v)}
+            disabled={mutationBusy}
+            onClick={() => { setPage(0); setOnlyMine((v) => !v); }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-badge border px-3 py-1.5 text-meta font-medium transition-colors",
               onlyMine
@@ -589,11 +580,7 @@ export default function ArticlesListPage() {
             <User className="h-3.5 w-3.5" />
             Tylko moje
           </button>
-          {(searchQuery || onlyMine) && (
-            <span className="text-caption text-text-muted">
-              {displayedArticles.length} z {articles.length}
-            </span>
-          )}
+
         </div>
       )}
 
@@ -610,7 +597,7 @@ export default function ArticlesListPage() {
         />
       ) : (
         <ArticlesTable
-          articles={displayedArticles}
+          articles={articles}
           busyId={busyId}
           selectedIds={selectedIds}
           onToggle={handleToggle}
@@ -621,8 +608,19 @@ export default function ArticlesListPage() {
           canDelete={mayDelete}
           sortKey={sortKey}
           sortDir={sortDir}
-          onSort={handleSort}
+          onSort={mutationBusy ? undefined : handleSort}
         />
+      )}
+      {!loading && (page > 0 || hasNext) && (
+        <nav aria-label="Strony artykułów" className="mt-4 flex flex-wrap items-center gap-3">
+          <Button variant="ghost" disabled={mutationBusy || page === 0} onClick={() => setPage((value) => value - 1)}>
+            Poprzednia
+          </Button>
+          <span className="text-meta text-text-secondary">Strona {page + 1}</span>
+          <Button variant="ghost" disabled={mutationBusy || !hasNext} onClick={() => setPage((value) => value + 1)}>
+            Następna
+          </Button>
+        </nav>
       )}
     </div>
   );
