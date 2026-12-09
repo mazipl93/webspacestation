@@ -105,22 +105,47 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
       <div className={css.orbitalIntro}>
         <div className={css.orbitalScene}>
           <div className={css.orbitalPanorama} aria-hidden="true"/>
-          <div className={story ? orbit.opening : orbit.openingSolo}>
+          <div className={lead ? orbit.opening : orbit.openingSolo}>
             <OrbitalEarth tracker={toolsBase + "/sledziss"} />
-            {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
-              <div className={orbit.featureImage}>
-                <CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
-                <span className={orbit.latestLabel}>Najnowszy artykuł</span>
-              </div>
-              <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
-            </Link>}
+        {lead && <section id="atlas" className={`${css.atlas} ${css.topAtlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
+          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill suppressFallback sizes="(max-width: 860px) 100vw, 42vw" className={css.cover}/></div>}
+          <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
+          {lead.image && <PhotoExplorer photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary}/>}
+          <div className={css.atlasBody}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
+          <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
+          <p className={css.deck}>{lead.summary}</p>
+          <Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
+          </div>
+          {lead.image && <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
+            <a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>
+          </div>}
+        </section>}
           </div>
           <p className={css.skyCredit}>
             Tło: <a href="https://www.eso.org/public/images/eso9924a/">Barnard 68 · ESO</a>
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie i przyciemnienie
           </p>
         </div>
-        {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
+        <aside className={`${css.digest} ${css.topDigest}`} aria-label="Z Atlasu kosmosu"><div className={css.topDigestHeader}><h2>Z Atlasu kosmosu</h2><Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link></div><div className={css.topDigestGrid}>
+          {!lead && <p className="text-sm text-text-secondary">Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
+          {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
+            {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
+            <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
+          </Link>)}
+          </div>
+        </aside>
+        <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
+      </div>
+      <div id="niebo" className={orbit.anchor}><EveningSky/></div>
+      {story && <section className={css.newsEdition} aria-label="Najnowsze publikacje">
+{story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
+              <div className={orbit.featureImage}>
+                <CoverImage src={story.image} alt="" fill sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
+                <span className={orbit.latestLabel}>Najnowszy artykuł</span>
+              </div>
+              <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h2>{story.title}</h2><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
+            </Link>}
+{latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
           <div className={orbit.recentHeader}>
             <h2 id="recent-title">Z ostatnich publikacji</h2>
             <Link href="/aktualnosci">Archiwum <ArrowRight size={15} aria-hidden="true"/></Link>
@@ -137,32 +162,7 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
             </li>)}
           </ul>
         </section>}
-        <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
-      </div>
-      <div id="niebo" className={orbit.anchor}><EveningSky/></div>
-      <div className={lead ? css.edition : undefined}>
-        {lead && <section id="atlas" className={`${css.atlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
-          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>}
-          <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
-          {lead.image && <PhotoExplorer photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary}/>}
-          <div className={css.atlasBody}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
-          <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
-          <p className={css.deck}>{lead.summary}</p>
-          <Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
-          </div>
-          {lead.image && <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
-            <a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>
-          </div>}
-        </section>}
-        <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>
-          {!lead && <p className="text-sm text-text-secondary">Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
-          {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
-            {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
-            <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
-          </Link>)}
-          <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
-        </aside>
-      </div>
+      </section>}
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
         <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
         <div id="obserwacje" className={css.sky}><SkyPlanner/></div>

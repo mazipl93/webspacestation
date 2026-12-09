@@ -659,3 +659,17 @@
 .orbitalPanorama::before{inset:0;background:linear-gradient(90deg,#080d14e8 0%,#080d14b8 45%,#080d14db 100%),linear-gradient(180deg,#080d14 0%,transparent 24%,transparent 62%,#101720 100%),url("https://cdn.eso.org/images/screen/eso9924a.jpg") center 48% / cover no-repeat;}
 .orbitalPanorama{mask-image:linear-gradient(to bottom,#000 0% 70%,transparent 100%)}
 @media(max-width:760px){.orbitalPanorama::before{background-position:center,center,center 40%;background-size:100% 100%,100% 100%,cover}}
+
+/* Isolated homepage order experiment: atlas at the opening, news after the sky. */
+.topAtlas{min-height:clamp(420px,34vw,540px);background:#101720;}
+.topAtlas .atlasTop,.topAtlas .atlasBody{padding:clamp(16px,2vw,28px)}
+.topAtlas .atlasBody{max-width:100%}.topAtlas .atlasBody h2{font-size:clamp(32px,3.8vw,60px);line-height:1.04}.topAtlas .deck{font-size:clamp(13px,1vw,16px)}
+.topAtlas .atlasImage:after{background:linear-gradient(180deg,#070b126b,transparent 28%,#080d1424 44%,#080d14f5 100%)}
+.topDigest{display:block;padding:18px clamp(14px,2vw,24px);margin-bottom:14px;background:#10172080;border-block:1px solid var(--wss-rule)}
+.topDigestHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px}.topDigestHeader h2{font-size:clamp(25px,2.4vw,36px);padding:0}.topDigestHeader .archive{margin:0;align-self:center;flex-shrink:0}
+.topDigestGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.topDigestGrid .dispatch{display:flex;min-width:0;padding:12px 0 4px;align-items:center}.topDigestGrid .mini{width:clamp(44px,4vw,64px)}.topDigestGrid .dispatch h3{overflow-wrap:anywhere;font-size:clamp(13px,1.05vw,17px)}
+.newsEdition{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin:12px 0 var(--wss-division-space);position:relative;isolation:isolate}.newsEdition::before{content:"";position:absolute;z-index:-1;inset-block:calc(var(--wss-division-space)*-.5);inset-inline:calc((100% - 100vw)/2);background:linear-gradient(180deg,var(--wss-orbit-deep),var(--wss-mineral) 24% 76%,var(--wss-steel));pointer-events:none}
+.newsEdition>a{min-height:360px}.newsEdition>a h2{font-family:var(--wss-display);font-size:clamp(24px,3vw,48px);line-height:1.05;letter-spacing:-.04em;margin:7px 0 14px}.newsEdition>section{margin:0}.newsEdition ul{grid-template-columns:1fr;gap:12px}.newsEdition li a{min-height:84px;grid-template-columns:64px minmax(0,1fr)}.newsEdition li a>div:first-child{width:64px;height:64px}
+@media(max-width:1000px){.topDigestGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.topAtlas{min-height:380px}.newsEdition{grid-template-columns:1fr}.newsEdition>a{min-height:180px}.newsEdition>a h2{font-size:clamp(20px,5vw,30px)}.topDigestHeader .archive{font-size:10px;gap:6px}.topDigestGrid .dispatch:nth-of-type(3){display:flex}}
+@media(max-width:440px){.topDigestGrid{grid-template-columns:1fr}.topDigestHeader h2{font-size:24px}.topDigestHeader .archive{white-space:normal;flex-shrink:1}.topDigestGrid .dispatch{padding:8px 0}}
