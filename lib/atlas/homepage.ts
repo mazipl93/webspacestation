@@ -7,7 +7,7 @@ import type { HomeAtlasObject } from "@/components/home/StationHome";
 async function loadPublishedAtlasObjects(): Promise<HomeAtlasObject[]> {
   const entries = await prisma.atlasEntry.findMany({
     where: { publishedRevisionId: { not: null } },
-    orderBy: [{ updatedAt: "desc" }, { slug: "asc" }],
+    orderBy: [{ publishedRevision: { createdAt: "desc" } }, { slug: "asc" }],
     select: { publishedRevision: { select: { content: true } } },
     take: 20,
   });
@@ -20,7 +20,7 @@ async function loadPublishedAtlasObjects(): Promise<HomeAtlasObject[]> {
   });
 }
 
-const cachedAtlasObjects = unstable_cache(loadPublishedAtlasObjects, ["atlas-home-v2"], { tags: ["atlas-home"], revalidate: 300 });
+const cachedAtlasObjects = unstable_cache(loadPublishedAtlasObjects, ["atlas-home-v3"], { tags: ["atlas-home"], revalidate: 300 });
 
 export async function getHomepageAtlasObjects(): Promise<HomeAtlasObject[]> {
   try {

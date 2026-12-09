@@ -719,3 +719,48 @@
 @media(max-width:860px){.paperDigestList{display:flex;}.paperDigest .panoramaDispatch{flex:none;padding:10px 0;}.dispatchPanorama{max-height:150px;aspect-ratio:16/5;}.paperDigest .dispatchCaption h3{font-size:18px;}.paperDigest .archive{margin-top:10px;}}
 @media(max-width:580px){.paperDigest{padding:18px;}.dispatchPanorama{max-height:none;aspect-ratio:16/6;}.paperDigest .dispatchCaption h3{font-size:17px;}}
 @media(prefers-reduced-motion:reduce){.dispatchPanorama img{transition:none;}.panoramaDispatch:hover .dispatchPanorama img{transform:none;}}
+
+/* Atlas rotation: five published cards, one lead and a four-item photo queue. */
+.carouselHero{min-width:0;min-height:clamp(530px,42vw,700px)!important;}
+.carouselImages{position:absolute;inset:0;z-index:-1;background:#080b10;pointer-events:none;}
+.carouselLayer{z-index:0;opacity:0;transition:opacity 850ms ease;}
+.carouselLayerActive{opacity:1;z-index:1;}
+.carouselLayer img{object-position:center;}
+.carouselHero .carouselTop{align-items:flex-start;gap:12px;padding-bottom:10px;}
+.carouselTop>span{padding-top:7px;flex-shrink:0;}
+.carouselTop>.slideControl{display:flex;align-items:center;gap:6px;max-width:min(65%,290px);min-width:0;background:#080b10b8;backdrop-filter:blur(8px);border:1px solid #fff3;border-radius:3px;padding:8px 9px;color:white;}
+.slideStatus{min-width:0;flex:1;display:grid;gap:4px;}
+.slideStatus>span{font-size:10px;color:#d9e1eb;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.slideStatus strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.slideProgress{height:2px;background:#ffffff35;overflow:hidden;margin-top:3px;}
+.slideProgress i{height:100%;width:100%;display:block;background:#f3f5f7;transform-origin:left;transition:transform 100ms linear;}
+.carouselTop .slideControl button{display:grid;place-items:center;min-width:30px;min-height:34px;padding:3px;border:1px solid #fff3;border-radius:2px;background:#fff0;color:white;flex-shrink:0;}
+.carouselTop .slideControl button:hover{background:#ffffff25;}
+.carouselHero .slideBody{animation:atlasBodyIn 650ms ease both;}
+.carouselHero .slideBody h1{font-size:clamp(36px,4.7vw,80px);overflow-wrap:anywhere;}
+.slideFoot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:0 clamp(20px,2.4vw,36px) 16px;font-size:10px;color:#e3e7ed;}
+.slideFoot a{min-width:0;overflow-wrap:anywhere;}
+.slideFoot>span{flex-shrink:0;font-variant-numeric:tabular-nums;}
+.carouselDigest{padding:clamp(17px,2vw,30px);min-width:0;}
+.carouselDigest .paperDigestHeader h2{padding:0 0 15px;font-size:clamp(28px,3vw,49px);}
+.carouselQueue{display:grid;grid-auto-rows:minmax(104px,1fr);gap:3px;flex:1;min-width:0;overflow:hidden;}
+.queueCard{display:flex;align-items:flex-end;position:relative;isolation:isolate;overflow:hidden;background:#101820;color:#fff;min-width:0;min-height:104px;animation:atlasQueueIn 650ms cubic-bezier(.2,.7,.25,1) both;text-decoration:none!important;}
+.queueCard img{z-index:-2;object-fit:cover;object-position:50% 46%;transition:transform .5s ease;}
+.queueCard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#05090de0 0%,#05090d88 48%,#05090d22 100%),linear-gradient(0deg,#05090de8,transparent 65%);pointer-events:none;}
+.queueCard:hover img{transform:scale(1.045);}
+.queueCard:focus-visible{outline:2px solid #fff;outline-offset:-3px;}
+.queueText{padding:10px 12px 25px;min-width:0;width:100%;}
+.queueText small{display:block;color:#e4e6ea;font-size:10px;font-weight:600;letter-spacing:.045em;line-height:1.15;}
+.queueText h3{margin:4px 0 0;color:#fff;font-size:clamp(16px,1.35vw,22px);font-weight:650;letter-spacing:-.025em;line-height:1.12;overflow-wrap:anywhere;text-shadow:0 1px 5px #000;}
+.queueCredit{position:absolute;bottom:6px;left:12px;right:9px;color:#d7dce3;font-size:9px;line-height:1.1;text-shadow:0 1px 4px #000;overflow-wrap:anywhere;}
+.queueCard[data-object="ziemia"] img{object-position:50% 43%;}
+.queueCard[data-object="iss"] img{object-position:50% 44%;}
+.queueCard[data-object="m87"] img{object-position:50% 50%;}
+.queueCard[data-object="saturn"] img{object-position:50% 52%;}
+.carouselDigest .archive{margin-top:12px;padding-top:0;}
+@keyframes atlasBodyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes atlasQueueIn{from{opacity:.55;transform:translateY(var(--queue-offset,12%))}to{opacity:1;transform:translateY(0)}}
+@media(min-width:861px){.carouselHero .slideBody{max-width:98%;}.carouselHero .deck{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;}}
+@media(max-width:860px){.carouselHero{min-height:470px!important;}.carouselQueue{grid-auto-rows:minmax(120px,auto);}.queueCard{min-height:120px;}.carouselDigest .archive{margin-top:16px;}}
+@media(max-width:580px){.carouselHero{min-height:490px!important;}.carouselHero .carouselTop{padding:16px 14px;gap:8px;}.carouselTop>span{font-size:10px;}.carouselTop>.slideControl{max-width:70%;padding:6px;gap:4px;}.slideStatus>span{font-size:9px;}.slideStatus strong{font-size:10px;}.carouselTop .slideControl button{min-width:28px;}.carouselHero .slideBody h1{font-size:clamp(33px,9vw,54px);}.carouselDigest{padding:16px;}.queueCard{min-height:130px;}.queueText{padding-bottom:25px;}.queueText h3{font-size:19px;}}
+@media(prefers-reduced-motion:reduce){.carouselLayer,.slideProgress i,.queueCard img{transition:none;}.carouselHero .slideBody,.queueCard{animation:none;}.queueCard:hover img{transform:none;}}
