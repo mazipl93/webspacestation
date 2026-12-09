@@ -3,7 +3,8 @@
 // Docs: docs/WSS_CHECKPOINT_PHASE_2.md
 
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
