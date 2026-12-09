@@ -1,5 +1,6 @@
 export const ATLAS_CATEGORIES = {
   planety: "Planety i planety karłowate",
+  "obiekty-sztuczne": "Satelity i stacje kosmiczne",
   ksiezyce: "Księżyce",
   "male-ciala": "Komety i planetoidy",
   gwiazdy: "Gwiazdy",
@@ -16,6 +17,13 @@ export const ATLAS_LEVELS = {
   EDUCATION: "Naukowo-edukacyjny",
 } as const;
 
+export const ATLAS_REGIONS = {
+  "bliski-kosmos": "Bliski kosmos",
+  "uklad-sloneczny": "Układ Słoneczny",
+  "droga-mleczna": "Droga Mleczna",
+  "gleboki-kosmos": "Poza Drogą Mleczną",
+} as const;
+export type AtlasRegion = keyof typeof ATLAS_REGIONS;
 export type AtlasCategory = keyof typeof ATLAS_CATEGORIES;
 export type AtlasLevel = keyof typeof ATLAS_LEVELS;
 
@@ -35,6 +43,7 @@ export type AtlasChapter = { title: string; body: string; image: AtlasImage | nu
 export type AtlasDraft = {
   name: string;
   category: AtlasCategory;
+  region?: AtlasRegion;
   level: AtlasLevel;
   slug: string;
   catalogueKey: string | null;
@@ -98,11 +107,13 @@ export function parseAtlasDraft(input: unknown): AtlasDraft {
   if (typeof data.category !== "string" || !Object.hasOwn(ATLAS_CATEGORIES, data.category)) throw new Error("Wybierz kategorię.");
   if (typeof data.level !== "string" || !Object.hasOwn(ATLAS_LEVELS, data.level)) throw new Error("Wybierz poziom karty.");
   const catalogueKey = field(data.catalogueKey, "Identyfikator katalogowy", 160).toLowerCase().replace(/\s+/g, " ") || null;
+  if (data.region != null && data.region !== "" && (typeof data.region !== "string" || !Object.hasOwn(ATLAS_REGIONS, data.region))) throw new Error("Wybierz poprawny dział Atlasu.");
   const chapters = list(data.chapters, "Rozdziały", 24).map(item => { const row = record(item); return { title: field(row.title, "Tytuł rozdziału", 180, true), body: field(row.body, "Treść rozdziału", 15000, true), image: parseImage(row.image) }; });
 
   return {
     name, slug, catalogueKey,
     category: data.category as AtlasCategory,
+    ...(data.region ? { region: data.region as AtlasRegion } : {}),
     level: data.level as AtlasLevel,
     aliases: [...new Set(list(data.aliases, "Aliasy", 40).map(value => field(value, "Alias", 120, true)))],
     summary: field(data.summary, "Opis skrócony", 1200),

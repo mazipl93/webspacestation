@@ -4,7 +4,7 @@ import AtlasView from "@/components/atlas/AtlasView";
 import { atlasGroups, ATLAS_PATH } from "@/lib/atlas/catalog";
 
 type Props = {params:Promise<{group:string}>};
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 export function generateStaticParams() {return atlasGroups.map(group=>({group:group.slug}));}
 async function resolve(params:Props["params"]) {

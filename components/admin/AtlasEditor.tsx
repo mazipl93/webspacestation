@@ -4,7 +4,9 @@ import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CoverImageUploader from "@/components/admin/CoverImageUploader";
-import { ATLAS_CATEGORIES, ATLAS_LEVELS, type AtlasDraft, type AtlasOperation } from "@/lib/atlas/editorial";
+import { ATLAS_CATEGORIES, ATLAS_LEVELS, ATLAS_REGIONS, type AtlasDraft, type AtlasOperation } from "@/lib/atlas/editorial";
+
+import { atlasRegion } from "@/lib/atlas/regions";
 
 const inputClass = "w-full rounded-md border border-white/25 bg-black/20 px-3 py-2";
 const actionClass = "rounded-md border border-white/25 px-4 py-2 disabled:opacity-50";
@@ -54,7 +56,7 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
     const num = (key: string) => get(key) ? Number(get(key)) : null;
     const draft = {
       name: get("name"), slug: get("slug") || initial?.slug, category: get("category") || initial?.category,
-      level: get("level"), catalogueKey: get("catalogueKey"), summary: get("summary"), body: get("body"),
+      region: get("region"), level: get("level"), catalogueKey: get("catalogueKey"), summary: get("summary"), body: get("body"),
       aliases: get("aliases").split("\n").map(line => line.trim()).filter(Boolean),
       sources: sourceRows.map(row => ({label: get(`sourceLabel${row}`), url: get(`sourceUrl${row}`)})).filter(item => item.label || item.url),
       image: imageUrl.trim() ? {url: imageUrl.trim(), credit: get("imageCredit"), license: get("imageLicense"), sourceUrl: get("imageSource"), caption: get("imageCaption")} : null,
@@ -78,6 +80,9 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
           <label className={labelClass}>Adres obiektu<input className={inputClass} name="slug" defaultValue={initial?.slug} required readOnly={Boolean(id)} placeholder="np. andromeda" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"/></label>
           <label className={labelClass}>Kategoria<select className={inputClass} name="category" disabled={Boolean(id)} defaultValue={initial?.category}>
             {Object.entries(ATLAS_CATEGORIES).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label className={labelClass}>Dział Atlasu<select className={inputClass} name="region" defaultValue={initial ? atlasRegion(initial) ?? "" : ""}>
+            <option value="">Automatyczny / nieprzypisany</option>{Object.entries(ATLAS_REGIONS).map(([v,l])=><option key={v} value={v}>{l}</option>)}
           </select></label>
           <label className={labelClass}>Poziom karty<select className={inputClass} name="level" defaultValue={initial?.level}>
             {Object.entries(ATLAS_LEVELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}

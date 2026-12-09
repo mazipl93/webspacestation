@@ -35,3 +35,25 @@
 .atlas a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:1080px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.groups,.object:has(.picture){grid-template-columns:minmax(0,1fr)}.picture{min-height:175px}.heroText{padding-inline:19px}}
+
+.heroImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.search{display:inline-flex;gap:12px;align-items:center;margin:16px 0;padding:12px 16px;border:1px solid var(--wss-rule);color:var(--wss-text)}
+.search:hover{background:#ffffff0b}
+.groupFrame{position:relative;min-width:0;background:#10151d}
+.groupFrame .group{position:relative;isolation:isolate;overflow:hidden;padding:0;min-height:480px;height:100%;border:0;justify-content:flex-end;color:#f5f6f7;background:#080b10}
+.groupFrame .group>img,.objectCard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .65s ease}
+.groupFrame .group::after,.objectCard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#070a10f5 3%,#070a10c7 38%,#070a1040 76%,#070a1018)}
+.groupFrame .group:hover>img,.objectCard:hover>img{transform:scale(1.055)}
+.groupText{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(20px,3vw,30px) clamp(18px,2.4vw,27px) 55px;min-height:300px;width:100%}
+.groupText p{color:#dbe0e6;text-shadow:0 1px 5px #000;line-height:1.55}.groupText svg{color:#e0e5ea}.groupText h2{color:#fff;font-size:clamp(32px,3.8vw,48px);overflow-wrap:anywhere}
+.groupCredit{position:absolute;bottom:12px;left:clamp(18px,2.4vw,27px);right:10px;color:#c1c6cd;font-size:9px;line-height:1.2}
+.groupCredit:hover{text-decoration:underline}
+.empty{padding:32px 0;color:var(--wss-muted)}
+.objectSection{margin-top:42px}
+.objectSection>h2{font-family:var(--wss-display);font-size:clamp(28px,4vw,42px);margin-bottom:18px}
+.objects{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.objectCard{min-height:390px;position:relative;isolation:isolate;display:flex;align-items:flex-end;overflow:hidden;background:#0b111a;color:#fff;scroll-margin-top:100px}
+.objectCard>div{padding:26px;min-width:0}.objectCard h3{font-family:var(--wss-display);font-size:clamp(32px,3vw,48px);line-height:1.04;margin:10px 0}.objectCard small{color:#c8d1d9;font-size:12px}.objectCard p{color:#e1e6eb;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.objectCard span{display:inline-flex;gap:8px;align-items:center;margin-top:18px;font-size:14px;font-weight:650}
+@media(max-width:1080px){.objects{grid-template-columns:repeat(2,minmax(0,1fr))}.groupFrame .group{min-height:420px}}
+@media(max-width:720px){.objects{grid-template-columns:1fr}.groupFrame .group{min-height:390px}.groupText{min-height:230px}.objectCard{min-height:340px}}
+@media(prefers-reduced-motion:reduce){.groupFrame .group>img,.objectCard>img{transition:none}}

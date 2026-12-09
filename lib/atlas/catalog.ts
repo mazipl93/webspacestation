@@ -68,7 +68,7 @@ export function canonicalAtlasTag(tag: string) {
 export function atlasLinkForArticle(slug: string, tags: string[] = []) {
   for (const group of atlasGroups) {
     const object = group.objects.find(entry => entry.articleSlug === slug || tags.includes(entry.name));
-    if (object) return { href: `${ATLAS_PATH}/${group.slug}#${object.id}`, name:object.name };
+    if (object) return { href: `${ATLAS_PATH}/${group.slug}`, name:object.name };
   }
   return null;
 }
