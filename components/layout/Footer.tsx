@@ -36,7 +36,6 @@ const FOOTER_NAV = {
     { label: "Starty rakiet na żywo", href: "/starty" },
     { label: "Galeria zdjęć", href: "/galeria" },
     { label: "Wideo", href: "/wideo" },
-    { label: "Subskrypcje RSS", href: "/rss" },
   ],
   Społeczność: WSS_SOCIAL_SECONDARY.map((p) => ({
     label: p.label,

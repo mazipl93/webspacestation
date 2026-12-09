@@ -18,9 +18,7 @@ import {
   SITE_DEFAULT_TITLE,
   SITE_NAME,
   SITE_TITLE_SEP,
-  formatPageTitle,
 } from "@/lib/seo/site-title";
-import { RSS_ALL_FEEDS } from "@/lib/rss-feeds";
 import "./globals.css";
 import { HERO_IMAGE_PRECONNECT_ORIGINS } from "@/lib/home/hero-lcp";
 
@@ -102,14 +100,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-  },
-  alternates: {
-    types: {
-      "application/rss+xml": RSS_ALL_FEEDS.map((feed) => ({
-        url: feed.path,
-        title: formatPageTitle(`${feed.title} (RSS)`),
-      })),
-    },
   },
 };
 
