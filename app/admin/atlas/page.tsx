@@ -1,13 +1,16 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getAuthContext } from "@/lib/auth/user";
-import { canCreateArticle } from "@/lib/auth/permissions";
+import { canAccessCms, canCreateArticle } from "@/lib/auth/permissions";
 import { ATLAS_CATEGORIES } from "@/lib/atlas/editorial";
 
 const statusNames = { DRAFT: "Szkic", REVIEW: "Do sprawdzenia", PUBLISHED: "Opublikowano" };
 
 export default async function AtlasAdminPage() {
-  const { user } = await getAuthContext();
+  const { user, authenticated } = await getAuthContext();
+  if (!authenticated) redirect("/login");
+  if (!user || !canAccessCms(user.role)) redirect("/");
   const entries = await prisma.atlasEntry.findMany({
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }], take: 100,
   }).catch(() => null);

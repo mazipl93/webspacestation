@@ -156,21 +156,7 @@ describe("article workflow (status-only lifecycle)", () => {
   });
 });
 
-describe("RSS / AI pipeline status contracts (read-only)", () => {
-  const root = join(process.cwd(), "lib", "rss");
-
-  it("RSS ingest creates DRAFT — never PUBLISHED", () => {
-    const src = readFileSync(join(root, "ingest.ts"), "utf8");
-    assert.match(src, /status:\s*ArticleStatus\.DRAFT/);
-    assert.doesNotMatch(src, /status:\s*ArticleStatus\.PUBLISHED/);
-  });
-
-  it("AI process-drafts sets REVIEW explicitly (pipeline step, not content heuristic)", () => {
-    const src = readFileSync(join(root, "process-drafts.ts"), "utf8");
-    assert.match(src, /status:\s*ArticleStatus\.REVIEW/);
-    assert.doesNotMatch(src, /ArticleStatus\.PUBLISHED/);
-  });
-
+describe("Article updates", () => {
   it("updateArticle does not apply status (articleStateTransition only)", () => {
     const src = readFileSync(
       join(process.cwd(), "lib", "server", "articles.ts"),

@@ -1,13 +1,15 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getAuthContext } from "@/lib/auth/user";
-import { canPublishArticle } from "@/lib/auth/permissions";
+import { canAccessCms, canPublishArticle } from "@/lib/auth/permissions";
 import { parseAtlasDraft } from "@/lib/atlas/editorial";
 import AtlasEditor from "@/components/admin/AtlasEditor";
 
 export default async function EditAtlasPage({ params }: { params: Promise<{id:string}> }) {
   const { id } = await params;
-  const { user } = await getAuthContext();
+  const { user, authenticated } = await getAuthContext();
+  if (!authenticated) redirect("/login");
+  if (!user || !canAccessCms(user.role)) redirect("/");
   const entry = await prisma.atlasEntry.findUnique({
     where: { id },
     include: { revisions: { orderBy: { number: "desc" }, take: 30 } },
