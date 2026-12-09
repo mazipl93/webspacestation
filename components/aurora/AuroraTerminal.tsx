@@ -177,7 +177,7 @@ export default function AuroraTerminal() {
     <div
       className="min-h-screen text-slate-100 aurora-root"
       style={{
-        background: "linear-gradient(160deg, #020408 0%, #060810 45%, #030608 100%)",
+        background: "linear-gradient(180deg, var(--wss-orbit), var(--wss-steel) 48%, var(--wss-footer))",
         fontFamily: "var(--font-geist-mono, 'Courier New', monospace)",
       }}
     >
@@ -241,9 +241,9 @@ export default function AuroraTerminal() {
             "border transition-all duration-200 active:scale-[0.97]",
             "disabled:cursor-wait",
             refreshing
-              ? "border-sky-500/60 text-sky-300 bg-sky-950/50 shadow-[0_0_12px_rgb(56_189_248_/_0.2)]"
+              ? "border-sky-500/60 text-sky-300 bg-sky-950/50"
               : refreshDone
-              ? "border-[#44ff88]/55 text-[#44ff88] bg-[#44ff88]/10 shadow-[0_0_12px_rgb(68_255_136_/_0.2)]"
+              ? "border-[#44ff88]/55 text-[#44ff88] bg-[#44ff88]/10"
               : "text-slate-400 hover:text-sky-300 border-slate-700 hover:border-sky-600/50 bg-slate-900/60 lg:hover:bg-slate-900/80",
           ].join(" ")}
         >

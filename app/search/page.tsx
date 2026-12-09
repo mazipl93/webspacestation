@@ -15,7 +15,7 @@ export default function SearchPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen">
+      <main className="wss-listing min-h-screen">
         <Suspense
           fallback={
             <div className="container-site pt-[120px] text-[14px] text-text-tertiary">

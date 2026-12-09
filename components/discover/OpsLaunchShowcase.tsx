@@ -79,11 +79,7 @@ export default function OpsLaunchShowcase({
           className="object-cover opacity-90 transition-transform duration-700 group-hover:scale-[1.03]"
         />
         <div className="ops-launch-showcase__scrim" aria-hidden />
-        <div
-          aria-hidden
-          className="ops-launch-showcase__glow"
-          style={{ background: `radial-gradient(circle at 80% 20%, ${accent}55 0%, transparent 55%)` }}
-        />
+
 
         {(!hideLiveBadge || showImminent) && (
           <div className="ops-launch-showcase__top">

@@ -37,7 +37,6 @@ export default async function SledzIssPage() {
         overline="Odkrywaj"
         title={TOOL.headline}
         description={TOOL.longDescription}
-        accent="#22d3ee"
       >
         <div className="min-w-0 w-full max-w-full overflow-hidden">
           <SledzIssPageContent

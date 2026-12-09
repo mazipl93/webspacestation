@@ -2,12 +2,10 @@
 export const NAV_OVERLAY_BACKDROP = "fixed inset-0 z-[55]";
 
 export const NAV_OVERLAY_PANEL_BASE =
-  "z-[60] overflow-hidden rounded-2xl border border-hairline shadow-2xl";
+  "z-[60] overflow-hidden rounded-md border border-[var(--wss-rule)]";
 
 export const NAV_OVERLAY_PANEL_STYLE = {
-  background: "rgba(12,16,24,0.96)",
-  backdropFilter: "blur(24px) saturate(180%)",
-  WebkitBackdropFilter: "blur(24px) saturate(180%)",
+  background: "var(--wss-orbit-deep)",
 } as const;
 
 /** Below fixed navbar (h-28), full width with safe gutters on small screens. */

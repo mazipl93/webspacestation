@@ -40,7 +40,6 @@ export default async function GaleriaPage() {
       overline="Odkrywaj"
       title="Galeria zdjęć"
       description="Astronomiczne zdjęcie dnia NASA, archiwum NASA oraz kadry z publikacji działu Astronomia."
-      accent="#c084fc"
     >
       <GalleryGrid items={ops.gallery} />
     </DiscoverPageShell>

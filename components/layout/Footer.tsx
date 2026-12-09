@@ -49,15 +49,15 @@ const FOOTER_LEGAL = [
 ] as const;
 
 export default function Footer() {
-  return <footer className="relative bg-[#201923] px-5 py-10 text-[#e4dbe8] sm:px-10">
+  return <footer className="relative bg-[var(--wss-footer)] px-5 py-10 text-[var(--wss-text)] sm:px-10">
     <div className="mx-auto max-w-[1500px]">
-      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[#504251] pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-6 border-b border-[var(--wss-rule)] pb-6">
         <WssLogo asLink height={60} /><SocialFollowStrip variant="footer" />
       </div>
       <nav aria-label="Nawigacja w stopce" className="grid grid-cols-2 gap-6 py-7 md:grid-cols-4">
-        {Object.entries(FOOTER_NAV).map(([name,links]) => <section key={name}><h2 className="mb-3 text-lg font-semibold">{name}</h2><ul className="space-y-2">{links.map(link => <li key={link.href}><Link className="text-sm text-[#c8bdcd] hover:text-white" href={link.href}>{link.label}</Link></li>)}</ul></section>)}
+        {Object.entries(FOOTER_NAV).map(([name,links]) => <section key={name}><h2 className="mb-3 text-lg font-semibold">{name}</h2><ul className="space-y-2">{links.map(link => <li key={link.href}><Link className="text-sm text-[var(--wss-muted)] hover:text-white" href={link.href}>{link.label}</Link></li>)}</ul></section>)}
       </nav>
-      <div className="flex flex-wrap items-center gap-4 border-t border-[#504251] pt-5 text-xs"><span>© Web Space Station</span>{FOOTER_LEGAL.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}<CookieSettingsButton className="text-xs" /></div>
+      <div className="flex flex-wrap items-center gap-4 border-t border-[var(--wss-rule)] pt-5 text-xs"><span>© Web Space Station</span>{FOOTER_LEGAL.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}<CookieSettingsButton className="text-xs" /></div>
     </div>
   </footer>;
 }

@@ -54,7 +54,6 @@ export default async function StartyPage() {
         overline="Odkrywaj"
         title={TOOL.headline}
         description={TOOL.longDescription}
-        accent="#38bdf8"
       >
         <StartyPageTabsClient listaPanel={listaPanel} />
 

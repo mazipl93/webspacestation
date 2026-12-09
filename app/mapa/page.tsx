@@ -37,7 +37,6 @@ export default async function MapaPage() {
         overline="Odkrywaj"
         title={TOOL.headline}
         description={TOOL.longDescription}
-        accent="#a78bfa"
       >
         <div className="ops-mapa-page min-w-0 w-full max-w-full overflow-hidden">
           <OpsMissionMap

@@ -9,7 +9,6 @@ type Props = {
   overline: string;
   title: string;
   description: string;
-  accent?: string;
   children: React.ReactNode;
 };
 
@@ -17,19 +16,13 @@ export default function DiscoverPageShell({
   overline,
   title,
   description,
-  accent = "#38bdf8",
   children,
 }: Props) {
   return (
     <>
       <Navbar />
-      <main className={cn("min-h-screen", BELOW_FIXED_NAV_OFFSET_CLASS)}>
-        <div
-          className="border-b border-hairline"
-          style={{
-            background: `radial-gradient(ellipse 70% 140% at 0% 0%, ${accent}22 0%, transparent 58%), transparent`,
-          }}
-        >
+      <main className={cn("wss-discover min-h-screen", BELOW_FIXED_NAV_OFFSET_CLASS)}>
+        <div className="border-b border-[var(--wss-rule)]">
           <div className={cn(SITE_CONTAINER, "pb-6 pt-4 sm:pb-8")}>
             <nav
               aria-label="Breadcrumb"
@@ -39,20 +32,19 @@ export default function DiscoverPageShell({
                 WSS
               </Link>
               <ChevronRight size={11} className="opacity-40" />
-              <span style={{ color: accent }}>Odkrywaj</span>
+              <span className="text-[var(--wss-muted)]">Odkrywaj</span>
               <ChevronRight size={11} className="opacity-40" />
               <span className="text-text-secondary">{title}</span>
             </nav>
 
             <div className="max-w-[720px]">
                 <span
-                  className="overline mb-2 block"
-                  style={{ color: accent }}
+                  className="overline mb-2 block text-[var(--wss-muted)]"
                 >
                   {overline}
                 </span>
                 <h1
-                  className="font-extrabold text-text-primary"
+                  className="wss-tool-title text-text-primary"
                   style={{
                     fontSize: "clamp(1.75rem, 4vw, 2.35rem)",
                     letterSpacing: "-0.03em",

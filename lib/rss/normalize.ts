@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import type { ExternalFeedConfig, NormalizedRssItem } from "@/lib/rss/types";
 import { categorizeRssItem } from "@/lib/rss/categorize";
 
-import { buildExcerpt, stripHtml } from "@/lib/articles/excerpt";
+import { buildExcerpt, EXCERPT_MAX, stripHtml } from "@/lib/articles/excerpt";
 export { buildExcerpt, stripHtml } from "@/lib/articles/excerpt";
 
 export function slugifyTitle(title: string): string {

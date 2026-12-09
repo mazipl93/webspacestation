@@ -94,7 +94,6 @@ export default function OpsKpDashboardGauge({ kp, className }: Props) {
           strokeWidth="0.9"
           strokeLinecap="round"
           vectorEffect="non-scaling-stroke"
-          style={{ filter: `drop-shadow(0 0 2px ${color})` }}
         />
         <circle
           cx={100 * ratio}

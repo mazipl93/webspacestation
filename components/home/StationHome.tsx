@@ -66,10 +66,10 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
   }
   return <>
     <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => viewer.current?.showModal()} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
-      <span className="relative grid size-14 place-items-center rounded-full border border-white/65 bg-black/35 shadow-[0_0_0_7px_#ffffff14] backdrop-blur-sm transition-transform group-hover:scale-110 motion-reduce:transition-none"><ScanLine size={24}/></span>
+      <span className="relative grid size-14 place-items-center rounded-full border border-white/65 bg-black/35 transition-transform group-hover:scale-110 motion-reduce:transition-none"><ScanLine size={24}/></span>
       <span className="rounded-full bg-black/60 px-3 py-2 text-xs font-semibold tracking-wide">Zobacz z bliska</span>
     </button>
-    <dialog ref={viewer} onClose={() => setZoom(1)} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-2xl border border-white/15 bg-[#151219] p-3 text-white backdrop:bg-black/90 sm:p-5">
+    <dialog ref={viewer} onClose={() => setZoom(1)} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-md border border-white/20 bg-[var(--wss-editorial)] p-3 text-white backdrop:bg-black/90 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3"><strong>{title}</strong><button type="button" onClick={() => viewer.current?.close()} className="rounded-full border border-white/40 px-4 py-2 text-sm">Zamknij</button></div>
       <div ref={viewport} tabIndex={0} aria-label="Zdjęcie. Po powiększeniu możesz przesuwać kadr." className="h-[52dvh] overflow-auto overscroll-contain rounded-lg bg-black sm:h-[62dvh]">
         <button type="button" aria-label={zoom === 1 ? "Powiększ wybrany fragment" : "Przywróć cały kadr"} style={{width: zoom * 100 + "%", height: zoom * 100 + "%", cursor: zoom === 1 ? "zoom-in" : "zoom-out"}} className="block" onClick={event => {
@@ -77,8 +77,8 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
           magnify(zoom === 1 ? 2 : 1, event.detail ? (event.clientX - box.left) / box.width : 0.5, event.detail ? (event.clientY - box.top) / box.height : 0.5);
         }}><img src={photo} alt={title} className="size-full object-contain" draggable={false}/></button>
       </div>
-      <div className="my-3 flex items-center justify-between gap-2"><small className="text-white/70">{credit}</small><div className="flex shrink-0 rounded-full border border-white/30 p-1">{[1,2,3].map(level => <button key={level} type="button" aria-pressed={zoom === level} onClick={() => magnify(level)} className="min-h-10 min-w-10 rounded-full text-sm aria-pressed:bg-[#eedcf2] aria-pressed:text-black">{level}×</button>)}</div></div>
-      {caption && <p className="max-w-[65ch] text-sm leading-relaxed text-[#eee5ed]">{caption}</p>}
+      <div className="my-3 flex items-center justify-between gap-2"><small className="text-white/70">{credit}</small><div className="flex shrink-0 rounded-full border border-white/30 p-1">{[1,2,3].map(level => <button key={level} type="button" aria-pressed={zoom === level} onClick={() => magnify(level)} className="min-h-10 min-w-10 rounded-full text-sm aria-pressed:bg-[var(--wss-paper)] aria-pressed:text-black">{level}×</button>)}</div></div>
+      {caption && <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--wss-text)]">{caption}</p>}
     </dialog>
   </>;
 }
@@ -148,7 +148,7 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
         <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>{objectStories.map(({name,article:a})=><Link className={css.dispatch} key={a.slug} href={`/aktualnosci/${a.slug}`}><div className={css.mini}><CoverImage src={a.image} fill alt="" sizes="86px" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{name}</small><h3>{a.title}</h3></div></Link> )}<Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link></aside>
       </div>
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
-        <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#0b0a15 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
+        <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
         <div id="obserwacje" className={css.sky}><SkyPlanner/></div>
       </section>{telemetry}
       <section id="redakcja" className={`${css.section} ${orbit.anchor}`}><div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>

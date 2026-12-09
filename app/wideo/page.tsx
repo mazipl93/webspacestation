@@ -40,7 +40,6 @@ export default async function WideoPage() {
       overline="Odkrywaj"
       title="Wideo"
       description="Archiwum wideo NASA: materiały o startach, stacji orbitalnej i misjach."
-      accent="#f472b6"
     >
       <VideoGrid items={ops.videos} />
     </DiscoverPageShell>

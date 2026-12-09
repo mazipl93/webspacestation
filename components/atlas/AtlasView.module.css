@@ -1,37 +1,37 @@
-.atlas{position:relative;z-index:1;background:#151219;color:#fff4f5;padding:88px 0 64px}
+.atlas{position:relative;z-index:1;background:linear-gradient(180deg,var(--wss-orbit) 0%,var(--wss-mineral) 24%,var(--wss-mineral) 80%,var(--wss-footer));color:var(--wss-text);padding:88px 0 64px}
 .wrap{width:min(1360px,100%);margin:auto;padding-inline:clamp(12px,4vw,48px)}
 .crumbs,.chips,.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-.crumbs{font-size:13px;margin:8px 0 16px;color:#e0cfe4}
+.crumbs{font-size:13px;margin:8px 0 16px;color:var(--wss-muted)}
 .crumbs a:hover,.links a:hover{text-decoration:underline;text-underline-offset:4px}
-.hero{min-height:clamp(310px,40vw,520px);overflow:hidden;border-radius:22px;position:relative;isolation:isolate;display:flex;align-items:flex-end;background:radial-gradient(ellipse at 75% 30%,#503953,#1b1624 70%);border:1px solid #6d576a}
+.hero{min-height:clamp(310px,40vw,520px);overflow:hidden;position:relative;isolation:isolate;display:flex;align-items:flex-end;background:var(--wss-mineral)}
 .heroImage{object-fit:cover;object-position:center}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#120d19db,transparent 85%),linear-gradient(0deg,#151019,#15101900 70%);z-index:0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c1c19d4,transparent 85%),linear-gradient(0deg,#1c1c19,transparent 70%);z-index:0}
 .heroText{position:relative;z-index:1;max-width:680px;padding:clamp(22px,6vw,68px);padding-bottom:clamp(38px,5vw,70px)}
-.hero h1,.groups h2,.object h2{font-family:var(--font-wss-control-loaded),system-ui,sans-serif;line-height:1.04;letter-spacing:-.04em}
+.hero h1,.groups h2,.object h2{font-family:var(--wss-display);line-height:1.04;letter-spacing:-.04em}
 .hero h1{font-size:clamp(52px,8.5vw,118px)}
 .hero p{margin-top:16px;font-size:clamp(16px,1.8vw,23px);line-height:1.45}
-.credit{position:absolute;z-index:1;right:13px;bottom:9px;font-size:10px;color:#e3d7e8}
+.credit{position:absolute;z-index:1;right:13px;bottom:9px;font-size:10px;color:var(--wss-muted)}
 .groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
-.group,.object{color:#211923;background:#f8f4fa;border-radius:18px;border:1px solid #cdbdd1}
+.group,.object{color:var(--wss-text);border-top:1px solid var(--wss-rule)}
 .group{display:flex;flex-direction:column;align-items:flex-start;padding:clamp(18px,3vw,32px);transition:background .2s}
-.group:hover{background:#eaddef}
-.group svg{color:#784d80}
+.group:hover{background:#ffffff08}
+.group svg{color:var(--wss-muted)}
 .groups h2,.object h2{font-size:clamp(28px,4vw,50px);margin:12px 0}
-.group p,.object p{line-height:1.6;color:#493b4e}
+.group p,.object p{line-height:1.6;color:var(--wss-muted)}
 .group span,.links a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:650}
 .group span{margin-top:auto;padding-top:20px}
 .chips{margin:18px 0}
-.chips a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:999px;border:1px solid #8a708e;color:#ffe1d2;font-size:14px}
-.chips a:hover{background:#402f45}
+.chips a{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:var(--wss-control-radius);border:1px solid var(--wss-rule);color:var(--wss-text);font-size:14px}
+.chips a:hover{background:#ffffff0b}
 .objects{display:grid;gap:12px}
 .object{scroll-margin-top:100px;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden}
 .object:has(.picture){grid-template-columns:minmax(180px,1fr) minmax(0,1.4fr)}
 .objectBody{padding:clamp(18px,4vw,46px)}
-.objectBody small{color:#6e4371;font-weight:650}
+.objectBody small{color:var(--wss-muted);font-weight:650}
 .picture{position:relative;min-height:230px}
 .picture img{object-fit:cover}
 .links{margin-top:16px}
-.links a{color:#663968}
-.atlas a:focus-visible{outline:2px solid #cf7aa2;outline-offset:3px}
+.links a{color:var(--wss-accent)}
+.atlas a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:1080px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.groups,.object:has(.picture){grid-template-columns:minmax(0,1fr)}.picture{min-height:175px}.heroText{padding-inline:19px}}

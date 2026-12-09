@@ -22,6 +22,7 @@ import {
 } from "@/lib/seo/site-title";
 import { RSS_ALL_FEEDS } from "@/lib/rss-feeds";
 import "./globals.css";
+import "./wss-visual.css";
 import { HERO_IMAGE_PRECONNECT_ORIGINS } from "@/lib/home/hero-lcp";
 
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();

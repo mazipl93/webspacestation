@@ -128,7 +128,6 @@ export default function KpGauge({
           stroke={color}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 6px ${color})` }}
         />
         {/* Tick marks */}
         {ticks.map((t, i) => (
@@ -158,7 +157,6 @@ export default function KpGauge({
           stroke={color}
           strokeWidth={2.5}
           strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 4px ${color})` }}
         />
         <circle cx={cx} cy={cy} r={size * 0.035} fill={color} />
         {/* Center value */}
@@ -170,7 +168,6 @@ export default function KpGauge({
           fontSize={size * 0.18}
           fontWeight="bold"
           fontFamily="monospace"
-          style={{ filter: `drop-shadow(0 0 8px ${color})` }}
         >
           {kp.toFixed(1)}
         </text>

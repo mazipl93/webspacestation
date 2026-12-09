@@ -24,7 +24,6 @@ import {
 import {
   NAV_MOBILE_SECTIONS,
   NAV_PRIMARY_LINKS,
-  navLinkAccent,
 } from "@/lib/ui/nav-menu-config";
 import {
   NavMobileAccordion,
@@ -267,14 +266,14 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
-        className="border-b border-[#574653] bg-[#19151cf5] backdrop-blur-xl"
+        className="border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]"
         data-scrolled={scrolled ? "true" : "false"}
       >
         <div className={cn(SITE_CONTAINER, "flex h-[66px] items-center gap-2 sm:h-[76px] sm:gap-4")}>
           <WssLogo asLink height={48} className="shrink-0 overflow-visible" />
 
           <nav aria-label="Główne menu" className="hidden min-w-0 flex-1 items-center gap-6 pl-6 xl:flex">
-            {NAV_PRIMARY_LINKS.map(link => <Link key={link.href} aria-current={isActive(link.href) ? "page" : undefined} href={link.href} className="text-sm font-semibold text-[#e2d9e7] hover:text-[#ffbd9c]">{link.label}</Link>)}
+            {NAV_PRIMARY_LINKS.map(link => <Link key={link.href} aria-current={isActive(link.href) ? "page" : undefined} href={link.href} className="text-sm font-semibold text-[var(--wss-text)] hover:underline underline-offset-4">{link.label}</Link>)}
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <div className="relative">
@@ -282,7 +281,7 @@ export default function Navbar() {
                 aria-label="Szukaj"
                 aria-expanded={searchOpen}
                 onClick={() => (searchOpen ? closeSearch() : openSearch())}
-                className={cn(NAV_ICON_BTN, "text-text-tertiary hover:bg-white/[0.06] hover:text-text-primary")}
+                className={cn(NAV_ICON_BTN, "text-[var(--wss-muted)] hover:bg-white/[0.06] hover:text-text-primary")}
               >
                 <Search className={NAV_ICON_CLASS} strokeWidth={2} />
               </button>
@@ -398,7 +397,7 @@ export default function Navbar() {
                   setSearchShown(false);
                   setNotificationsOpen((v) => !v);
                 }}
-                className={cn(NAV_ICON_BTN, "relative text-text-tertiary hover:bg-white/[0.06] hover:text-text-primary")}
+                className={cn(NAV_ICON_BTN, "relative text-[var(--wss-muted)] hover:bg-white/[0.06] hover:text-text-primary")}
               >
                 <Bell className={NAV_ICON_CLASS} strokeWidth={2} />
                 {hasUnreadNotifications && (
@@ -436,7 +435,7 @@ export default function Navbar() {
                 </Link>
                 <Link
                   href={loginHref}
-                  className="hidden items-center rounded-full bg-[#eedcf2] px-4 py-2 text-[12px] font-semibold text-[#221828] hover:bg-white sm:flex"
+                  className="hidden items-center rounded-md bg-[var(--wss-paper)] px-4 py-2 text-[12px] font-semibold text-[var(--wss-ink)] hover:bg-white sm:flex"
                 >
                   Zaloguj
                 </Link>
@@ -467,17 +466,11 @@ export default function Navbar() {
           />
           <div
             className={cn(
-              "relative z-[45] ml-auto max-w-[500px] border-b border-hairline transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "relative z-[45] ml-auto max-w-[500px] border-b border-[var(--wss-rule)] bg-[var(--wss-orbit-deep)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
               mobileShown
                 ? "translate-y-0 opacity-100"
                 : "pointer-events-none -translate-y-3 opacity-0"
             )}
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(8,12,20,0.98) 0%, rgba(5,7,11,0.97) 100%)",
-              backdropFilter: "blur(28px) saturate(160%)",
-              WebkitBackdropFilter: "blur(28px) saturate(160%)",
-            }}
           >
             <nav className={cn(SITE_CONTAINER, "flex max-h-[min(78vh,640px)] flex-col overflow-y-auto overscroll-contain py-3")}>
               <p className="mb-2 px-1 text-[12px] font-bold uppercase tracking-[0.14em] text-text-muted">
@@ -485,7 +478,6 @@ export default function Navbar() {
               </p>
               <ul className="mb-2 flex flex-col gap-0.5">
                 {NAV_PRIMARY_LINKS.map((link, i) => {
-                  const accent = navLinkAccent(link);
                   const Icon = link.icon;
                   const active = isActive(link.href);
                   return (
@@ -494,7 +486,7 @@ export default function Navbar() {
                         href={link.href}
                         onClick={closeMobileNav}
                         className={cn(
-                          "nav-menu-item-enter flex min-h-[52px] items-center gap-3 rounded-xl px-2.5 py-2.5 transition-colors",
+                          "nav-menu-item-enter flex min-h-[52px] items-center gap-3 rounded-md px-2.5 py-2.5 transition-colors",
                           active
                             ? "bg-glass-hover text-text-primary"
                             : "text-text-secondary hover:bg-glass/60 hover:text-text-primary"
@@ -502,12 +494,7 @@ export default function Navbar() {
                         style={{ animationDelay: `${i * 35}ms` }}
                       >
                         <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
-                          style={{
-                            color: accent,
-                            background: `${accent}14`,
-                            border: `1px solid ${accent}33`,
-                          }}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center text-current"
                         >
                           {Icon ? <Icon size={18} aria-hidden /> : null}
                         </span>
@@ -567,7 +554,7 @@ export default function Navbar() {
                   <Link
                     href={loginHref}
                     onClick={closeMobileNav}
-                    className="flex items-center justify-center rounded-xl bg-accent-blue px-4 py-2.5 text-[14px] font-semibold text-white"
+                    className="flex items-center justify-center rounded-md bg-[var(--wss-paper)] px-4 py-2.5 text-[14px] font-semibold text-[var(--wss-ink)]"
                   >
                     Zaloguj się
                   </Link>

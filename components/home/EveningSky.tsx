@@ -119,13 +119,13 @@ export default function EveningSky() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm"><strong>{["Północ","Północny wschód","Wschód","Południowy wschód","Południe","Południowy zachód","Zachód","Północny zachód"][direction(center)]}</strong>
         <div className={styles.chips}><button type="button" aria-label="Obróć widok w lewo" onClick={()=>setBearing((center+315)%360)}>←</button><button type="button" aria-label="Obróć widok w prawo" onClick={()=>setBearing((center+45)%360)}>→</button></div>
       </div>
-      <div className={`relative min-h-64 overflow-hidden rounded-xl border border-white/25 ${styles.skyPlot}`}>
+      <div className={`relative min-h-64 overflow-hidden border-y border-white/25 ${styles.skyPlot}`}>
         <div className="absolute inset-x-7 inset-y-0">
           {[30,60,90].map(altitude=><div key={altitude} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/40" style={{bottom:(22+altitude/90*70)+"%"}}><span className="absolute -left-6 -top-2 text-[10px]">{altitude}°</span></div>)}
           {abbreviations.map((label,i)=>({label,x:x(i*45)})).filter(t=>t.x>=0&&t.x<=100).map(t=><span key={t.label} className="absolute bottom-[11%] z-10 -translate-x-1/2 text-xs font-bold" style={{left:t.x+"%"}}>{t.label}</span>)}
           {visible.map(point=>({...point,x:x(point.azimuth)})).filter(point=>point.x>=0&&point.x<=100).map(point=><button key={point.body} type="button"
             style={{left:point.x+"%",bottom:(22+point.altitude/90*70)+"%",color:point.color}}
-            className={`absolute z-20 flex min-h-9 -translate-x-1/2 translate-y-1/2 items-center gap-1 rounded-full bg-[#0d1728]/95 p-0.5 sm:pr-2 text-xs shadow-lg`}
+            className={`absolute z-20 flex min-h-9 -translate-x-1/2 translate-y-1/2 items-center gap-1 rounded-full bg-[#0d1728]/95 p-0.5 sm:pr-2 text-xs`}
             onClick={()=>focusObject(point.azimuth)} title={point.name}>
             <Avatar body={point.body} large/><span className="sr-only sm:not-sr-only">{point.name}</span>
           </button>)}

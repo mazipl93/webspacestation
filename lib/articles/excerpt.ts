@@ -1,4 +1,4 @@
-const EXCERPT_MAX = 300;
+export const EXCERPT_MAX = 300;
 
 /** Strip HTML and collapse whitespace from RSS descriptions. */
 export function stripHtml(input: string): string {

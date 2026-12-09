@@ -83,7 +83,7 @@ export default function OpsTimeline({
                     "z-10 mb-2.5 rounded-full border-2",
                     isPage ? "h-3 w-3" : "h-2.5 w-2.5",
                     ev.active
-                      ? "border-accent-blue bg-accent-blue shadow-[0_0_12px_rgba(47,109,255,0.7)]"
+                      ? "border-accent-blue bg-accent-blue"
                       : "border-space-muted bg-space-surface"
                   )}
                 />

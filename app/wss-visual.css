@@ -1,0 +1,39 @@
+:root {
+  --wss-orbit: #101a24;
+  --wss-orbit-deep: #101720;
+  --wss-sky-edge: #192431;
+  --wss-mineral: #282623;
+  --wss-steel: #20282d;
+  --wss-editorial: #191c20;
+  --wss-footer: #14171b;
+  --wss-paper: #efede8;
+  --wss-ink: #202327;
+  --wss-ink-muted: #565b60;
+  --wss-paper-rule: #c9c7c1;
+  --wss-text: #f1f0eb;
+  --wss-muted: #c2c7cb;
+  --wss-rule: rgb(231 235 239 / 20%);
+  --wss-accent: #d7bb97;
+  --wss-surface-radius: 0px;
+  --wss-control-radius: 6px;
+  --wss-division-space: clamp(20px, 2.4vw, 36px);
+  --wss-display: var(--font-wss-control-loaded), system-ui, sans-serif;
+}
+
+.wss-discover {
+  background: linear-gradient(180deg, var(--wss-orbit), var(--wss-steel) 38%, var(--wss-footer));
+}
+
+.wss-tool-title {
+  font-family: var(--wss-display);
+  font-weight: 600;
+  line-height: 1.12;
+}
+
+.wss-discover :is(a, button, select):focus-visible,
+.aurora-root :is(a, button, select):focus-visible,
+.wss-listing :is(a, button, input):focus-visible,
+.wss-account :is(a, button, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
