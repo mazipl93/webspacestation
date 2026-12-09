@@ -302,6 +302,10 @@ export type CategoryRecord = Prisma.CategoryGetPayload<{
 // request after deploy repopulates the cache. Mutations invalidate via
 // `revalidateTag` (see app/api/articles & app/api/categories).
 
+// Keep entries generated before the RSS retirement out of the public cache.
+const cachePublishedArticles: typeof unstable_cache = (read, keyParts, options) =>
+  unstable_cache(read, ["editorial-articles-v1", ...(keyParts ?? [])], options);
+
 async function querySitemapArticlesFromDb(): Promise<SitemapArticleEntry[]> {
   try {
     return await prisma.article.findMany({
@@ -317,7 +321,7 @@ async function querySitemapArticlesFromDb(): Promise<SitemapArticleEntry[]> {
 
 /** All published slugs for sitemap.xml — no schedule side effects. */
 export async function getPublishedSitemapEntries(): Promise<SitemapArticleEntry[]> {
-  return unstable_cache(
+  return cachePublishedArticles(
     querySitemapArticlesFromDb,
     ["published-sitemap-entries", "v1"],
     { tags: [ARTICLES_TAG] },
@@ -351,7 +355,7 @@ async function queryPublishedLaunchNewsFromDb(
 export async function getPublishedLaunchNewsArticles(
   limit = 6,
 ): Promise<ArticleListItem[]> {
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryPublishedLaunchNewsFromDb(limit),
     ["published-launch-news", String(limit), "v1"],
     { tags: [ARTICLES_TAG] },
@@ -426,7 +430,7 @@ async function queryPublishedTagsFromDb(): Promise<string[]> {
 
 /** Unique tags from all published articles — for sitemap /tag/* entries. */
 export async function getPublishedTags(): Promise<string[]> {
-  return unstable_cache(
+  return cachePublishedArticles(
     queryPublishedTagsFromDb,
     ["published-tags", "v1"],
     { tags: [ARTICLES_TAG] },
@@ -510,7 +514,7 @@ export async function getPublishedWeekTopicSlides(): Promise<ArticleListItem[]> 
   if (useLiveQuery) {
     return queryPublishedWeekTopicSlidesFromDb();
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     queryPublishedWeekTopicSlidesFromDb,
     ["published-week-topic-slides", "v1-list-no-content"],
     { tags: [ARTICLES_TAG] }
@@ -523,7 +527,7 @@ export async function getPublishedHeroSlides(): Promise<ArticleListItem[]> {
   if (useLiveQuery) {
     return queryPublishedHeroSlidesFromDb();
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     queryPublishedHeroSlidesFromDb,
     ["published-hero-slides", "v2-list-no-content"],
     { tags: [ARTICLES_TAG] }
@@ -540,7 +544,7 @@ export async function getPublishedArticles(): Promise<ArticleListItem[]> {
   if (useLiveQuery) {
     return queryPublishedArticlesFromDb();
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     queryPublishedArticlesFromDb,
     ["published-articles", "v3-list-no-content"],
     { tags: [ARTICLES_TAG] }
@@ -560,7 +564,7 @@ export async function getRecentPublishedArticles(
   if (useLiveQuery) {
     return queryRecentPublishedFromDb(limit);
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryRecentPublishedFromDb(limit),
     ["recent-articles", String(limit), "v1-list-no-content"],
     { tags: [ARTICLES_TAG] },
@@ -572,7 +576,7 @@ export async function getPublishedArticleBySlug(
   slug: string
 ): Promise<ArticleWithRelations | null> {
   await maybeTickScheduledPublish();
-  return unstable_cache(
+  return cachePublishedArticles(
     async (): Promise<ArticleWithRelations | null> => {
       try {
         return await prisma.article.findFirst({
@@ -743,7 +747,7 @@ export async function getPublishedArticlesPage(
   if (useLiveQuery) {
     return queryPublishedArticlesPageFromDb(safePage, pageSize);
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryPublishedArticlesPageFromDb(safePage, pageSize),
     ["published-articles-page", String(safePage), String(pageSize), "v1"],
     { tags: [ARTICLES_TAG] },
@@ -766,7 +770,7 @@ export async function getArticlesByCategoryPage(
   if (useLiveQuery) {
     return queryArticlesByCategoryPageFromDb(categorySlug, safePage, pageSize);
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryArticlesByCategoryPageFromDb(categorySlug, safePage, pageSize),
     [
       "category-articles-page",
@@ -828,7 +832,7 @@ export async function getArticlesByTagPage(
   if (process.env.NODE_ENV === "development") {
     return queryArticlesByTagPageFromDb(tag, safePage, pageSize);
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryArticlesByTagPageFromDb(tag, safePage, pageSize),
     ["tag-articles-page", cacheKey, String(safePage), String(pageSize), "v1"],
     { tags: [ARTICLES_TAG] },
@@ -851,7 +855,7 @@ export async function getArticlesByCategory(
   if (useLiveQuery) {
     return queryArticlesByCategoryFromDb(categorySlug, options.limit);
   }
-  return unstable_cache(
+  return cachePublishedArticles(
     () => queryArticlesByCategoryFromDb(categorySlug, options.limit),
     ["category-articles", categorySlug, limitKey, "v3-list-no-content"],
     { tags: [categoryTag(categorySlug)] },
@@ -863,7 +867,7 @@ export async function getRankedPublishedArticles(
   limit = 20
 ): Promise<ArticleListItem[]> {
   await maybeTickScheduledPublish();
-  return unstable_cache(
+  return cachePublishedArticles(
     async (): Promise<ArticleListItem[]> => {
       try {
         return await prisma.article.findMany({
