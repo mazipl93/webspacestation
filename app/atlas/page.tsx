@@ -4,7 +4,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { prisma } from "@/lib/prisma";
 import { atlasSearchText } from "@/lib/atlas/server";
-import { ATLAS_CATEGORIES } from "@/lib/atlas/editorial";
+import { ATLAS_CATEGORIES,parseAtlasDraft } from "@/lib/atlas/editorial";
+import {ArrowUpRight} from "lucide-react";
+import css from "@/components/atlas/AtlasExperience.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -12,27 +14,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/atlas" },
 };
 
-export default async function AtlasCatalogue({ searchParams }: {searchParams: Promise<{q?:string}>}) {
-  const query = (await searchParams).q;
-  const raw = typeof query === "string" ? query.slice(0, 120) : "";
-  const terms = atlasSearchText(raw).split(" ").filter(Boolean);
-  const entries = await prisma.atlasEntry.findMany({
-    where: { publishedRevision: { is: { AND: terms.map(term => ({ searchText: { contains: term } })) } } },
-    orderBy: [{ category: "asc" }, { slug: "asc" }],
-    select: { slug:true, category:true, publishedRevision: {select: {name:true}} },
-    take: 100,
-  }).catch(() => null);
-  return <><Navbar/><main className="mx-auto min-h-screen max-w-5xl space-y-6 px-6 pb-6 pt-24 sm:px-12">
-    <Link href="/atlas-kosmosu" className="underline">Atlas kosmosu</Link>
-    <h1 className="text-4xl font-semibold">Katalog obiektów Atlasu</h1>
-    <form className="flex flex-wrap gap-3" action="/atlas">
-      <input name="q" type="search" defaultValue={raw} maxLength={120} className="min-w-0 grow rounded border border-white/25 px-3 py-2" aria-label="Nazwa lub oznaczenie katalogowe" placeholder="Nazwa lub oznaczenie, np. M31"/>
-      <button className="rounded bg-white px-4 py-2 text-black">Szukaj</button>
-    </form>
-    {!entries ? <p>Katalog jest chwilowo niedostępny.</p> : !entries.length ? <p>{raw ? "Brak wyników." : "W katalogu nie ma jeszcze opublikowanych obiektów."}</p> :
-      <ul className="space-y-4">{entries.map(entry => <li key={entry.slug}>
-        <Link href={`/atlas/${entry.category}/${entry.slug}`} className="underline">{entry.publishedRevision?.name}</Link>
-        <span className="ml-3 text-sm text-text-secondary">{ATLAS_CATEGORIES[entry.category as keyof typeof ATLAS_CATEGORIES]}</span>
-      </li>)}</ul>}
-  </main><Footer/></>;
+export default async function AtlasCatalogue({searchParams}:{searchParams:Promise<{q?:string;category?:string;page?:string}>}) {
+ const params=await searchParams;const raw=typeof params.q==="string"?params.q.slice(0,120):"";const category=typeof params.category==="string"&&Object.hasOwn(ATLAS_CATEGORIES,params.category)?params.category:"";const page=Math.min(1000,Math.max(1,parseInt(params.page??"1",10)||1));const take=24;const terms=atlasSearchText(raw).split(" ").filter(Boolean);
+ const entries=await prisma.atlasEntry.findMany({where:{...(category?{category}:{}),publishedRevision:{is:{AND:terms.map(term=>({searchText:{contains:term}}))}}},orderBy:[{category:"asc"},{slug:"asc"}],select:{slug:true,category:true,publishedRevision:{select:{content:true}}},skip:(page-1)*take,take:take+1}).catch(()=>null);
+ const href=(n:number)=>"/atlas?"+new URLSearchParams({q:raw,category,page:String(n)}).toString();
+ return <><Navbar/><main className={css.experience}><header className={css.catalogueHero}><p className={css.kicker}>Web Space Station / Atlas</p><h1>Odkrywaj Wszechświat.</h1><p>Od bliskich planet do najodleglejszych galaktyk. Prawdziwe obrazy misji kosmicznych, skala, historie odkryć i dane naukowe.</p></header>
+ <form className={css.catalogueTools} action="/atlas"><input name="q" type="search" defaultValue={raw} maxLength={120} placeholder="Szukaj nazwy lub oznaczenia, np. M31" aria-label="Nazwa lub oznaczenie"/><select name="category" aria-label="Kategoria" defaultValue={category}><option value="">Wszystkie obiekty</option>{Object.entries(ATLAS_CATEGORIES).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select><button>Szukaj</button></form>
+ <section className={css.section}>{!entries?<p>Katalog jest chwilowo niedostępny.</p>:!entries.length?<p>{raw||category?"Brak wyników.":"Pierwsze obiekty są w przygotowaniu."}</p>:<><p className={css.muted}>Obiekty Atlasu · strona {page}</p><div className={css.catalogueGrid}>{entries.slice(0,take).flatMap(entry=>{try{const item=parseAtlasDraft(entry.publishedRevision?.content);return [<Link key={entry.slug} href={`/atlas/${entry.category}/${entry.slug}`} className={css.objectTile}>{item.image&&<img src={item.image.url} alt="" loading="lazy"/>}<div><small>{ATLAS_CATEGORIES[item.category]}</small><h2>{item.name}</h2><p>{item.summary}</p><span>Eksploruj <ArrowUpRight size={16}/></span></div></Link>];}catch{return [];}})}</div></>}
+ {(page>1||(entries?.length??0)>take)&&<nav className={css.cataloguePagination} aria-label="Strony katalogu">{page>1&&<Link href={href(page-1)}>Poprzednia</Link>}<span>{page}</span>{(entries?.length??0)>take&&<Link href={href(page+1)}>Następna</Link>}</nav>}</section></main><Footer/></>;
 }

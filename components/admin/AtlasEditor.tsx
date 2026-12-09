@@ -18,6 +18,8 @@ const operations = { DRAFT: "Szkic", REVIEW: "Do sprawdzenia", PUBLISH: "Publika
 export default function AtlasEditor({ initial, id, version, status, mayPublish, readonly, history = [] }: Props) {
   const router = useRouter();
   const [imageUrl, setImageUrl] = useState(initial?.image?.url ?? "");
+  const [chapterRows, setChapterRows] = useState(() => (initial?.chapters ?? []).map((_, index) => index));
+  const [chapterImages, setChapterImages] = useState<Record<number, string>>(() => Object.fromEntries((initial?.chapters ?? []).map((chapter, i) => [i, chapter.image?.url ?? ""])));
   const [sourceRows, setSourceRows] = useState(() => (initial?.sources ?? []).map((_, index) => index));
   const [measurementRows, setMeasurementRows] = useState(() => (initial?.measurements ?? []).map((_, index) => index));
   const nextRow = useRef(100);
@@ -55,7 +57,8 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
       level: get("level"), catalogueKey: get("catalogueKey"), summary: get("summary"), body: get("body"),
       aliases: get("aliases").split("\n").map(line => line.trim()).filter(Boolean),
       sources: sourceRows.map(row => ({label: get(`sourceLabel${row}`), url: get(`sourceUrl${row}`)})).filter(item => item.label || item.url),
-      image: imageUrl.trim() ? {url: imageUrl.trim(), credit: get("imageCredit"), license: get("imageLicense"), sourceUrl: get("imageSource")} : null,
+      image: imageUrl.trim() ? {url: imageUrl.trim(), credit: get("imageCredit"), license: get("imageLicense"), sourceUrl: get("imageSource"), caption: get("imageCaption")} : null,
+      chapters: chapterRows.map(row => ({ title: get(`chapterTitle${row}`), body: get(`chapterBody${row}`), image: chapterImages[row]?.trim() ? {url:chapterImages[row].trim(),credit:get(`chapterCredit${row}`),license:get(`chapterLicense${row}`),sourceUrl:get(`chapterSource${row}`),caption:get(`chapterCaption${row}`)} : null })).filter(row => row.title || row.body || row.image),
       measurements: measurementRows.map(row => ({
         parameter: get(`parameter${row}`), value: num(`value${row}`), unit: get(`unit${row}`),
         uncertaintyLow: num(`uncertaintyLow${row}`), uncertaintyHigh: num(`uncertaintyHigh${row}`),
@@ -93,8 +96,24 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
             <label className={labelClass}>Licencja<input className={inputClass} name="imageLicense" defaultValue={initial?.image?.license}/></label>
             <label className={labelClass}>Strona źródłowa<input className={inputClass} type="url" name="imageSource" defaultValue={initial?.image?.sourceUrl}/></label>
           </div>
+          <label className={labelClass}>Podpis zdjęcia<textarea className={inputClass} name="imageCaption" rows={2} defaultValue={initial?.image?.caption}/></label>
         </section>
         <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Rozdziały i ilustracje</h2>
+          <p className="text-sm text-text-secondary">Rozdziały zastępują dotychczasowe opracowanie w widoku publicznym. Każdy może mieć osobne zdjęcie.</p>
+          {chapterRows.map((row,index) => <div key={row} className="grid gap-3 border border-white/15 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2"><strong>Rozdział {index+1}</strong><div className="flex gap-2">
+              <button type="button" className={actionClass} disabled={index===0} onClick={()=>setChapterRows(rows=>{const next=[...rows];[next[index-1],next[index]]=[next[index],next[index-1]];return next;})}>W górę</button>
+              <button type="button" className={actionClass} disabled={index===chapterRows.length-1} onClick={()=>setChapterRows(rows=>{const next=[...rows];[next[index],next[index+1]]=[next[index+1],next[index]];return next;})}>W dół</button>
+              <button type="button" className={actionClass} onClick={()=>setChapterRows(rows=>rows.filter(id=>id!==row))}>Usuń</button></div></div>
+            <label className={labelClass}>Tytuł<input className={inputClass} name={`chapterTitle${row}`} defaultValue={initial?.chapters?.[row]?.title} maxLength={180}/></label>
+            <label className={labelClass}>Treść<textarea className={inputClass} rows={8} name={`chapterBody${row}`} defaultValue={initial?.chapters?.[row]?.body} maxLength={15000}/></label>
+            <CoverImageUploader articleId={id ?? null} coverUrl={chapterImages[row] ?? ""} onCoverUrl={url=>setChapterImages(images=>({...images,[row]:url}))} disabled={busy || readonly}/>
+            <label className={labelClass}>Adres zdjęcia<input className={inputClass} type="url" value={chapterImages[row] ?? ""} onChange={event=>setChapterImages(images=>({...images,[row]:event.target.value}))}/></label>
+            {([["Credit","Autor","credit"],["License","Licencja","license"],["Source","Strona źródłowa","sourceUrl"],["Caption","Podpis","caption"]] as const).map(([field,label,key])=><label key={field} className={labelClass}>{label}<input className={inputClass} name={`chapter${field}${row}`} defaultValue={initial?.chapters?.[row]?.image?.[key]}/></label>)}
+          </div>)}
+          <button type="button" className={actionClass} disabled={chapterRows.length>=24} onClick={()=>{const row=nextRow.current++;setChapterRows(rows=>[...rows,row]);}}>Dodaj rozdział</button>
+        </section><section className="space-y-3">
           <h2 className="text-xl font-semibold">Źródła naukowe</h2>
           {sourceRows.map(row => <div key={row} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
             <label className={labelClass}>Nazwa źródła<input className={inputClass} name={`sourceLabel${row}`} defaultValue={initial?.sources[row]?.label}/></label>

@@ -29,6 +29,9 @@ export type Measurement = {
   qualification: string | null;
 };
 
+export type AtlasImage = { url: string; credit: string; license: string; sourceUrl: string; caption?: string };
+export type AtlasChapter = { title: string; body: string; image: AtlasImage | null };
+
 export type AtlasDraft = {
   name: string;
   category: AtlasCategory;
@@ -39,7 +42,8 @@ export type AtlasDraft = {
   summary: string;
   body: string;
   sources: { label: string; url: string }[];
-  image: { url: string; credit: string; license: string; sourceUrl: string } | null;
+  image: AtlasImage | null;
+  chapters?: AtlasChapter[];
   measurements: Measurement[];
 };
 
@@ -79,6 +83,13 @@ function number(value: unknown, label: string): number | null {
   return value;
 }
 
+function parseImage(input: unknown): AtlasImage | null {
+  if (!input) return null;
+  const image = record(input);
+  const caption = field(image.caption, "Podpis zdjęcia", 1200);
+  return { url: atlasHttpsUrl(image.url), credit: field(image.credit, "Autor zdjęcia", 240, true),
+    license: field(image.license, "Licencja zdjęcia", 150, true), sourceUrl: atlasHttpsUrl(image.sourceUrl), ...(caption ? {caption} : {}) };
+}
 export function parseAtlasDraft(input: unknown): AtlasDraft {
   const data = record(input);
   const name = field(data.name, "Nazwa", 150, true);
@@ -87,7 +98,7 @@ export function parseAtlasDraft(input: unknown): AtlasDraft {
   if (typeof data.category !== "string" || !Object.hasOwn(ATLAS_CATEGORIES, data.category)) throw new Error("Wybierz kategorię.");
   if (typeof data.level !== "string" || !Object.hasOwn(ATLAS_LEVELS, data.level)) throw new Error("Wybierz poziom karty.");
   const catalogueKey = field(data.catalogueKey, "Identyfikator katalogowy", 160).toLowerCase().replace(/\s+/g, " ") || null;
-  const image = data.image ? record(data.image) : null;
+  const chapters = list(data.chapters, "Rozdziały", 24).map(item => { const row = record(item); return { title: field(row.title, "Tytuł rozdziału", 180, true), body: field(row.body, "Treść rozdziału", 15000, true), image: parseImage(row.image) }; });
 
   return {
     name, slug, catalogueKey,
@@ -100,12 +111,8 @@ export function parseAtlasDraft(input: unknown): AtlasDraft {
       const row = record(item);
       return { label: field(row.label, "Nazwa źródła", 220, true), url: atlasHttpsUrl(row.url) };
     }),
-    image: image ? {
-      url: atlasHttpsUrl(image.url),
-      credit: field(image.credit, "Autor zdjęcia", 240, true),
-      license: field(image.license, "Licencja zdjęcia", 150, true),
-      sourceUrl: atlasHttpsUrl(image.sourceUrl),
-    } : null,
+    image: parseImage(data.image),
+    ...(chapters.length ? { chapters } : {}),
     measurements: list(data.measurements, "Parametry", 80).map(item => {
       const row = record(item);
       const parameter = field(row.parameter, "Nazwa parametru", 100, true);
@@ -124,5 +131,5 @@ export function parseAtlasDraft(input: unknown): AtlasDraft {
 
 export function assertReadyForAtlasReview(draft: AtlasDraft) {
   if (!draft.summary || !draft.sources.length) throw new Error("Uzupełnij opis i co najmniej jedno źródło.");
-  if (draft.level !== "CATALOGUE" && !draft.body) throw new Error("Ten poziom karty wymaga opracowania.");
+  if (draft.level !== "CATALOGUE" && !draft.body && !draft.chapters?.length) throw new Error("Ten poziom karty wymaga opracowania.");
 }

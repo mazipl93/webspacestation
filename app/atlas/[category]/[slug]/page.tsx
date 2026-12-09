@@ -5,7 +5,11 @@ import { notFound } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { prisma } from "@/lib/prisma";
-import CoverImage from "@/components/article/CoverImage";
+import AtlasPhoto from "@/components/atlas/AtlasPhoto";
+import AtlasScale from "@/components/atlas/AtlasScale";
+import { atlasChapters } from "@/lib/atlas/chapters";
+import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
+import css from "@/components/atlas/AtlasExperience.module.css";
 import { ATLAS_CATEGORIES, parseAtlasDraft } from "@/lib/atlas/editorial";
 
 export const dynamic = "force-dynamic";
@@ -26,27 +30,18 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 }
 
 export default async function AtlasObjectPage({params}: Props) {
-  const {category,slug}=await params;
-  const found=await getPublished(category,slug);
-  if (!found) notFound();
-  const {draft,revision}=found;
-  return <><Navbar/><main className="mx-auto min-h-screen max-w-5xl space-y-6 px-6 pb-6 pt-24 sm:px-12">
-    <Link className="underline" href="/atlas">Katalog Atlasu</Link>
-    <div><p>{ATLAS_CATEGORIES[draft.category]}</p><h1 className="text-4xl font-semibold">{draft.name}</h1><p>{draft.aliases.join(" · ")}</p></div>
-    {draft.image && <figure>
-      <div className="relative aspect-video"><CoverImage fill sizes="100vw" className="object-contain" src={draft.image.url} alt={draft.name} suppressFallback/></div>
-      <figcaption className="mt-2 text-sm"><a className="underline" href={draft.image.sourceUrl}>{draft.image.credit}</a> · {draft.image.license}</figcaption>
-    </figure>}
-    <p>{draft.summary}</p>
-    <dl className="grid gap-4 sm:grid-cols-2">{revision.measurements.map(row => <div key={row.id} className="border-t border-white/20 pt-3">
-      <dt>{row.parameter}</dt>
-      <dd className="text-xl font-semibold">{row.value === null ? "Nie ustalono" : `${row.value.toLocaleString("pl-PL")} ${row.unit}`}</dd>
-      {(row.uncertaintyLow !== null || row.uncertaintyHigh !== null) && <dd className="text-sm">Niepewność {row.uncertaintyLow === null ? "" : `−${row.uncertaintyLow.toLocaleString("pl-PL")}`} {row.uncertaintyHigh === null ? "" : `+${row.uncertaintyHigh.toLocaleString("pl-PL")}`} {row.unit}</dd>}
-      {row.qualification && <dd className="text-sm">{row.qualification}</dd>}
-      {row.sourceUrl && <dd><a className="text-sm underline" href={row.sourceUrl}>Źródło pomiaru</a></dd>}
-    </div>)}</dl>
-    {draft.body && <section><h2 className="mb-3 text-2xl">O obiekcie</h2><p className="whitespace-pre-wrap">{draft.body}</p></section>}
-    <section><h2 className="mb-3 text-2xl">Źródła</h2><ul className="space-y-2">{draft.sources.map((source,index) => <li key={index}><a className="underline" href={source.url}>{source.label}</a></li>)}</ul></section>
-    <p className="text-sm">Aktualizacja {revision.createdAt.toLocaleDateString("pl-PL", {timeZone:"Europe/Warsaw"})}</p>
-  </main><Footer/></>;
+ const {category,slug}=await params;const found=await getPublished(category,slug);if(!found)notFound();
+ const {draft,revision}=found;const chapters=atlasChapters(draft);
+ const photos=[...(draft.image?[{...draft.image,title:draft.name}]:[]),...chapters.flatMap(c=>c.image?[{...c.image,title:c.title}]:[])];
+ const metrics=revision.measurements.filter(row=>row.value!==null);const radius=metrics.find(row=>row.parameter==="Promień średni"&&row.unit==="km")?.value;
+ return <><Navbar/><main className={css.experience}>
+ <header className={`${css.objectHero} ${draft.image?"":css.noHeroImage}`}>{draft.image&&<AtlasPhoto photos={photos} mode="hero" priority/>}<div className={css.heroContent}><Link href="/atlas" className={css.back}><ArrowLeft size={16}/> Atlas Wszechświata</Link><p className={css.kicker}>{ATLAS_CATEGORIES[draft.category]}{draft.aliases.length>0&&" / "+draft.aliases.slice(0,2).join(" · ")}</p><h1>{draft.name}</h1><p className={css.heroSummary}>{draft.summary}</p><a className={css.explore} href="#odkrywaj">Rozpocznij eksplorację <ArrowDown size={18}/></a></div>{draft.image&&<a href={draft.image.sourceUrl} className={css.heroCredit} target="_blank" rel="noreferrer">{draft.image.credit} · {draft.image.license}</a>}</header>
+ <nav id="odkrywaj" className={css.chapterNav} aria-label="Rozdziały"><a href="#parametry">Parametry</a>{chapters.map((c,i)=><a href={`#rozdzial-${i+1}`} key={i}>{c.title}</a>)}{photos.length>0&&<a href="#galeria">Galeria</a>}<a href="#zrodla">Źródła</a></nav>
+ {metrics.length>0&&<section className={css.metrics}>{metrics.slice(0,4).map(row=><div key={row.id}><small>{row.parameter}</small><strong>{row.value?.toLocaleString("pl-PL",{maximumFractionDigits:4})} <span>{row.unit}</span></strong></div>)}</section>}
+ {radius!=null&&radius>0&&<AtlasScale name={draft.name} radius={radius}/>}
+ {chapters.map((chapter,i)=><section key={i} id={`rozdzial-${i+1}`} className={`${css.chapter} ${chapter.image?css.withPhoto:css.textChapter}`}><div className={css.chapterText}><p className={css.kicker}>Rozdział {String(i+1).padStart(2,"0")}</p><h2>{chapter.title}</h2>{chapter.body.split(/\n\s*\n/).filter(Boolean).map((p,j)=><p key={j} className={css.paragraph}>{p}</p>)}</div>{chapter.image&&<AtlasPhoto photos={photos} index={photos.findIndex(p=>p.url===chapter.image?.url)}/>}</section>)}
+ {photos.length>0&&<section id="galeria" className={css.section}><p className={css.kicker}>Archiwum obserwacji</p><h2>Zobacz z bliska</h2><p className={css.muted}>Otwórz zdjęcie, przełączaj ujęcia i powiększaj szczegóły. Zdjęcia naukowe mogą wykorzystywać umowne barwy.</p><div className={css.galleryGrid}>{photos.map((_,i)=><AtlasPhoto key={i} photos={photos} index={i} mode="gallery"/>)}</div></section>}
+ <section id="parametry" className={css.section}><p className={css.kicker}>Karta naukowa</p><h2>Parametry i pomiary</h2><dl className={css.dataGrid}>{revision.measurements.map(row=><div key={row.id}><dt>{row.parameter}</dt><dd className={css.dataValue}>{row.value===null?"Nie ustalono":`${row.value.toLocaleString("pl-PL",{maximumFractionDigits:12})} ${row.unit??""}`}</dd>{(row.uncertaintyLow!==null||row.uncertaintyHigh!==null)&&<dd className={css.muted}>Niepewność {row.uncertaintyLow===null?"":`−${row.uncertaintyLow.toLocaleString("pl-PL",{maximumFractionDigits:12})}`} {row.uncertaintyHigh===null?"":`+${row.uncertaintyHigh.toLocaleString("pl-PL",{maximumFractionDigits:12})}`} {row.unit}</dd>}{row.qualification&&<dd className={css.muted}>{row.qualification}</dd>}{row.sourceUrl&&<dd><a href={row.sourceUrl} target="_blank" rel="noreferrer">Źródło pomiaru <ArrowUpRight size={13}/></a></dd>}</div>)}</dl></section>
+ <section id="zrodla" className={css.section}><p className={css.kicker}>Dokumentacja</p><h2>Źródła naukowe</h2><ul className={css.sources}>{draft.sources.map((s,i)=><li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={16}/></a></li>)}</ul><p className={css.muted}>Aktualizacja: {revision.createdAt.toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</p><Link className={css.explore} href="/atlas">Odkrywaj kolejne obiekty <ArrowUpRight size={18}/></Link></section>
+ </main><Footer/></>;
 }
