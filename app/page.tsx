@@ -58,7 +58,7 @@ export default async function HomePage() {
   const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (
     <>
-      <Navbar />
+      <Navbar home />
       <main className="relative z-[1]">
         <StationHome articles={allPublished.map(card)}
           toolsBase={offlinePreview ? "https://webspacestation.pl" : ""}

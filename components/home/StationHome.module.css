@@ -31,18 +31,28 @@
   pointer-events: none;
 }
 
-.orbitalIntro::after {
-  content: "";
+.orbitalScene {
+  display: flow-root;
+  position: relative;
+}
+
+.orbitalPanorama {
   position: absolute;
   z-index: -1;
-  inset-block-start: calc(-1 * var(--orbital-inset));
+  inset-block: calc(-1 * var(--orbital-inset)) -36px;
   inset-inline: calc((100% - 100vw) / 2);
-  height: max(370px, 42vw);
+  overflow: hidden;
   pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0% 76%, transparent);
+}
+
+.orbitalPanorama::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -43%;
   background:
     linear-gradient(90deg, #0e182560, #0e182518 42%, #0e182548),
-    var(--wss-milky-way) 48% top / var(--wss-milky-way-width) auto no-repeat;
-  mask-image: linear-gradient(to bottom, #000 0% 40%, #000b 65%, transparent);
+    var(--wss-milky-way) 46% 23% / cover no-repeat;
 }
 
 .skyCredit {
@@ -60,8 +70,16 @@
   text-underline-offset: 3px;
 }
 
-@media (max-width: 580px) {
-  .orbitalIntro::after {
+@media (max-width: 760px) {
+  .orbitalPanorama {
+    inset-block-end: auto;
+    height: max(370px, 42vw);
+    mask-image: linear-gradient(to bottom, #000 0% 40%, #000b 65%, transparent);
+  }
+
+  .orbitalPanorama::before {
+    inset: 0;
+    background-size: 100% 100%, var(--wss-milky-way-width) auto;
     background-position: center, 42% top;
   }
 }

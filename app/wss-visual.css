@@ -43,27 +43,30 @@
   --wss-milky-way-width: max(960px, 100vw);
 }
 
+html:has(.wss-site-header[data-home="true"]) {
+  color-scheme: only dark;
+}
+
 .wss-site-header[data-home="true"] {
   --wss-header-gutter: clamp(7px, 2.4vw, 36px);
-  inset-block-start: calc(12px * var(--wss-lift, 0));
-  inset-inline: calc(var(--wss-header-gutter) * var(--wss-lift, 0));
-  transition: inset-block-start 180ms ease-out, inset-inline-start 180ms ease-out, inset-inline-end 180ms ease-out;
+  top: calc(12px * var(--wss-lift, 0));
+  left: calc(var(--wss-header-gutter) * var(--wss-lift, 0));
+  right: calc(var(--wss-header-gutter) * var(--wss-lift, 0));
+  transition: top 180ms ease-out, left 180ms ease-out, right 180ms ease-out;
 }
 
 .wss-site-header[data-home="true"] .wss-site-header-bar {
   position: relative;
-  border-color: transparent;
-  background-color: transparent;
+  background: transparent;
 }
 
 .wss-site-header[data-home="true"] .wss-site-header-bar::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -5px 0 -7px;
+  inset: 0;
   pointer-events: none;
   opacity: var(--wss-lift, 0);
-  border-radius: 18% 44% 34% 38% / 31% 45% 46% 52%;
   background-color: var(--wss-orbit-deep);
   background-image:
     linear-gradient(90deg, #101720bd, #10172024 40%, #101720b0 100%),
@@ -78,7 +81,6 @@
 
 @media (max-width: 580px) {
   .wss-site-header[data-home="true"] .wss-site-header-bar::before {
-    border-radius: 15% 29% 24% 28% / 28% 40% 40% 48%;
     background-position: center, center, 45% calc(-.13 * var(--wss-milky-way-width));
   }
 }

@@ -103,20 +103,23 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
   return <div className={css.station}>
     <div className={css.wrap}>
       <div className={css.orbitalIntro}>
-        <div className={story ? orbit.opening : orbit.openingSolo}>
-          <OrbitalEarth tracker={toolsBase + "/sledziss"} />
-          {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
-            <div className={orbit.featureImage}>
-              <CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
-              <span className={orbit.latestLabel}>Najnowszy artykuł</span>
-            </div>
-            <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
-          </Link>}
+        <div className={css.orbitalScene}>
+          <div className={css.orbitalPanorama} aria-hidden="true"/>
+          <div className={story ? orbit.opening : orbit.openingSolo}>
+            <OrbitalEarth tracker={toolsBase + "/sledziss"} />
+            {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
+              <div className={orbit.featureImage}>
+                <CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
+                <span className={orbit.latestLabel}>Najnowszy artykuł</span>
+              </div>
+              <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
+            </Link>}
+          </div>
+          <p className={css.skyCredit}>
+            Droga Mleczna: <a href="https://www.eso.org/public/images/paranalmw/">P. Horálek/ESO</a>
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie
+          </p>
         </div>
-        <p className={css.skyCredit}>
-          Droga Mleczna: <a href="https://www.eso.org/public/images/paranalmw/">P. Horálek/ESO</a>
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie
-        </p>
         {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
           <div className={orbit.recentHeader}>
             <h2 id="recent-title">Z ostatnich publikacji</h2>

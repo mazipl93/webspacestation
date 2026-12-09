@@ -61,7 +61,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({home = false}: {home?: boolean} = {}) {
 
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -209,7 +209,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const header = headerRef.current;
-    if (pathname !== "/" || !header) return;
+    if (!home || !header) return;
 
     let previousLift = -1;
     const onScroll = () => {
@@ -226,7 +226,7 @@ export default function Navbar() {
       window.removeEventListener("scroll", onScroll);
       header.style.removeProperty("--wss-lift");
     };
-  }, [pathname]);
+  }, [home]);
 
   // Lazily fetch the published catalogue the first time search is opened.
   useEffect(() => {
@@ -280,10 +280,10 @@ export default function Navbar() {
   return (
     <header
       className="wss-site-header fixed inset-x-0 top-0 z-50"
-      data-home={pathname === "/" ? "true" : undefined}
+      data-home={home ? "true" : undefined}
       ref={headerRef}
     >
-      <div className="wss-site-header-bar border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]">
+      <div className={cn("wss-site-header-bar", !home && "border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]")}>
         <div className={cn(SITE_CONTAINER, "flex h-[66px] items-center gap-2 sm:h-[76px] sm:gap-4")}>
           <WssLogo asLink height={48} className="shrink-0 overflow-visible" />
 
