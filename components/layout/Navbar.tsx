@@ -208,12 +208,24 @@ export default function Navbar() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 28);
-    onScroll();
+    const header = headerRef.current;
+    if (pathname !== "/" || !header) return;
+
+    let previousLift = -1;
+    const onScroll = () => {
+      const lift = Math.min(1, Math.max(0, window.scrollY / 72));
+      if (lift === previousLift) return;
+      previousLift = lift;
+      header.style.setProperty("--wss-lift", String(lift));
+    };
+
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      header.style.removeProperty("--wss-lift");
+    };
+  }, [pathname]);
 
   // Lazily fetch the published catalogue the first time search is opened.
   useEffect(() => {
