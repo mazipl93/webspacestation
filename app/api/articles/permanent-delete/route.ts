@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
 import { permanentlyDeleteArchivedArticles } from "@/lib/server/articles";
-import { ARTICLES_TAG, articleTag, categoryTag } from "@/lib/cache/tags";
 import { jsonError, mapPrismaError, readJson } from "@/lib/server/http";
 import { requirePermission } from "@/lib/auth/guard";
 import { canDeleteArticle } from "@/lib/auth/permissions";
@@ -29,21 +27,11 @@ export async function POST(request: NextRequest) {
     if (ids === null) {
       return jsonError(400, "VALIDATION_ERROR", "Field 'ids' must be a non-empty array of strings.");
     }
-    if (ids.length === 0) {
-      return jsonError(400, "VALIDATION_ERROR", "No article ids provided.");
+    if (ids.length === 0 || ids.length > 100) {
+      return jsonError(400, "VALIDATION_ERROR", "Provide between 1 and 100 article ids.");
     }
 
     const result = await permanentlyDeleteArchivedArticles(ids);
-
-    if (result.deleted > 0) {
-      revalidateTag(ARTICLES_TAG);
-      for (const slug of result.slugs) {
-        revalidateTag(articleTag(slug));
-      }
-      for (const catSlug of result.categorySlugs) {
-        revalidateTag(categoryTag(catSlug));
-      }
-    }
 
     return NextResponse.json({ data: result });
   } catch (error) {

@@ -1,16 +1,15 @@
 import "server-only";
 
-import { ArticleStatus } from "@prisma/client";
+import { ArticleStatus, Prisma } from "@prisma/client";
 import { revalidatePublicArticleCaches } from "@/lib/cache/revalidate-public-articles";
 import { ARTICLES_TAG, articleTag, categoryTag } from "@/lib/cache/tags";
 import { revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
-  archiveArticle,
   articleStateTransition,
   ArticleWorkflowError,
 } from "@/lib/server/articles";
-import { isBulkArchivableStatus, isBulkPublishableStatus } from "@/lib/admin/bulk-article-actions";
+import { isBulkPublishableStatus } from "@/lib/admin/bulk-article-actions";
 import type { ArticleStatus as UiArticleStatus } from "@/lib/admin/types";
 
 export type BulkArticleItemResult = {
@@ -89,53 +88,34 @@ export async function bulkPublishArticles(ids: string[]): Promise<BulkArticlesRe
 
 export async function bulkArchiveArticles(ids: string[]): Promise<BulkArticlesResult> {
   const list = uniqueIds(ids);
-  const failed: BulkArticleItemResult[] = [];
-  let succeeded = 0;
-  const slugsToRevalidate: string[] = [];
-  const categorySlugs = new Set<string>();
+  if (list.length === 0) return { requested: 0, succeeded: 0, failed: [] };
 
-  for (const id of list) {
-    try {
-      const row = await prisma.article.findUnique({
-        where: { id },
-        select: { status: true },
-      });
-      if (!row) {
-        failed.push({ id, ok: false, reason: "Nie znaleziono artykułu." });
-        continue;
-      }
-      if (row.status === ArticleStatus.ARCHIVED) {
-        failed.push({ id, ok: false, reason: "Artykuł jest już w archiwum." });
-        continue;
-      }
-      if (!isBulkArchivableStatus(row.status as UiArticleStatus)) {
-        failed.push({ id, ok: false, reason: "Nie można zarchiwizować." });
-        continue;
-      }
-      const article = await archiveArticle(id);
-      if (!article) {
-        failed.push({ id, ok: false, reason: "Nie znaleziono artykułu." });
-        continue;
-      }
-      succeeded++;
-      slugsToRevalidate.push(article.slug);
-      categorySlugs.add(article.category.slug);
-    } catch (e) {
-      const reason = e instanceof Error ? e.message : "Archiwizacja nie powiodła się.";
-      failed.push({ id, ok: false, reason });
-    }
-  }
-
-  if (succeeded > 0) {
-    revalidatePublicArticleCaches();
+  const rows = await prisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string; previousStatus: ArticleStatus }>>`
+    WITH candidates AS MATERIALIZED (
+      SELECT id, status
+      FROM articles
+      WHERE id IN (${Prisma.join(list)}) AND status <> 'ARCHIVED'::"ArticleStatus"
+      ORDER BY id
+      FOR UPDATE
+    )
+    UPDATE articles AS article
+    SET status = 'ARCHIVED'::"ArticleStatus", "publishedAt" = NULL, "updatedAt" = CURRENT_TIMESTAMP
+    FROM candidates, categories AS category
+    WHERE article.id = candidates.id AND category.id = article."categoryId"
+    RETURNING article.id, article.slug, category.slug AS "categorySlug", candidates.status AS "previousStatus"
+  `;
+  const published = rows.filter((row) => row.previousStatus === ArticleStatus.PUBLISHED);
+  if (published.length) {
     revalidateTag(ARTICLES_TAG);
-    for (const slug of slugsToRevalidate) {
-      revalidateTag(articleTag(slug));
-    }
-    for (const cat of categorySlugs) {
-      revalidateTag(categoryTag(cat));
+    for (const row of published) revalidateTag(articleTag(row.slug));
+    for (const category of new Set(published.map((row) => row.categorySlug))) {
+      revalidateTag(categoryTag(category));
     }
   }
 
-  return { requested: list.length, succeeded, failed };
+  const archived = new Set(rows.map((row) => row.id));
+  const failed = list
+    .filter((id) => !archived.has(id))
+    .map((id) => ({ id, ok: false, reason: "Artykuł jest już w archiwum lub został usunięty." }));
+  return { requested: list.length, succeeded: rows.length, failed };
 }

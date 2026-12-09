@@ -19,7 +19,7 @@ export type GuardResult =
 export async function requirePermission(
   check: (role: UserRole) => boolean
 ): Promise<GuardResult> {
-  const ctx = await getAuthContext();
+  const ctx = await getAuthContext({ syncProfile: false });
   if (!ctx.authenticated) return { ok: false, response: unauthorized() };
   if (!ctx.user) return { ok: false, response: forbidden() };
   if (!check(ctx.user.role)) return { ok: false, response: forbidden() };

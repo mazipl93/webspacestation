@@ -45,10 +45,31 @@ export async function GET(request: NextRequest) {
       if (normalized !== "ALL" && !isArticleStatus(normalized)) {
         return jsonError(400, "INVALID_PARAM", "Invalid 'status' parameter.");
       }
+      const pageParam = params.get("page");
+      const page = pageParam === null ? 0 : Number(pageParam);
+      const pageSize = 25;
+      const sort = params.get("sort");
+      if (pageParam !== null && (!/^\d+$/.test(pageParam) || !Number.isSafeInteger(page) || page > 10000)) {
+        return jsonError(400, "INVALID_PARAM", "Invalid 'page' parameter.");
+      }
       const articles = await getArticlesForAdmin({
         status: normalized === "ALL" ? "ALL" : normalized,
         categorySlug: categoryParam ?? undefined,
+        ...(pageParam !== null && {
+          skip: page * pageSize,
+          take: pageSize + 1,
+          search: params.get("q")?.trim().slice(0, 150),
+          authorId: params.get("mine") === "1" ? cmsGuard.user.id : undefined,
+          sort: sort === "title" || sort === "status" || sort === "updatedAt" ? sort : "createdAt",
+          direction: params.get("direction") === "asc" ? "asc" : "desc",
+        }),
       });
+      if (pageParam !== null) {
+        return NextResponse.json({ data: {
+          items: withAiScores(articles.slice(0, pageSize)),
+          hasNext: articles.length > pageSize,
+        } });
+      }
       traceArticleFetchCms({
         status: normalized,
         count: articles.length,

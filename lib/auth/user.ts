@@ -56,7 +56,7 @@ export interface AuthContext {
  * Richer context that distinguishes "not signed in" (→ 401) from
  * "signed in but no app account/role" (→ 403).
  */
-export async function getAuthContext(): Promise<AuthContext> {
+export async function getAuthContext({ syncProfile = true } = {}): Promise<AuthContext> {
   const supaUser = await getSupabaseUser();
   const rawEmail = supaUser?.email ?? null;
   if (!rawEmail) {
@@ -75,7 +75,7 @@ export async function getAuthContext(): Promise<AuthContext> {
     select: { id: true, email: true, name: true, role: true, avatarUrl: true },
   });
 
-  if (user) {
+  if (user && syncProfile) {
     await syncAppUserFromSupabase(user.id, supaUser).catch(() => undefined);
     user = await prisma.user.findUnique({
       where: { email },
