@@ -1,5 +1,4 @@
 import ShareBar from "@/components/article/ShareBar";
-import Comments from "@/components/article/Comments";
 import SocialFollowStrip from "@/components/social/SocialFollowStrip";
 import {
   ARTICLE_PAGE_GRID,
@@ -12,7 +11,7 @@ type Props = {
   title: string;
 };
 
-// Reader engagement block (share + comments), aligned to the article column.
+// Reader engagement block (sharing), aligned to the article column.
 // The empty sidebar track keeps the main column the same width as ArticleBody.
 export default function ArticleInteractions({ slug, title }: Props) {
   return (
@@ -20,7 +19,6 @@ export default function ArticleInteractions({ slug, title }: Props) {
       <div className={ARTICLE_PAGE_GRID}>
         <div className="flex min-w-0 flex-col gap-6">
           <ShareBar title={title} slug={slug} />
-          <Comments slug={slug} />
         </div>
         <SocialFollowStrip variant="sidebar" />
       </div>

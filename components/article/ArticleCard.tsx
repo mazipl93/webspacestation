@@ -3,7 +3,6 @@ import { Clock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { categoryFallbackBg } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
-import BookmarkButton from "@/components/article/BookmarkButton";
 import CoverImage from "@/components/article/CoverImage";
 import ArticleMetaChips from "@/components/article/ArticleMetaChips";
 
@@ -63,8 +62,6 @@ export default function ArticleCard({
           className="absolute inset-x-0 bottom-0 h-1/3"
           style={{ background: "linear-gradient(to top, #0c1018 6%, transparent 100%)" }}
         />
-
-        <BookmarkButton slug={article.slug} />
       </div>
 
       <div

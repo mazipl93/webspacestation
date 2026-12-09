@@ -12,8 +12,6 @@ import {
   Twitter,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import BookmarkButton from "@/components/article/BookmarkButton";
-import LikeButton from "@/components/article/LikeButton";
 
 type Props = {
   title: string;
@@ -122,12 +120,6 @@ export default function ShareBar({ title, slug }: Props) {
 
   return (
     <div className="article-panel card-surface flex max-w-full flex-col gap-4 overflow-hidden p-4 sm:gap-3 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-      {/* Primary engagement — like + bookmark stay together on all breakpoints */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-        <LikeButton slug={slug} />
-        <BookmarkButton slug={slug} variant="inline" className="!h-11 !w-11 shrink-0" />
-      </div>
-
       {/* Share targets — stacked on mobile, inline from sm+ */}
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
         {canNativeShare && (

@@ -14,7 +14,6 @@ import {
 import { CATEGORY_SLUG_ORDER, getCategoryInfo } from "@/lib/categories";
 import { SITE_CONTAINER } from "@/lib/site-layout";
 import ArticleCard from "@/components/article/ArticleCard";
-import DepartmentSubscribeButton from "@/components/departments/DepartmentSubscribeButton";
 import ArticleFeedPagination from "@/components/sections/ArticleFeedPagination";
 import CategoryOpsLaunchBanner from "@/components/discover/CategoryOpsLaunchBanner";
 import { cn } from "@/lib/cn";
@@ -110,11 +109,6 @@ export default async function ArticleFeedSection({
               >
                 {title}
               </h1>
-              {category ? (
-                <div className="mt-4">
-                  <DepartmentSubscribeButton categorySlug={category} />
-                </div>
-              ) : null}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
