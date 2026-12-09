@@ -213,7 +213,8 @@ export default function Navbar() {
 
     let previousLift = -1;
     const onScroll = () => {
-      const lift = Math.min(1, Math.max(0, window.scrollY / 72));
+      // On mobile, scroll anchoring can leave a few pixels of offset at the top.
+      const lift = Math.min(1, Math.max(0, (window.scrollY - 12) / 60));
       if (lift === previousLift) return;
       previousLift = lift;
       header.style.setProperty("--wss-lift", String(lift));
