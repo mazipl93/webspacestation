@@ -208,7 +208,8 @@ export default function Navbar() {
   }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    onScroll();
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -264,11 +265,12 @@ export default function Navbar() {
     searchOpen && debouncedQuery.length >= 2 && catalogue === null;
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      <div
-        className="border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]"
-        data-scrolled={scrolled ? "true" : "false"}
-      >
+    <header
+      className="wss-site-header fixed inset-x-0 top-0 z-50"
+      data-home={pathname === "/" ? "true" : undefined}
+      data-scrolled={scrolled ? "true" : "false"}
+    >
+      <div className="wss-site-header-bar border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]">
         <div className={cn(SITE_CONTAINER, "flex h-[66px] items-center gap-2 sm:h-[76px] sm:gap-4")}>
           <WssLogo asLink height={48} className="shrink-0 overflow-visible" />
 

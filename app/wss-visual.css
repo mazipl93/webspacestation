@@ -37,3 +37,34 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+.wss-site-header[data-home="true"] {
+  --wss-header-gutter: clamp(8px, 2.4vw, 36px);
+  transition: inset-block-start 260ms ease, inset-inline-start 260ms ease, inset-inline-end 260ms ease;
+}
+
+.wss-site-header[data-home="true"] .wss-site-header-bar {
+  border: 1px solid transparent;
+  border-bottom-color: rgb(231 235 239 / 13%);
+  background-color: rgb(16 26 36 / 16%);
+  transition: background-color 240ms ease, border-color 240ms ease, border-radius 240ms ease, box-shadow 240ms ease;
+}
+
+.wss-site-header[data-home="true"][data-scrolled="true"] {
+  inset-block-start: 10px;
+  inset-inline: var(--wss-header-gutter);
+}
+
+.wss-site-header[data-home="true"][data-scrolled="true"] .wss-site-header-bar {
+  background-color: var(--wss-orbit);
+  border-color: var(--wss-rule);
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgb(3 9 15 / 32%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wss-site-header[data-home="true"],
+  .wss-site-header[data-home="true"] .wss-site-header-bar {
+    transition: none;
+  }
+}

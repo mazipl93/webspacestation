@@ -1,7 +1,11 @@
 .station {
+  --orbital-inset: 88px;
+  --orbital-sky-blend: 144px;
+  position: relative;
+  isolation: isolate;
   background: linear-gradient(180deg, var(--wss-orbit) 0%, var(--wss-orbit-deep) 36%, var(--wss-editorial) 78%, var(--wss-footer) 100%);
   color: var(--wss-text);
-  padding: 88px 0 56px;
+  padding: var(--orbital-inset) 0 56px;
   overflow-x: clip;
 }
 
@@ -9,6 +13,22 @@
   width: min(1660px,100%);
   margin: auto;
   padding-inline: clamp(12px,3vw,54px);
+}
+
+.orbitalIntro {
+  display: flow-root;
+  position: relative;
+}
+
+.orbitalIntro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--orbital-inset)) calc(-1 * var(--orbital-sky-blend));
+  inset-inline: calc((100% - 100vw) / 2);
+  background: url("/images/orbital-starfield.webp") center top / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0% 57%, #000a calc(100% - var(--orbital-sky-blend)), transparent);
+  pointer-events: none;
 }
 
 .station :is(a,button,select):focus-visible {
@@ -413,7 +433,7 @@
 
 @media(max-width:580px) {
   .station {
-    padding-top: 76px;
+    --orbital-inset: 76px;
   }
   .wrap {
     padding-inline: 10px;

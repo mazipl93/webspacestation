@@ -409,7 +409,7 @@
 .skyWithBackdrop {
   position: relative;
   isolation: isolate;
-  background: var(--wss-sky-edge);
+  background: linear-gradient(to bottom, transparent, var(--wss-sky-edge) var(--orbital-sky-blend));
 }
 
 .skyWithBackdrop>.skyBackground {
@@ -417,6 +417,7 @@
   inset: 0;
   z-index: -1;
   padding: 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--orbital-sky-blend));
   pointer-events: none;
 }
 
