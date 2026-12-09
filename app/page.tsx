@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StationHome from "@/components/home/StationHome";
@@ -55,6 +56,8 @@ function card({ title, slug, image, category, publishedAt }: NewsArticle) {
 }
 
 export default async function HomePage() {
+  // Preview is an editorial test environment: read published Atlas entries at request time.
+  if (process.env.VERCEL_ENV === "preview") await connection();
   const [{ allPublished }, atlasObjects] = await Promise.all([loadHomepageContent(), getHomepageAtlasObjects()]);
   const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (

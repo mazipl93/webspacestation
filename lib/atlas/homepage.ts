@@ -4,13 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { parseAtlasDraft } from "./editorial";
 import type { HomeAtlasObject } from "@/components/home/StationHome";
 
-export const getHomepageAtlasObjects = unstable_cache(async (): Promise<HomeAtlasObject[]> => {
+async function loadPublishedAtlasObjects(): Promise<HomeAtlasObject[]> {
   const entries = await prisma.atlasEntry.findMany({
     where: { publishedRevisionId: { not: null } },
     orderBy: [{ updatedAt: "desc" }, { slug: "asc" }],
     select: { publishedRevision: { select: { content: true } } },
     take: 20,
-  }).catch(() => []);
+  });
   return entries.flatMap(entry => {
     if (!entry.publishedRevision) return [];
     try {
@@ -18,4 +18,16 @@ export const getHomepageAtlasObjects = unstable_cache(async (): Promise<HomeAtla
       return [{ name, slug, category, summary, image }];
     } catch { return []; }
   });
-}, ["atlas-home-v1"], { tags: ["atlas-home"], revalidate: 300 });
+}
+
+const cachedAtlasObjects = unstable_cache(loadPublishedAtlasObjects, ["atlas-home-v2"], { tags: ["atlas-home"], revalidate: 300 });
+
+export async function getHomepageAtlasObjects(): Promise<HomeAtlasObject[]> {
+  try {
+    return await (process.env.VERCEL_ENV === "preview" ? loadPublishedAtlasObjects() : cachedAtlasObjects());
+  } catch (error) {
+    console.error("[atlas-home] Published objects unavailable", error);
+    return [];
+  }
+}
+
