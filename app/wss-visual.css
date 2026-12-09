@@ -91,3 +91,7 @@ html:has(.wss-site-header[data-home="true"]) {
     transition: none;
   }
 }
+
+/* Homepage header only: match the quiet, dark opening instead of the bright panorama. */
+.wss-site-header[data-home="true"] .wss-site-header-bar{background:linear-gradient(180deg,#080d14f5,#080d14e8);backdrop-filter:blur(16px);}
+.wss-site-header[data-home="true"] .wss-site-header-bar::before{background-image:none;background-color:#080d14;box-shadow:inset 0 0 0 1px #b8c5d51c,0 8px 26px #0005;}

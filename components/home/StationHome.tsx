@@ -116,8 +116,8 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
             </Link>}
           </div>
           <p className={css.skyCredit}>
-            Droga Mleczna: <a href="https://www.eso.org/public/images/paranalmw/">P. Horálek/ESO</a>
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie
+            Tło: <a href="https://www.eso.org/public/images/eso9924a/">Barnard 68 · ESO</a>
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie i przyciemnienie
           </p>
         </div>
         {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">

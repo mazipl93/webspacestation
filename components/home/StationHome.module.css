@@ -652,3 +652,10 @@
     min-height: 44px;
   }
 }
+
+/* Dark, restrained opening; lower sky backgrounds and editorial sections unchanged. */
+.station{background:linear-gradient(180deg,#080d14 0%,var(--wss-orbit-deep) 36%,var(--wss-editorial) 78%,var(--wss-footer) 100%)}
+.orbitalIntro::before{background:none}
+.orbitalPanorama::before{inset:0;background:linear-gradient(90deg,#080d14e8 0%,#080d14b8 45%,#080d14db 100%),linear-gradient(180deg,#080d14 0%,transparent 24%,transparent 62%,#101720 100%),url("https://cdn.eso.org/images/screen/eso9924a.jpg") center 48% / cover no-repeat;}
+.orbitalPanorama{mask-image:linear-gradient(to bottom,#000 0% 70%,transparent 100%)}
+@media(max-width:760px){.orbitalPanorama::before{background-position:center,center,center 40%;background-size:100% 100%,100% 100%,cover}}

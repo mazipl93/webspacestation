@@ -607,3 +607,11 @@
     height: 40px;
   }
 }
+
+/* Photographic hero experiment; the interactive ISS model remains on demand. */
+.photographicPlanet{width:min(70%,490px);right:0;cursor:default;mix-blend-mode:screen;}
+.earthPhotograph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;mask-image:radial-gradient(ellipse at center,#000 63%,transparent 73%);}
+.photoReturn{pointer-events:auto;width:fit-content;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:3px;color:var(--wss-text)}
+.earthFoot .buttons button{background:#0b141de8;border-color:#c3d1df36}
+.earth .credit{font-size:10px;text-decoration:none}.earth a.credit:hover{text-decoration:underline}
+@media(max-width:760px){.photographicPlanet{width:min(72%,350px);right:0;top:44%}.earth .credit{font-size:9px}}
