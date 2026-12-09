@@ -1,6 +1,5 @@
 import { INTERACTIVE_TOOLS } from "@/lib/seo/interactive-tools";
 import { SEO_SITEMAP_PATHS } from "@/lib/seo/public-routes";
-import { RSS_ALL_FEEDS } from "@/lib/rss-feeds";
 import { getSiteUrl } from "@/lib/site-url";
 
 /** Frazy z planu Krok 6 — raport Performance → Search results. */
@@ -111,11 +110,6 @@ export function buildGscUrlEntries(tier: GscUrlTier = "all"): GscUrlEntry[] {
     default:
       return [...tier1, ...tier2, ...tier3];
   }
-}
-
-export function getGscFeedUrls(): string[] {
-  const base = getSiteUrl().replace(/\/$/, "");
-  return RSS_ALL_FEEDS.map((f) => `${base}${f.path}`);
 }
 
 export function getGscSitemapUrl(): string {

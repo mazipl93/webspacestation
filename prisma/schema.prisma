@@ -166,6 +166,13 @@ model Media {
   url       String
   type      String
   createdAt DateTime @default(now())
+  objectKey String?  @unique
+  width     Int?
+  height    Int?
+  caption   String?
+  credit    String?
+  license   String?
+  sourceUrl String?
 
   @@map("media")
 }
@@ -179,4 +186,62 @@ model OpsCacheEntry {
   updatedAt DateTime @updatedAt
 
   @@map("ops_cache_entries")
+}
+
+enum AtlasStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+}
+
+model AtlasEntry {
+  id                  String          @id @default(cuid())
+  slug                String          @unique
+  catalogueKey        String?         @unique
+  category            String
+  name                String
+  status              AtlasStatus     @default(DRAFT)
+  version             Int             @default(1)
+  updatedAt           DateTime        @updatedAt
+  publishedRevisionId String?         @unique
+  publishedRevision   AtlasRevision?  @relation("AtlasPublishedRevision", fields: [publishedRevisionId], references: [id], onDelete: SetNull)
+  revisions           AtlasRevision[] @relation("AtlasEntryRevisions")
+
+  @@index([status, updatedAt])
+  @@map("atlas_entries")
+}
+
+model AtlasRevision {
+  id           String             @id @default(cuid())
+  entryId      String
+  entry        AtlasEntry         @relation("AtlasEntryRevisions", fields: [entryId], references: [id], onDelete: Restrict)
+  liveEntry    AtlasEntry?        @relation("AtlasPublishedRevision")
+  number       Int
+  editorId     String
+  operation    String
+  name         String
+  searchText   String
+  content      Json
+  createdAt    DateTime           @default(now())
+  measurements AtlasMeasurement[]
+
+  @@unique([entryId, number])
+  @@map("atlas_revisions")
+}
+
+model AtlasMeasurement {
+  id              String        @id @default(cuid())
+  revisionId      String
+  revision        AtlasRevision @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  parameter       String
+  value           Float?
+  unit            String?
+  uncertaintyLow  Float?
+  uncertaintyHigh Float?
+  sourceUrl       String?
+  qualification   String?
+
+  @@index([revisionId, parameter])
+  @@index([parameter, unit, value])
+  @@map("atlas_measurements")
 }

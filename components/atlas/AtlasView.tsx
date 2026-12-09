@@ -58,6 +58,7 @@ export default async function AtlasView({group}: {group?: Group}) {
           </div>
           {backdrop?.image && <small className={css.credit}>M104 · NSF NOIRLab / DECam / CTIO</small>}
         </header>
+        {!group && <Link href="/atlas" className="my-4 inline-flex rounded-md border border-white/25 px-4 py-2 hover:underline">Szukaj w katalogu obiektów</Link>}
         {group ? <>
           <nav className={css.chips} aria-label="Obiekty w tym dziale">{group.objects.map(object=><a href={"#"+object.id} key={object.id}>{object.name} <ArrowDown size={14} aria-hidden="true"/></a>)}</nav>
           <div className={css.objects}>{group.objects.map(object=>{

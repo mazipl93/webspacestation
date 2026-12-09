@@ -13,8 +13,7 @@ const queues = [
 
 async function getQueue(status: ArticleStatus) {
   const scheduled = status === "SCHEDULED";
-  const where: Prisma.ArticleWhereInput = { status };
-  if (!scheduled) where.contentOrigin = { not: "RSS" };
+  const where: Prisma.ArticleWhereInput = { status, contentOrigin: { not: "RSS" } };
   return prisma.article.findMany({
     where,
     orderBy: scheduled ? { publishAt: "asc" } : { updatedAt: "desc" },
@@ -45,7 +44,6 @@ export default async function DashboardPage() {
     </section>)}</div>
     <nav aria-label="Pozostałe materiały" className="flex flex-wrap gap-5 text-sm text-text-secondary">
       <Link href="/admin/articles?filter=published">Opublikowane artykuły</Link>
-      <Link href="/admin/articles?filter=rss">Dawne importy RSS</Link>
       <Link href="/admin/articles?filter=archive">Archiwum</Link>
     </nav>
   </div>;

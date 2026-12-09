@@ -46,7 +46,6 @@ describe("discovery SEO smoke", () => {
 
   it("utility paths are noindex candidates", () => {
     assert.ok(SEO_NOINDEX_PUBLIC_PATHS.includes("/search"));
-    assert.ok(SEO_NOINDEX_PUBLIC_PATHS.includes("/rss"));
     assert.deepEqual(SEO_NOINDEX_FOLLOW, { index: false, follow: true });
   });
 

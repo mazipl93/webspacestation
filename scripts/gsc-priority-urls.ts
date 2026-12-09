@@ -1,5 +1,5 @@
 /**
- * Pakiet GSC (Krok 6): priorytetowe URL-e, feedy, ping sitemap.
+ * Pakiet GSC (Krok 6): priorytetowe URL-e, ping sitemap.
  *
  * Usage:
  *   npx tsx scripts/gsc-priority-urls.ts
@@ -11,7 +11,6 @@ import { config } from "dotenv";
 import {
   GSC_SEARCH_INTENTS,
   buildGscUrlEntries,
-  getGscFeedUrls,
   getGscSitemapUrl,
   type GscUrlTier,
 } from "@/lib/seo/gsc-priority";
@@ -36,7 +35,6 @@ async function main() {
   const tier = parseTier();
   const entries = buildGscUrlEntries(tier);
   const sitemapUrl = getGscSitemapUrl();
-  const feeds = getGscFeedUrls();
   const hasGoogleVerification = Boolean(process.env.GOOGLE_SITE_VERIFICATION?.trim());
 
   if (plain) {
@@ -65,13 +63,7 @@ async function main() {
   }
   console.log("");
 
-  console.log("## 3. Feedy RSS (dystrybucja + discovery)\n");
-  for (const feed of feeds) {
-    console.log(feed);
-  }
-  console.log("");
-
-  console.log("## 4. Frazy do raportu Performance (2–4 tyg.)\n");
+  console.log("## 3. Frazy do raportu Performance (2–4 tyg.)\n");
   console.log("| Zapytanie | Strona |");
   console.log("|---|---|");
   for (const row of GSC_SEARCH_INTENTS) {
@@ -79,7 +71,7 @@ async function main() {
   }
   console.log("");
 
-  console.log("## 5. Baseline GSC (wklej po ~2 tyg.)\n");
+  console.log("## 4. Baseline GSC (wklej po ~2 tyg.)\n");
   for (const row of GSC_SEARCH_INTENTS) {
     console.log(`- ${row.query}: imp ___ / CTR ___ / pos ___`);
   }

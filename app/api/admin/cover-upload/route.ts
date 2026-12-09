@@ -1,17 +1,17 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { requireCmsAccess } from "@/lib/auth/guard";
+import { requirePermission } from "@/lib/auth/guard";
+import { canCreateArticle } from "@/lib/auth/permissions";
+import { prisma } from "@/lib/prisma";
+import { getR2MediaStorage, parseMediaMetadata } from "@/lib/media/r2";
 import { jsonError } from "@/lib/server/http";
 import {
   COVER_MAX_INPUT_BYTES,
   isAcceptedCoverMime,
   processCoverImage,
 } from "@/lib/media/process-cover-image";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { coverUploadErrorMessage } from "@/lib/supabase/storage-errors";
 
 export const runtime = "nodejs";
-
-const BUCKET = "article-covers";
 
 function safeFolderSegment(raw: string | null): string {
   const trimmed = raw?.trim() ?? "";
@@ -21,16 +21,12 @@ function safeFolderSegment(raw: string | null): string {
 }
 
 export async function POST(request: NextRequest) {
-  const guard = await requireCmsAccess();
+  const guard = await requirePermission(canCreateArticle);
   if (!guard.ok) return guard.response;
 
-  const admin = createAdminClient();
-  if (!admin) {
-    return jsonError(
-      503,
-      "STORAGE_NOT_CONFIGURED",
-      "Brak SUPABASE_SERVICE_ROLE_KEY. Dodaj klucz w Vercel i lokalnie w .env."
-    );
+  const storage = getR2MediaStorage();
+  if (!storage) {
+    return jsonError(503, "STORAGE_NOT_CONFIGURED", "Biblioteka Cloudflare R2 nie została jeszcze podłączona.");
   }
 
   let formData: FormData;
@@ -62,7 +58,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const articleFolder = safeFolderSegment(formData.get("articleId") as string | null);
+  let metadata: ReturnType<typeof parseMediaMetadata>;
+  try {
+    metadata = parseMediaMetadata({
+      caption: formData.get("caption"), credit: formData.get("credit"),
+      license: formData.get("license"), sourceUrl: formData.get("sourceUrl"),
+    });
+  } catch (error) {
+    return jsonError(400, "INVALID_METADATA", error instanceof Error ? error.message : "Popraw podpis i źródło.");
+  }
+  const folder = formData.get("articleId");
+  const articleFolder = safeFolderSegment(typeof folder === "string" ? folder : null);
   const bytes = Buffer.from(await file.arrayBuffer());
 
   let processed;
@@ -73,29 +79,28 @@ export async function POST(request: NextRequest) {
     return jsonError(400, "PROCESS_FAILED", "Nie udało się przetworzyć obrazu.");
   }
 
-  const path = `${articleFolder}/${Date.now()}-${guard.user.id.slice(0, 8)}.webp`;
-
-  const { error: uploadError } = await admin.storage.from(BUCKET).upload(path, processed.buffer, {
-    upsert: false,
-    cacheControl: "31536000",
-    contentType: processed.contentType,
-  });
-
-  if (uploadError) {
-    console.error("[cover-upload] storage", uploadError);
-    return jsonError(502, "UPLOAD_FAILED", coverUploadErrorMessage(uploadError));
+  const path = `wss/${articleFolder}/${randomUUID()}.webp`;
+  const url = storage.publicUrl(path);
+  try {
+    await storage.upload(path, new Uint8Array(processed.buffer), processed.contentType);
+  } catch (error) {
+    console.error("[cover-upload] unable to store image", error instanceof Error ? error.name : "");
+    return jsonError(502, "UPLOAD_FAILED", "Cloudflare R2 nie przyjął pliku.");
   }
 
-  const {
-    data: { publicUrl },
-  } = admin.storage.from(BUCKET).getPublicUrl(path);
-
-  return NextResponse.json({
-    data: {
-      url: publicUrl,
-      path,
-      width: processed.width,
-      height: processed.height,
-    },
-  });
+  try {
+    const media = await prisma.media.create({ data: {
+      url, objectKey: path, type: processed.contentType, width: processed.width,
+      height: processed.height, ...metadata,
+    }, select: { id: true } });
+    return NextResponse.json({ data: { id: media.id, url, path, width: processed.width, height: processed.height } });
+  } catch {
+    // Delete the object only after confirming that the insert did not commit.
+    try {
+      if (!await prisma.media.findUnique({ where: { objectKey: path }, select: { id: true } })) {
+        await storage.remove(path);
+      }
+    } catch { console.error("[cover-upload] could not reconcile media entry", path); }
+    return jsonError(503, "MEDIA_NOT_SAVED", "Nie udało się potwierdzić zapisu w bibliotece mediów.");
+  }
 }

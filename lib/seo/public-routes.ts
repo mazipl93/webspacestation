@@ -39,4 +39,4 @@ export const SEO_SITEMAP_PATHS = [
 ] as const;
 
 /** Utility — poza sitemap, noindex. */
-export const SEO_NOINDEX_PUBLIC_PATHS = ["/search", "/rss"] as const;
+export const SEO_NOINDEX_PUBLIC_PATHS = ["/search"] as const;

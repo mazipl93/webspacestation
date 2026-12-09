@@ -747,6 +747,10 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
 
             <div className="mb-4 border-b border-hairline-faint" />
 
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="content" className="font-semibold text-text-primary">Treść artykułu</label>
+              <a href="/admin/media" target="_blank" rel="noreferrer" className="text-sm underline">Biblioteka zdjęć</a>
+            </div>
             {/* Content */}
             <textarea
               ref={contentRef}

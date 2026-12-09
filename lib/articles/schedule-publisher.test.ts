@@ -139,14 +139,11 @@ describe("publish-scheduled cron (P0-SCHED)", () => {
   });
 });
 
-describe("RSS / AI never auto-publish (PR10 contract)", () => {
-  it("ingest and process-drafts still avoid PUBLISHED", () => {
-    const ingest = readFileSync(join(process.cwd(), "lib/rss/ingest.ts"), "utf8");
-    const processSrc = readFileSync(
-      join(process.cwd(), "lib/rss/process-drafts.ts"),
-      "utf8"
-    );
-    assert.doesNotMatch(ingest, /status:\s*ArticleStatus\.PUBLISHED/);
-    assert.doesNotMatch(processSrc, /ArticleStatus\.PUBLISHED/);
+describe("RSS retired", () => {
+  it("legacy routes return 410", async () => {
+    const { GET } = await import("../../app/api/cron/rss/route");
+    const { POST } = await import("../../app/api/articles/[slug]/reprocess-rss/route");
+    assert.equal(GET().status, 410);
+    assert.equal(POST().status, 410);
   });
 });

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Newspaper,
   FolderTree,
+  Globe2,
   PlusCircle,
   ExternalLink,
   LogOut,
@@ -35,6 +36,7 @@ const ROLE_LABEL: Record<UserRole, string> = {
 const NAV = [
   { href: "/admin/dashboard", label: "Biurko redakcyjne", icon: LayoutDashboard },
   { href: "/admin/articles", label: "Artykuły", icon: Newspaper },
+  { href: "/admin/atlas", label: "Atlas", icon: Globe2 },
   { href: "/admin/categories", label: "Kategorie", icon: FolderTree },
   { href: "/admin/users", label: "Użytkownicy", icon: Users, adminOnly: true },
 ] as const;

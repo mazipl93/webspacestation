@@ -1,0 +1,141 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import CoverImageUploader from "@/components/admin/CoverImageUploader";
+import { ATLAS_CATEGORIES, ATLAS_LEVELS, type AtlasDraft, type AtlasOperation } from "@/lib/atlas/editorial";
+
+const inputClass = "w-full rounded-md border border-white/25 bg-black/20 px-3 py-2";
+const actionClass = "rounded-md border border-white/25 px-4 py-2 disabled:opacity-50";
+const labelClass = "grid min-w-0 gap-1 text-sm";
+
+type History = { number: number; operation: string; date: string };
+type Props = { initial?: AtlasDraft; id?: string; version?: number; status?: string; mayPublish?: boolean; readonly?: boolean; history?: History[] };
+
+const operations = { DRAFT: "Szkic", REVIEW: "Do sprawdzenia", PUBLISH: "Publikacja", RESTORE: "Przywrócono jako szkic" };
+
+export default function AtlasEditor({ initial, id, version, status, mayPublish, readonly, history = [] }: Props) {
+  const router = useRouter();
+  const [imageUrl, setImageUrl] = useState(initial?.image?.url ?? "");
+  const [sourceRows, setSourceRows] = useState(() => (initial?.sources ?? []).map((_, index) => index));
+  const [measurementRows, setMeasurementRows] = useState(() => (initial?.measurements ?? []).map((_, index) => index));
+  const nextRow = useRef(100);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function save(operation: AtlasOperation, draft?: unknown, restoreNumber?: number) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/atlas", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id, version, operation, draft, restoreNumber }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.message ?? "Nie udało się zapisać.");
+      if (!id) router.replace(`/admin/atlas/${result.data.id}`);
+      router.refresh();
+      setMessage(operation === "PUBLISH" ? "Opublikowano kartę." : "Zapisano kartę.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Nie udało się zapisać.");
+    } finally { setBusy(false); }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const button = (event.nativeEvent as SubmitEvent).submitter;
+    const operation = button?.getAttribute("value") as AtlasOperation | null;
+    const get = (key: string) => String(data.get(key) ?? "").trim();
+    const num = (key: string) => get(key) ? Number(get(key)) : null;
+    const draft = {
+      name: get("name"), slug: get("slug") || initial?.slug, category: get("category") || initial?.category,
+      level: get("level"), catalogueKey: get("catalogueKey"), summary: get("summary"), body: get("body"),
+      aliases: get("aliases").split("\n").map(line => line.trim()).filter(Boolean),
+      sources: sourceRows.map(row => ({label: get(`sourceLabel${row}`), url: get(`sourceUrl${row}`)})).filter(item => item.label || item.url),
+      image: imageUrl.trim() ? {url: imageUrl.trim(), credit: get("imageCredit"), license: get("imageLicense"), sourceUrl: get("imageSource")} : null,
+      measurements: measurementRows.map(row => ({
+        parameter: get(`parameter${row}`), value: num(`value${row}`), unit: get(`unit${row}`),
+        uncertaintyLow: num(`uncertaintyLow${row}`), uncertaintyHigh: num(`uncertaintyHigh${row}`),
+        sourceUrl: get(`measurementUrl${row}`), qualification: get(`qualification${row}`),
+      })).filter(row => Object.values(row).some(value => value !== null && value !== "")),
+    };
+    void save(operation ?? "DRAFT", draft);
+  }
+
+  return <section className="mx-auto max-w-4xl space-y-5">
+    <Link href="/admin/atlas" className="text-sm underline">Wróć do Atlasu</Link>
+    <h1 className="text-3xl font-semibold">{initial ? initial.name : "Nowy obiekt Atlasu"}</h1>
+    <form onSubmit={submit} className="space-y-5">
+      <fieldset disabled={busy || readonly} className="space-y-5">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className={labelClass}>Nazwa<input className={inputClass} name="name" defaultValue={initial?.name} required maxLength={150}/></label>
+          <label className={labelClass}>Adres obiektu<input className={inputClass} name="slug" defaultValue={initial?.slug} required readOnly={Boolean(id)} placeholder="np. andromeda" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"/></label>
+          <label className={labelClass}>Kategoria<select className={inputClass} name="category" disabled={Boolean(id)} defaultValue={initial?.category}>
+            {Object.entries(ATLAS_CATEGORIES).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label className={labelClass}>Poziom karty<select className={inputClass} name="level" defaultValue={initial?.level}>
+            {Object.entries(ATLAS_LEVELS).map(([value,label]) => <option key={value} value={value}>{label}</option>)}
+          </select></label>
+          <label className={labelClass}>Identyfikator katalogowy<input className={inputClass} name="catalogueKey" defaultValue={initial?.catalogueKey ?? ""} placeholder="np. simbad:m 31"/></label>
+          <label className={labelClass}>Inne nazwy, po jednej na wiersz<textarea className={inputClass} name="aliases" defaultValue={initial?.aliases.join("\n")}/></label>
+        </div>
+        <label className={labelClass}>Krótki opis<textarea className={inputClass} rows={3} name="summary" defaultValue={initial?.summary} maxLength={1200}/></label>
+        <label className={labelClass}>Opracowanie<textarea className={inputClass} rows={8} name="body" defaultValue={initial?.body}/></label>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Zdjęcie obiektu</h2>
+          <CoverImageUploader articleId={id ?? null} coverUrl={imageUrl} onCoverUrl={setImageUrl} disabled={busy || readonly}/>
+          <label className={labelClass}>Adres zdjęcia<input className={inputClass} type="url" value={imageUrl} onChange={event => setImageUrl(event.target.value)}/></label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className={labelClass}>Autor<input className={inputClass} name="imageCredit" defaultValue={initial?.image?.credit}/></label>
+            <label className={labelClass}>Licencja<input className={inputClass} name="imageLicense" defaultValue={initial?.image?.license}/></label>
+            <label className={labelClass}>Strona źródłowa<input className={inputClass} type="url" name="imageSource" defaultValue={initial?.image?.sourceUrl}/></label>
+          </div>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Źródła naukowe</h2>
+          {sourceRows.map(row => <div key={row} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
+            <label className={labelClass}>Nazwa źródła<input className={inputClass} name={`sourceLabel${row}`} defaultValue={initial?.sources[row]?.label}/></label>
+            <label className={labelClass}>Adres źródła<input className={inputClass} type="url" name={`sourceUrl${row}`} defaultValue={initial?.sources[row]?.url}/></label>
+            <button type="button" className={actionClass} onClick={() => setSourceRows(rows => rows.filter(id => id !== row))}>Usuń źródło</button>
+          </div>)}
+          <button type="button" className={actionClass} onClick={() => { const row = nextRow.current++; setSourceRows(rows => [...rows, row]); }}>Dodaj źródło</button>
+        </section>
+        <section className="space-y-3">
+          <h2 className="text-xl font-semibold">Parametry</h2>
+          <p className="text-sm text-text-secondary">Puste pole wartości oznacza „nie ustalono”. Dla każdej liczby dodaj jednostkę i źródło.</p>
+          {measurementRows.map(row => {
+            const item = initial?.measurements[row];
+            return <div key={row} className="grid gap-3 border border-white/15 p-3 sm:grid-cols-3">
+              {([
+                ["parameter","Parametr","text",item?.parameter], ["value","Wartość","number",item?.value],
+                ["unit","Jednostka","text",item?.unit], ["uncertaintyLow","Niepewność −","number",item?.uncertaintyLow],
+                ["uncertaintyHigh","Niepewność +","number",item?.uncertaintyHigh], ["measurementUrl","Adres źródła","url",item?.sourceUrl],
+                ["qualification","Uwagi", "text",item?.qualification],
+              ] as const).map(([field,label,type,value]) => <label key={field} className={labelClass}>{label}<input className={inputClass} name={`${field}${row}`} type={type} step={type === "number" ? "any" : undefined} defaultValue={value ?? ""}/></label>)}
+              <button type="button" className={actionClass} onClick={() => setMeasurementRows(rows => rows.filter(id => id !== row))}>Usuń parametr</button>
+            </div>;
+          })}
+          <button type="button" className={actionClass} onClick={() => { const row = nextRow.current++; setMeasurementRows(rows => [...rows, row]); }}>Dodaj parametr</button>
+        </section>
+        <div className="flex flex-wrap gap-3">
+          <button type="submit" className={actionClass} value="DRAFT">Zapisz szkic</button>
+          <button type="submit" className={actionClass} value="REVIEW">Przekaż do sprawdzenia</button>
+          {status === "REVIEW" && mayPublish && <button className="rounded-md bg-accent-blue px-4 py-2 text-white" type="submit" value="PUBLISH">Opublikuj</button>}
+        </div>
+      </fieldset>
+      <p role="status">{message}</p>
+    </form>
+    {history.length > 0 && <section>
+      <h2 className="mb-2 text-xl font-semibold">Historia zmian</h2>
+      <ul className="divide-y divide-white/15">
+        {history.map(item => <li key={item.number} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span>Wersja {item.number} · {operations[item.operation as AtlasOperation]} · {new Intl.DateTimeFormat("pl-PL", {dateStyle:"medium", timeZone:"Europe/Warsaw"}).format(new Date(item.date))}</span>
+          {item.number !== version && !readonly && <button type="button" disabled={busy} className={actionClass} onClick={() => void save("RESTORE", undefined, item.number)}>Przywróć jako szkic</button>}
+        </li>)}
+      </ul>
+    </section>}
+  </section>;
+}

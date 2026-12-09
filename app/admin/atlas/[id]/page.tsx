@@ -1,0 +1,24 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getAuthContext } from "@/lib/auth/user";
+import { canPublishArticle } from "@/lib/auth/permissions";
+import { parseAtlasDraft } from "@/lib/atlas/editorial";
+import AtlasEditor from "@/components/admin/AtlasEditor";
+
+export default async function EditAtlasPage({ params }: { params: Promise<{id:string}> }) {
+  const { id } = await params;
+  const { user } = await getAuthContext();
+  const entry = await prisma.atlasEntry.findUnique({
+    where: { id },
+    include: { revisions: { orderBy: { number: "desc" }, take: 30 } },
+  });
+  const latest = entry?.revisions[0];
+  if (!entry || !latest) notFound();
+  const mayPublish = canPublishArticle(user?.role);
+  const owned = !entry.publishedRevisionId && (await prisma.atlasRevision.findUnique({
+    where: { entryId_number: { entryId: entry.id, number: 1 } }, select: { editorId: true },
+  }))?.editorId === user?.id;
+  return <AtlasEditor key={latest.id} initial={parseAtlasDraft(latest.content)} id={entry.id} version={entry.version}
+    status={entry.status} mayPublish={mayPublish} readonly={!mayPublish && !(user?.role === "AUTHOR" && owned)}
+    history={entry.revisions.map(({number,operation,createdAt}) => ({number,operation,date:createdAt.toISOString()}))}/>;
+}

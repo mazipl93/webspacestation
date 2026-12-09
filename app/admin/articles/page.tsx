@@ -63,7 +63,6 @@ const FILTERS = [
   { id: "published", label: "Opublikowane", status: "PUBLISHED" },
   { id: "scheduled", label: "Zaplanowane", status: "SCHEDULED" },
   { id: "all", label: "Wszystkie", status: "ALL" },
-  { id: "rss", label: "Dawne importy RSS", status: "ALL" },
   { id: "archive", label: "Archiwum", status: "ARCHIVED" },
 ] as const;
 
@@ -157,7 +156,7 @@ export default function ArticlesListPage() {
     setError(null);
     try {
       const status = FILTERS.find((f) => f.id === current)?.status ?? "ALL";
-      const data = await adminApi.listArticles({ status, scope: current === "rss" ? "rss" : current === "draft" || current === "review" ? "desk" : undefined });
+      const data = await adminApi.listArticles({ status });
       if (requestId !== latestLoad.current) return;
       traceArticleCmsRender(data);
       setArticles(data);

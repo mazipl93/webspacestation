@@ -88,11 +88,10 @@ export interface ArticleWritePayload {
 }
 
 export const adminApi = {
-  listArticles(opts: { status?: string; category?: string; scope?: "desk" | "rss" } = {}) {
+  listArticles(opts: { status?: string; category?: string } = {}) {
     const params = new URLSearchParams();
     // Always pass a status so the API returns every status (admin view).
     params.set("status", opts.status && opts.status !== "all" ? opts.status : "ALL");
-    if (opts.scope) params.set("scope", opts.scope);
     if (opts.category) params.set("category", opts.category);
     return request<AdminArticle[]>(`/api/articles?${params.toString()}`);
   },
