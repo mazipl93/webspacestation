@@ -73,7 +73,7 @@ export default function Navbar() {
     more: false,
   });
   const mobileCloseTimer = useRef<number | null>(null);
-  const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   // searchOpen = mounted; searchShown = animated-in. Splitting them lets us
   // play both an open AND a close transition instead of an instant unmount.
   const [searchOpen, setSearchOpen] = useState(false);
@@ -268,7 +268,7 @@ export default function Navbar() {
     <header
       className="wss-site-header fixed inset-x-0 top-0 z-50"
       data-home={pathname === "/" ? "true" : undefined}
-      data-scrolled={scrolled ? "true" : "false"}
+      ref={headerRef}
     >
       <div className="wss-site-header-bar border-b border-[var(--wss-rule)] bg-[var(--wss-orbit)]">
         <div className={cn(SITE_CONTAINER, "flex h-[66px] items-center gap-2 sm:h-[76px] sm:gap-4")}>

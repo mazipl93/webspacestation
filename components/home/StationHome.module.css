@@ -31,6 +31,41 @@
   pointer-events: none;
 }
 
+.orbitalIntro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: calc(-1 * var(--orbital-inset));
+  inset-inline: calc((100% - 100vw) / 2);
+  height: max(370px, 42vw);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #0e182560, #0e182518 42%, #0e182548),
+    var(--wss-milky-way) 48% top / var(--wss-milky-way-width) auto no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0% 40%, #000b 65%, transparent);
+}
+
+.skyCredit {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 0 0 12px;
+  font-size: 11px;
+  color: var(--wss-muted);
+}
+
+.skyCredit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 580px) {
+  .orbitalIntro::after {
+    background-position: center, 42% top;
+  }
+}
+
 .station :is(a,button,select):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;

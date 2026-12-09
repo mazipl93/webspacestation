@@ -113,6 +113,10 @@ export default function StationHome({ articles, telemetry, toolsBase }: { articl
             <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
           </Link>}
         </div>
+        <p className={css.skyCredit}>
+          Droga Mleczna: <a href="https://www.eso.org/public/images/paranalmw/">P. Horálek/ESO</a>
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie
+        </p>
         {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
           <div className={orbit.recentHeader}>
             <h2 id="recent-title">Z ostatnich publikacji</h2>
