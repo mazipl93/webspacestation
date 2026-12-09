@@ -1,0 +1,43 @@
+name: Cloudflare migration verification
+on:
+  push:
+    branches: [migration/cloudflare]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-migration-validation
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ENV: preview
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: https://webspacestation.dawidm948.workers.dev
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: test-only-not-a-real-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve lockfile without installing or using secrets
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-package-lock
+          path: package-lock.json
+      - name: Install exact resolved dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build Next.js and OpenNext in isolated preview
+        run: npm run build:cloudflare
+      - name: Type check
+        run: npm run type-check
+      - name: Test auth and article workflow
+        run: |
+          npm run test:auth
+          npm run test:articles
+      - name: Bundle Worker without deployment
+        run: npx --no-install wrangler deploy --dry-run --outdir .cloudflare-dry-run
