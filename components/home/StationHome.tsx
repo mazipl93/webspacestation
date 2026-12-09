@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
-const ATLAS_PATH = "/atlas";
+import { ATLAS_PATH } from "@/lib/atlas/catalog";
 import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
