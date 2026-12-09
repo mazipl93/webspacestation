@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import BookmarkButton from "@/components/article/BookmarkButton";
 import { ARTICLE_SHELL } from "@/lib/ui/article-editorial-layout";
 import { cn } from "@/lib/cn";
 
@@ -30,7 +29,7 @@ type Props = {
  * Progress is measured against the #article-body element so it reflects the
  * actual article text, not the whole page.
  */
-export default function StickyArticleBar({ title, category, slug }: Props) {
+export default function StickyArticleBar({ title, category }: Props) {
   const meta = CATEGORY_META[category] ?? { label: category, color: "#2f6dff" };
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -125,8 +124,6 @@ export default function StickyArticleBar({ title, category, slug }: Props) {
           <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-text-secondary">
             {title}
           </p>
-
-          <BookmarkButton slug={slug} variant="inline" className="ml-auto shrink-0" />
         </div>
 
         {/* Reading progress bar */}
