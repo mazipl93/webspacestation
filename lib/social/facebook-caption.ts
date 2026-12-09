@@ -1,4 +1,4 @@
-import { stripHtml } from "@/lib/rss/normalize";
+import { stripHtml } from "@/lib/articles/excerpt";
 
 export type CaptionInput = {
   title: string;

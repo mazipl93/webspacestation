@@ -6,7 +6,7 @@ import {
 import {
   isArticleContentKind,
 } from "@/lib/articles/content-kind";
-import { normalizeArticleTags } from "@/lib/rss/article-tags";
+import { normalizeArticleTags } from "@/lib/articles/article-tags";
 import {
   parseCoverImageForCreate,
   parseCoverImageForUpdate,

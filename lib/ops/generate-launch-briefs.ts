@@ -14,7 +14,7 @@ import {
 import { isInterestingLaunch } from "@/lib/ops/launch-brief-interesting";
 import { generateBriefWithWebSearch } from "@/lib/ops/launch-brief-web-search";
 import { buildFallbackLaunchBrief } from "@/lib/ops/launch-brief-fallback";
-import { polishTypography } from "@/lib/rss/translate";
+import { polishTypography } from "@/lib/articles/polish-typography";
 import type { OpsLaunch, OpsLaunchBrief } from "@/lib/ops/types";
 
 const OPENAI_API = "https://api.openai.com/v1/chat/completions";

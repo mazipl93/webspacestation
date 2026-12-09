@@ -1,4 +1,4 @@
-import { getOpenAIKey } from "@/lib/rss/translate";
+import { getOpenAIKey } from "@/lib/ai/openai-key";
 
 /** Max startów z briefem AI na jeden run ops:refresh (koszt). */
 export const OPS_LAUNCH_BRIEFS_BATCH_LIMIT = 18;

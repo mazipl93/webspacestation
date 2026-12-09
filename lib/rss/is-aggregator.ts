@@ -1,4 +1,4 @@
-import { RSS_RAW_SUBTITLE_MARKER } from "@/lib/rss/pipeline";
+const RSS_RAW_SUBTITLE_MARKER = "RSS (surowe)";
 
 const LEGACY_AGGREGATOR_MARKERS = /agregat\s+WSS|tłumaczenie\s+automatyczne/i;
 

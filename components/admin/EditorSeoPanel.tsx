@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { atlasGroups } from "@/lib/atlas/catalog";
-import { normalizeArticleTags } from "@/lib/rss/article-tags";
+import { normalizeArticleTags } from "@/lib/articles/article-tags";
 import { buildArticleMetaDescription } from "@/lib/seo/article-meta-description";
 import { sanitizeSeoTitle } from "@/lib/seo/site-title";
 import { Button, Field, Select, TextInput } from "@/components/admin/primitives";

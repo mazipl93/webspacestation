@@ -129,13 +129,13 @@ describe("schedule publisher (PR10)", () => {
 });
 
 describe("publish-scheduled cron (P0-SCHED)", () => {
-  it("vercel.json runs publish-scheduled every minute", () => {
+  it("vercel.json preserves the daily editorial publication schedule", () => {
     const vercel = readFileSync(join(process.cwd(), "vercel.json"), "utf8");
     const config = JSON.parse(vercel) as {
       crons?: Array<{ path: string; schedule: string }>;
     };
     const job = config.crons?.find((c) => c.path === "/api/cron/publish-scheduled");
-    assert.equal(job?.schedule, "* * * * *");
+    assert.equal(job?.schedule, "0 6 * * *");
   });
 });
 

@@ -28,7 +28,7 @@ import {
   type CategorySlug,
 } from "@/lib/categories";
 import { defaultContentKindForCategory } from "@/lib/articles/content-kind";
-import { normalizeArticleTags } from "@/lib/rss/article-tags";
+import { normalizeArticleTags } from "@/lib/articles/article-tags";
 import ArticleEditorPreviewPane from "@/components/admin/ArticleEditorPreviewPane";
 import EditorTopBar from "@/components/admin/EditorTopBar";
 import EditorSidebar from "@/components/admin/EditorSidebar";

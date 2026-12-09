@@ -22,7 +22,7 @@ import {
 } from "@/lib/seo/article-listing";
 import { isRssArticle } from "@/lib/ui/article-kind";
 import { resolveArticleImageCredit } from "@/lib/articles/image-credit";
-import { polishTypography } from "@/lib/rss/translate";
+import { polishTypography } from "@/lib/articles/polish-typography";
 import {
   pickReadNext,
   pickReadNextArticles,

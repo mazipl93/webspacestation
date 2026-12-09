@@ -1,5 +1,5 @@
 import { getLaunchBriefsOpenAIKey, getWebSearchModel } from "@/lib/ops/launch-brief-config";
-import { polishTypography } from "@/lib/rss/translate";
+import { polishTypography } from "@/lib/articles/polish-typography";
 import type { OpsLaunch, OpsLaunchBrief } from "@/lib/ops/types";
 
 const OPENAI_API = "https://api.openai.com/v1/chat/completions";
