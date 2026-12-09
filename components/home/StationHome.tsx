@@ -8,7 +8,6 @@ import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket,
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
-import OrbitalEarth from "./OrbitalEarth";
 import EveningSky from "./EveningSky";
 import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
@@ -105,14 +104,13 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
       <div className={css.orbitalIntro}>
         <div className={css.orbitalScene}>
           <div className={css.orbitalPanorama} aria-hidden="true"/>
-          <div className={lead ? orbit.opening : orbit.openingSolo}>
-            <OrbitalEarth tracker={toolsBase + "/sledziss"} />
+          <div className={`${css.atlasOpening} ${!lead ? css.atlasOpeningEmpty : ""}`}>
         {lead && <section id="atlas" className={`${css.atlas} ${css.topAtlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
-          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill suppressFallback sizes="(max-width: 860px) 100vw, 42vw" className={css.cover}/></div>}
+          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill priority suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>}
           <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
           {lead.image && <PhotoExplorer photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary}/>}
           <div className={css.atlasBody}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
-          <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
+          <h1 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h1>
           <p className={css.deck}>{lead.summary}</p>
           <Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
           </div>
@@ -120,20 +118,21 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
             <a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>
           </div>}
         </section>}
-          </div>
-          <p className={css.skyCredit}>
-            Tło: <a href="https://www.eso.org/public/images/eso9924a/">Barnard 68 · ESO</a>
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie i przyciemnienie
-          </p>
-        </div>
-        <aside className={`${css.digest} ${css.topDigest}`} aria-label="Z Atlasu kosmosu"><div className={css.topDigestHeader}><h2>Z Atlasu kosmosu</h2><Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link></div><div className={css.topDigestGrid}>
-          {!lead && <p className="text-sm text-text-secondary">Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
+        <aside className={`${css.digest} ${css.paperDigest}`} aria-label="Z Atlasu kosmosu"><div className={css.paperDigestHeader}><h2>Z Atlasu kosmosu</h2></div><div className={css.paperDigestList}>
+          {!lead && <p className={css.paperEmpty}>Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
           {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
             {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
             <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
           </Link>)}
           </div>
+          <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
         </aside>
+          </div>
+          <p className={css.skyCredit}>
+            Tło: Lupus 3 · <a href="https://www.eso.org/public/images/eso1804a/">ESO/R. Colombari</a>
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie i przyciemnienie
+          </p>
+        </div>
         <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       </div>
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>

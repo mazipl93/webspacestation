@@ -673,3 +673,28 @@
 @media(max-width:1000px){.topDigestGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.topAtlas{min-height:380px}.newsEdition{grid-template-columns:1fr}.newsEdition>a{min-height:180px}.newsEdition>a h2{font-size:clamp(20px,5vw,30px)}.topDigestHeader .archive{font-size:10px;gap:6px}.topDigestGrid .dispatch:nth-of-type(3){display:flex}}
 @media(max-width:440px){.topDigestGrid{grid-template-columns:1fr}.topDigestHeader h2{font-size:24px}.topDigestHeader .archive{white-space:normal;flex-shrink:1}.topDigestGrid .dispatch{padding:8px 0}}
+
+/* Atlas-led opening, with the original scientific photograph behind the navigation. */
+.atlasOpening{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(310px,1fr);gap:12px;align-items:stretch;margin:clamp(12px,2.2vw,34px) 0 16px;}
+.atlasOpeningEmpty{grid-template-columns:1fr;}
+.atlasOpening .topAtlas{min-height:clamp(480px,39vw,680px);background:#101720;}
+.atlasOpening .atlasBody{max-width:95%;padding:clamp(22px,2.9vw,46px);}
+.atlasOpening .atlasTop{padding:clamp(20px,2.6vw,42px);}
+.atlasOpening .atlasBody h1{font-size:clamp(44px,5.1vw,88px);line-height:1.04;}
+.atlasOpening .deck{font-size:clamp(14px,1.1vw,18px);}
+.atlasOpening .atlasImage:after{background:linear-gradient(180deg,#070b1260,transparent 30%,#080d1424 44%,#080d14f5 100%);}
+.paperDigest{background:var(--wss-paper);color:var(--wss-ink);padding:clamp(22px,2.6vw,42px);display:flex;flex-direction:column;min-width:0;gap:0;}
+.paperDigestHeader h2{color:var(--wss-ink);font-size:clamp(30px,3.2vw,55px);padding-bottom:18px;}
+.paperDigestList{display:flex;flex-direction:column;flex:1;}
+.paperDigest .dispatch{display:flex;flex:1;min-width:0;border-color:var(--wss-paper-rule);gap:clamp(12px,1.3vw,20px);padding:clamp(12px,1.2vw,20px) 0;color:var(--wss-ink);}
+.paperDigest .dispatch small{color:var(--wss-ink-muted);letter-spacing:.035em;}
+.paperDigest .dispatch h3{font-size:clamp(16px,1.3vw,22px);overflow-wrap:anywhere;}
+.paperDigest .mini{width:clamp(54px,5.3vw,82px);}
+.paperDigest .archive{margin-top:auto;padding-top:14px;min-height:38px;align-self:flex-start;color:var(--wss-ink);}
+.paperEmpty{font-size:14px;color:var(--wss-ink-muted);}
+.station{background:linear-gradient(180deg,#0b1018 0%,var(--wss-orbit-deep) 36%,var(--wss-editorial) 78%,var(--wss-footer) 100%);}
+.orbitalIntro::before{background:none;}
+.orbitalPanorama{inset-block:calc(-1 * var(--orbital-inset)) -140px;height:auto;mask-image:none;}
+.orbitalPanorama::before{inset:0;background-image:linear-gradient(180deg,#0b1018bb 0%,#0b10184a 21%,#0b10187d 56%,#101720 100%),linear-gradient(90deg,#0b10184d,#0b10182b 52%,#0b101866),var(--wss-atlas-panorama);background-position:center,center,center 42%;background-size:100% 100%,100% 100%,cover;background-repeat:no-repeat;}
+@media(max-width:860px){.atlasOpening{grid-template-columns:1fr;gap:10px;}.atlasOpening .topAtlas{min-height:440px;}.paperDigest{display:flex;}.paperDigestList{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;}.paperDigest .dispatch:nth-of-type(3){display:flex;}.paperDigest .archive{margin-top:12px;}.orbitalPanorama{inset-block-end:-90px;}}
+@media(max-width:580px){.atlasOpening{margin-top:8px;}.atlasOpening .topAtlas{min-height:395px;}.atlasOpening .atlasBody h1{font-size:clamp(37px,10vw,62px);}.paperDigest{padding:20px;}.paperDigestList{grid-template-columns:1fr;}.paperDigest .dispatch{padding:12px 0;}.paperDigest .dispatch h3{font-size:16px;}.paperDigest .mini{width:56px;}.orbitalPanorama::before{background-position:center,center,center top;}.skyCredit{font-size:10px;}}
