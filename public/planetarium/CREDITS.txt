@@ -1,0 +1,6 @@
+WSS planetarium star catalogue
+HYG v41, David Nash / Astronexus (https://github.com/astronexus/HYG-Database)
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+Intermediate compact selection: RTF22/Orrery src/data/stars/hyg.json, blob 2638e51cbd107aa450ae27b2cd8a9d3866b78dbf; https://github.com/RTF22/Orrery/blob/master/ASSETS.md
+WSS adaptation: validate rows, exclude invalid coordinates, convert records to arrays [RA degrees J2000, Dec degrees J2000, apparent magnitude, B-V or null].
+This data file is licensed CC BY-SA 4.0. No third-party planetarium program code copied. Proper motion not modelled in this prototype.
