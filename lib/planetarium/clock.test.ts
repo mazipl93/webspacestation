@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {advanceSimulation,MIN_SIM_TIME,MAX_SIM_TIME} from "./clock";
+test("simulation depends on elapsed time, not refresh rate",()=>{const t=Date.UTC(2026,11,10);for(const n of [30,60,120]){let now=t;for(let i=0;i<n;i++)now=advanceSimulation(now,1000/n,600);assert(Math.abs(now-t-600000)<.1)}assert.equal(advanceSimulation(t,1000,-600),t-600000)});
+test("clock bounds and negative elapsed time",()=>{assert.equal(advanceSimulation(MIN_SIM_TIME,1000,-600),MIN_SIM_TIME);assert.equal(advanceSimulation(MAX_SIM_TIME,1000,600),MAX_SIM_TIME);assert.equal(advanceSimulation(0,0,1),0);assert.equal(advanceSimulation(0,-100,1),0)});
