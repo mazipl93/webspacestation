@@ -68,3 +68,15 @@
 @media(max-width:700px){.surveyHeader{padding:9px 12px}.surveyHeader h2{font-size:20px}.surveyHeader button{font-size:11px}.surveyControls{padding:7px 10px;flex-wrap:wrap;gap:6px}.surveyControls>label{max-width:none;flex:1;min-width:0}.surveySearch{order:3;flex:1 0 100%}.surveyFooter{padding:7px 12px;font-size:10px;max-height:24dvh;overflow:auto}}
 
 .nativeSurvey{position:absolute;top:118px;right:82px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:min(400px,calc(100% - 100px));padding:9px 12px;background:#10151df2;border:1px solid #ffffff30;color:#dcc4a1;font-size:10px}.nativeSurvey select,.nativeSurvey button{background:#ffffff08;border:1px solid #ffffff30;padding:5px;color:#eee;font-size:11px}.nativeSurvey small{flex:1 0 100%;color:#a9b0ba}@media(max-width:700px){.nativeSurvey{top:88px;right:48px;max-width:calc(100% - 60px);padding:6px;gap:5px}}
+
+/* Use the exact shared portal wordmark (868×388 transparent original). */
+.startupMark{width:min(280px,100%);height:126px;justify-items:start;border:0;background:transparent;overflow:hidden;margin-bottom:8px}
+.startupMark img{width:100%!important;height:auto!important;max-width:251px;object-fit:contain;object-position:left center;animation:wssMark 1.2s ease-out both}
+.startupMark:after{left:0;right:12px;opacity:.65;background:#dcc4a1}
+.brand a{width:100px;height:48px;flex-shrink:0;border:0;border-radius:0;background:transparent;overflow:visible}
+.brand a img{width:100%!important;height:auto!important;object-fit:contain;object-position:left center}
+.brand>div{border-left:1px solid #ffffff25;padding-left:12px}
+@media(max-width:700px){.brand a{width:70px;height:36px}.brand>div{padding-left:6px}.brand div span{display:none}.brand strong{font-size:17px}.brand small{display:none}.startupMark{height:104px;width:230px}.startupMark img{max-width:220px}}
+@media(max-width:400px){.brand a{width:56px}.brand strong{font-size:15px}.brand>div{padding-left:5px}}
+@media(max-height:500px) and (orientation:landscape){.startupMark{height:70px;width:150px}.startupMark img{max-width:150px}}
+@media(prefers-reduced-motion:reduce){.startupMark img,.startupMark:after{animation:none}}
