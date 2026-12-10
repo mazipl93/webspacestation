@@ -15,6 +15,7 @@ export type {StarRow} from "./star-catalogue";
 export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass"|"constellation";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
 const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const skyFragment=`varying vec3 vDir;
+vec4 periodicSample(sampler2D image, vec2 uv){vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);return textureGrad(image,uv,dx,dy);}
 uniform float sunAlt;uniform vec3 sunDirection;uniform vec3 galPole;uniform vec3 galCenter;
 uniform float exposure;uniform float milkyWay;uniform float groundVisible;uniform float atmosphere;
 uniform float pollution;uniform float moonGlow;uniform vec3 moonDirection;uniform float terrainMode;
@@ -46,7 +47,7 @@ void main(){
      vec3 eq=normalize(vec3(dot(d,eqX),dot(d,eqY),dot(d,eqZ)));
      vec3 g=vec3(dot(eq,vec3(-.05487556,-.87343709,-.48383502)),dot(eq,vec3(.49410943,-.44482963,.74698224)),dot(eq,vec3(-.86766615,-.19807637,.45598378)));
      vec2 uv=vec2(fract(.5-atan(g.y,g.x)/6.283185307),.5-asin(clamp(g.z,-1.,1.))/3.141592654);
-     vec3 photo=nasaReady>.5?texture2D(nasaSky,uv).rgb:texture2D(detailSky,uv).rgb;
+     vec3 photo=nasaReady>.5?periodicSample(nasaSky,uv).rgb:periodicSample(detailSky,uv).rgb;
      float lum=dot(photo,vec3(.2126,.7152,.0722));
      vec3 natural=mix(vec3(lum)*vec3(.95,.97,1.),photo,.78);
      // Keep the photographic band diffuse, without detached misregistered deep-sky blobs.
@@ -94,7 +95,7 @@ void main(){
    if(terrainMode>.5&&landscapeReady>.5){
      float u=fract(.5+a/6.283185307);
      float v=.5+asin(clamp(down,0.,1.))/3.141592654;
-     vec3 photograph=texture2D(landscapePhoto,vec2(u,v)).rgb;
+     vec3 photograph=periodicSample(landscapePhoto,vec2(u,v)).rgb;
      float lum=dot(photograph,vec3(.2126,.7152,.0722));
      vec3 nocturnal=mix(vec3(lum)*vec3(.60,.76,1.),photograph,.22);
      float light=.30+.22*lunar+.10*lp;
@@ -148,7 +149,8 @@ export class SkyScene{
   loadPhoto("/planetarium/sky/stara-lesna-mask.webp",tex=>{
    this.maskedPhoto=tex;const u=this.sky.material.uniforms;
    const material=new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:`varying vec3 vDir;uniform sampler2D photo;uniform float sunAlt;uniform float atmosphere;uniform float moonGlow;uniform float pollution;uniform float exposure;
-    void main(){vec3 d=normalize(vDir);float a=atan(d.x,-d.z);vec2 uv=vec2(fract(.5+a/6.283185307),.5-asin(clamp(d.y,-1.,1.))/3.141592654);vec4 p=texture2D(photo,uv);if(p.a<.5)discard;
+    vec4 periodicSample(sampler2D image, vec2 uv){vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);return textureGrad(image,uv,dx,dy);}
+    void main(){vec3 d=normalize(vDir);float a=atan(d.x,-d.z);vec2 uv=vec2(fract(.5+a/6.283185307),.5-asin(clamp(d.y,-1.,1.))/3.141592654);vec4 p=periodicSample(photo,uv);if(p.a<.5)discard;
      float day=smoothstep(-14.,3.,sunAlt)*atmosphere;float lum=dot(p.rgb,vec3(.2126,.7152,.0722));
      vec3 night=mix(vec3(lum)*vec3(.62,.75,.98),p.rgb,.18)*(.12+.25*moonGlow*atmosphere+.09*pollution*atmosphere);
      gl_FragColor=vec4(clamp(mix(night,p.rgb,day)*(.85+.15*exposure),0.,1.),1.);
