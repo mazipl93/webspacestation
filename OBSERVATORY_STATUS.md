@@ -11,3 +11,5 @@ Branch: `experiment/planetarium-3d`. Production/main untouched.
 Next: verify 0.9 preview and tests, full Messier catalogue and photographic object cards, solar system detail, Atlas integration, observation tools, optimization and portal integration. Outstanding: Milky Way orientation visual check, frame rate on actual devices, horizon behavior, proper motion, dependency security audit. Never merge before acceptance.
 
 See docs/planetarium/README.md for history and scientific limitations.
+
+- 1.0-alpha: 110 Messier catalogue entries and four Hubble photo cards; build, visual checks, photo loading and platform tests pending. 0.9 preview: https://wss-5i52lkat8-mazipl93s-projects.vercel.app/planetarium (build not confirmed at commit time).

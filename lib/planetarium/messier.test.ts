@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {MESSIER,withMessierCatalogue} from "./messier";
+test("all 110 Messier IDs and valid J2000 coordinates",()=>{assert.equal(MESSIER.length,110);assert.deepEqual(MESSIER.map(x=>x.n).sort((a,b)=>a-b),Array.from({length:110},(_,i)=>i+1));for(const r of MESSIER)assert.ok(r.ra>=0&&r.ra<360&&Math.abs(r.dec)<=90);const c=withMessierCatalogue({fixed:[],solarLinks:{},limited:false});assert.equal(c.fixed.length,110);assert.equal(c.fixed.find(x=>x.messier===31)?.slug,"wss-messier-31")});

@@ -18,3 +18,5 @@ Named-star data: 46 named anchors selected from the same HYG v41 compact catalog
 Constellation figures and label anchors: d3-celestial, Olaf Frohn (c) 2015, BSD-3-Clause.
 Source: https://github.com/ofrohn/d3-celestial/tree/7e720a3de062059d4c5400a379146a601d9010e0/data
 Files: constellations.lines.json, constellations.json; adapted RA to [0,360), grouped Serpens, added Polish names. Full license: CONSTELLATIONS-LICENSE.txt.
+
+Messier catalogue: d3-celestial, Olaf Frohn, BSD-3-Clause. Same pinned commit as constellation data; data/messier.json. See CONSTELLATIONS-LICENSE.txt. Hubble photo cards: full asset credits displayed with each image, CC BY 4.0 per https://esahubble.org/public/copyright/.

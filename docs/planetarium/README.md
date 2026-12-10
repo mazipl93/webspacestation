@@ -27,3 +27,6 @@ All 88 IAU constellations, including both disconnected Serpens regions, from d3-
 
 ## 0.9 — atmospheric and landscape rendering pass
 Original approximate atmospheric shader: darker zenith, horizon haze, directional twilight, user-selectable Bortle-like 1–9 presets, lunar glow driven by current phase/altitude/direction, lower limiting magnitude and GPU draw range in brighter conditions, reduced Milky Way contrast, softer star tints and point profile. Original procedural grass/woodland landscape with textured perspective and layered terrain below the geometric horizon; flat-horizon option. This is not a calibrated physical sky model or a photograph of the selected city. Real photographic landscape, measured local light pollution, WebGL visual checks and performance testing remain open. No new dependencies or external imagery. Tests added for environmental functions.
+
+## 1.0-alpha — Messier catalogue and photographic detail
+All 110 Messier objects from pinned d3-celestial catalogue. Searches include M/NGC aliases; matching Atlas records retained when designation and coordinates agree. Four Hubble photo cards (M31/M42/M51/M57), remotely loaded only when selected, full credit and CC BY 4.0. Photographs are separate from geometric sky view. More photos, NGC, true panorama and performance/browser tests pending.

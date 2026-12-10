@@ -25,7 +25,7 @@ export function skyAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  const obs=observer(loc),sun=bodyHorizon(Body.Sun,time,obs,false),moon=Illumination(Body.Moon,time).phase_fraction;
  const rotation=catalogue.fixed.length?Rotation_EQJ_EQD(time):null;
  const objects:SkyObject[]=solar.map(p=>{const h=bodyHorizon(p.body,time,obs);return {id:p.id,name:p.name,kind:"solar",equipment:p.equipment,href:catalogue.solarLinks[p.id],alt:h.altitude,az:h.azimuth,mag:Illumination(p.body,time).mag}});
- for(const p of catalogue.fixed){const v=VectorFromSphere(new Spherical(p.dec,p.ra,1),time);const eq=EquatorFromVector(RotateVector(rotation!,v));const h=Horizon(time,obs,eq.ra,eq.dec,"normal");objects.push({id:p.slug,name:p.name,kind:p.category==="gwiazdy"?"star":"deep",equipment:p.equipment,href:p.href,note:p.note,source:p.source,constellation:p.constellation,alt:h.altitude,az:h.azimuth})}
+ for(const p of catalogue.fixed){const v=VectorFromSphere(new Spherical(p.dec,p.ra,1),time);const eq=EquatorFromVector(RotateVector(rotation!,v));const h=Horizon(time,obs,eq.ra,eq.dec,"normal");objects.push({id:p.slug,name:p.name,kind:p.category==="gwiazdy"?"star":"deep",equipment:p.equipment,href:p.href||undefined,note:p.note,source:p.source,constellation:p.constellation,alt:h.altitude,az:h.azimuth,mag:p.magnitude,messier:p.messier,aliases:p.aliases,angularSize:p.angularSize})}
  return {objects,sunAlt:sun.altitude,moonFraction:moon};
 }
 export function nightTimes(day:string,loc:SkyPosition){
