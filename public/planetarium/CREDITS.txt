@@ -36,3 +36,5 @@ Messier catalogue: d3-celestial, Olaf Frohn, BSD-3-Clause. Same pinned commit as
 OpenNGC local snapshot: source blob dd6ee59f1520e1afa30658297429cb2e7e095ede, 12945 retained rows from 13970 source rows. J2000 RA/Dec rounded to 7 decimal degrees, V magnitude when available, major-axis arcminutes, original object type/common names. Derived data in openngc.json CC BY-SA 4.0. No invented measurements.
 
 Native HiPS tile layout: IVOA HiPS standard, https://www.ivoa.net/documents/HiPS/20170519/ ; HEALPix geometry, Górski et al. 2005, doi:10.1086/427976. Survey data and provenance as above. Native rendering is experimental until orientation, tile coverage and CORS are browser-tested.
+
+1.13 supplementary HYG catalogue from the same pinned v41 CSV and CC BY-SA 4.0: retain valid 8 < V <= 12, RA degrees/Dec rounded to five decimal places, measured B-V or null, matching identifier metadata; actual count logged during generation. No simulated stars. 
