@@ -154,7 +154,7 @@ export class SkyScene{
      gl_FragColor=vec4(clamp(mix(night,p.rgb,day)*(.85+.15*exposure),0.,1.),1.);
     }`,side:THREE.BackSide,depthWrite:true,depthTest:true,uniforms:{photo:{value:tex},sunAlt:u.sunAlt,atmosphere:u.atmosphere,moonGlow:u.moonGlow,pollution:u.pollution,exposure:u.exposure}});
    this.maskedGround=new THREE.Mesh(new THREE.SphereGeometry(45,64,32),material);this.maskedGround.renderOrder=-5;this.maskedGround.visible=this.groundVisible&&this.terrainMode==="natural";this.scene.add(this.maskedGround);
-   try{const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=512;const ctx=canvas.getContext("2d",{willReadFrequently:true});if(ctx){ctx.drawImage(tex.image,0,0,1024,512);this.landMask=ctx.getImageData(0,0,1024,512)}}catch{/* depth still occludes physical points */}
+   try{const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=512;const ctx=canvas.getContext("2d",{willReadFrequently:true});if(ctx){ctx.drawImage(tex.image as HTMLImageElement,0,0,1024,512);this.landMask=ctx.getImageData(0,0,1024,512)}}catch{/* depth still occludes physical points */}
    landStatus?.(true);this.invalidate();
   },()=>landStatus?.(false));
   for(const alt of [0,30,60]){const points=Array.from({length:181},(_,i)=>new THREE.Vector3(...direction(alt,i*2)).multiplyScalar(85));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x9badbc,transparent:true,opacity:alt===0?.34:.12}));if(alt===0){this.horizon=line;this.scene.add(line);line.visible=false}else this.grid.add(line)}
