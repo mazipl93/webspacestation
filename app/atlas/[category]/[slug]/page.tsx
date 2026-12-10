@@ -9,8 +9,9 @@ import AtlasPhoto from "@/components/atlas/AtlasPhoto";
 import AtlasScale from "@/components/atlas/AtlasScale";
 import AtlasObservation from "@/components/atlas/AtlasObservation";
 import AtlasMovingObservation from "@/components/atlas/AtlasMovingObservation";
-import { movingTargets } from "@/lib/atlas/moving-targets";
-import { skyTargets } from "@/lib/atlas/sky-targets";
+
+import {effectiveObservation,effectiveCrop} from "@/lib/atlas/observation-defaults";
+import type {CSSProperties} from "react";
 import { atlasChapters } from "@/lib/atlas/chapters";
 import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import css from "@/components/atlas/AtlasExperience.module.css";
@@ -35,13 +36,13 @@ export async function generateMetadata({params}: Props): Promise<Metadata> {
 
 export default async function AtlasObjectPage({params}: Props) {
  const {category,slug}=await params;const found=await getPublished(category,slug);if(!found)notFound();
- const {draft,revision}=found;const chapters=atlasChapters(draft);const sky=skyTargets.get(slug);const moving=movingTargets.get(slug);const trackIss=slug==="iss";
+ const {draft,revision}=found;const chapters=atlasChapters(draft);const config=effectiveObservation(draft);const sky=config.kind==="fixed"?{...config,slug}:null;const moving=config.kind==="moving"?{...config,slug}:null;const trackIss=config.kind==="iss";const crop=effectiveCrop(draft);
  const photos=[...(draft.image?[{...draft.image,title:draft.name}]:[]),...chapters.flatMap(c=>c.image?[{...c.image,title:c.title}]:[])];
  const wideM31=slug==="m31"&&draft.image?{...draft.image,url:"https://cdn.esahubble.org/archives/images/screen/heic1112f.jpg",credit:"ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble)",caption:"Szerokokątne zdjęcie całej Galaktyki Andromedy z naziemnego przeglądu DSS2.",sourceUrl:"https://esahubble.org/images/heic1112f/",license:"CC BY 4.0 (ESA/Hubble)",title:draft.name}:null;
  const hero=wideM31??photos[0];const heroPhotos=wideM31?[wideM31,...photos]:photos;
  const metrics=revision.measurements.filter(row=>row.value!==null);const radius=metrics.find(row=>row.parameter==="Promień średni"&&row.unit==="km")?.value;
  return <><Navbar/><main className={css.experience}>
- <header className={`${css.objectHero} ${draft.image?"":css.noHeroImage} ${wideM31?css.andromedaHero:""} ${slug==="m45"?css.pleiadesHero:""}`}>{draft.image&&<AtlasPhoto photos={heroPhotos} mode="hero" priority/>}<div className={css.heroContent}><Link href="/atlas" className={css.back}><ArrowLeft size={16}/> Atlas Wszechświata</Link><p className={css.kicker}>{ATLAS_CATEGORIES[draft.category]}{draft.aliases.length>0&&" / "+draft.aliases.slice(0,2).join(" · ")}</p><h1>{draft.name}</h1><p className={css.heroSummary}>{draft.summary}</p><a className={css.explore} href="#odkrywaj">Rozpocznij eksplorację <ArrowDown size={18}/></a></div>{draft.image&&<a href={hero.sourceUrl} className={css.heroCredit} target="_blank" rel="noreferrer">{hero.credit} · {hero.license}</a>}</header>
+ <header className={`${css.objectHero} ${draft.image?"":css.noHeroImage} ${wideM31?css.andromedaHero:""}`} style={{"--hero-x":crop.desktopX+"%","--hero-y":crop.desktopY+"%","--hero-mobile-x":crop.mobileX+"%","--hero-mobile-y":crop.mobileY+"%","--hero-zoom":crop.zoom} as CSSProperties}>{draft.image&&<AtlasPhoto photos={heroPhotos} mode="hero" priority/>}<div className={css.heroContent}><Link href="/atlas" className={css.back}><ArrowLeft size={16}/> Atlas Wszechświata</Link><p className={css.kicker}>{ATLAS_CATEGORIES[draft.category]}{draft.aliases.length>0&&" / "+draft.aliases.slice(0,2).join(" · ")}</p><h1>{draft.name}</h1><p className={css.heroSummary}>{draft.summary}</p><a className={css.explore} href="#odkrywaj">Rozpocznij eksplorację <ArrowDown size={18}/></a></div>{draft.image&&<a href={hero.sourceUrl} className={css.heroCredit} target="_blank" rel="noreferrer">{hero.credit} · {hero.license}</a>}</header>
  <nav id="odkrywaj" className={css.chapterNav} aria-label="Rozdziały">{chapters.length>0&&<a href="#historia">Historia obiektu</a>}{(sky||moving||trackIss)&&<a href="#obserwacja">{trackIss?"Śledzenie ISS":"Mapa nieba"}</a>}<a href="#parametry">Parametry</a>{photos.length>0&&<a href="#galeria">Galeria</a>}<a href="#zrodla">Źródła</a></nav>
  {metrics.length>0&&<section className={css.metrics}>{metrics.slice(0,4).map(row=><div key={row.id}><small>{row.parameter}</small><strong>{row.value?.toLocaleString("pl-PL",{maximumFractionDigits:4})} <span>{row.unit}</span></strong></div>)}</section>}
  {radius!=null&&radius>0&&<AtlasScale name={draft.name} radius={radius}/>}

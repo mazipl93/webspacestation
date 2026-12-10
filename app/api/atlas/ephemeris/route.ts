@@ -1,10 +1,10 @@
 import {NextResponse} from "next/server";
-import {movingTargets} from "@/lib/atlas/moving-targets";
+import {publishedObservation} from "@/lib/atlas/observation-server";
 export const runtime="nodejs";
 export const maxDuration=20;
 export async function GET(request:Request){
- const target=movingTargets.get(new URL(request.url).searchParams.get("slug")??"");
- if(!target)return NextResponse.json({error:"Unknown target"},{status:404});
+ const target=await publishedObservation(new URL(request.url).searchParams.get("slug")??"").catch(()=>null);
+ if(target?.kind!=="moving")return NextResponse.json({error:"Unknown target"},{status:404});
  // One sample per 5-minute UTC bucket. Coordinates are astrometric ICRF, Earth centre.
  const epoch=new Date(Math.floor(Date.now()/300000)*300000);
  const stamp=epoch.toISOString().slice(0,16).replace("T"," ");

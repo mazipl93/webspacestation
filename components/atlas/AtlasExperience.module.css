@@ -32,3 +32,7 @@
 .objectHero:not(.noHeroImage) .heroPhoto .expand{line-height:1.5}
 }
 @media(min-width:851px){.heroFigure{position:absolute;inset:0}.heroPhoto{position:absolute;inset:0}.heroPhoto img{position:absolute;inset:0;width:100%;height:100%}}
+
+/* CMS crop affects only hero, never gallery or lightbox. */
+.objectHero .heroPhoto img{object-fit:cover;object-position:var(--hero-x,50%) var(--hero-y,50%);transform:scale(var(--hero-zoom,1));transform-origin:var(--hero-x,50%) var(--hero-y,50%)}.objectHero .heroPhoto:hover img{transform:scale(var(--hero-zoom,1))}
+@media(max-width:850px){.objectHero:not(.noHeroImage) .heroPhoto img{object-position:var(--hero-mobile-x,50%) var(--hero-mobile-y,50%);transform-origin:var(--hero-mobile-x,50%) var(--hero-mobile-y,50%);transform:scale(var(--hero-zoom,1))}}

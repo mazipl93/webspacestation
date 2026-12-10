@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {ArrowUpRight,Expand,Minimize,X,RefreshCw} from "lucide-react";
-import type {MovingTarget} from "@/lib/atlas/moving-targets";
+import type {AtlasObservationConfig} from "@/lib/atlas/observation-config";
+type MovingTarget=Extract<AtlasObservationConfig,{kind:"moving"}>&{slug:string};
 import css from "./AtlasExperience.module.css";
 import s from "./AtlasObservation.module.css";
 type Position={ra:number;dec:number;epoch:string};
@@ -14,7 +15,7 @@ export default function AtlasMovingObservation({target,name}:{target:MovingTarge
  async function load(){abort.current?.abort();const controller=new AbortController();abort.current=controller;setBusy(true);setError(false);try{const res=await fetch("/api/atlas/ephemeris?slug="+encodeURIComponent(target.slug),{signal:controller.signal,cache:"no-store"});if(!res.ok)throw Error();const data=await res.json() as Position;if(!Number.isFinite(data.ra)||!Number.isFinite(data.dec)||!data.epoch)throw Error();setPos(data)}catch{if(!controller.signal.aborted)setError(true)}finally{if(!controller.signal.aborted)setBusy(false)}}
  async function full(){if(expanded){setExpanded(false);return}if(document.fullscreenElement===shell.current){await document.exitFullscreen();return}try{if(!shell.current?.requestFullscreen)throw Error();await shell.current.requestFullscreen()}catch{setExpanded(true)}}
  async function close(){abort.current?.abort();if(document.fullscreenElement===shell.current)await document.exitFullscreen().catch(()=>{});setExpanded(false);setPos(null);setBusy(false)}
- const params=pos?new URLSearchParams({slug:target.slug,ra:String(pos.ra),dec:String(pos.dec),fov:String(target.fov),id:name,moving:"1",epoch:pos.epoch}):null;
+ const params=pos?new URLSearchParams({slug:target.slug,ra:String(pos.ra),dec:String(pos.dec),fov:String(target.fov),id:name,moving:"1",epoch:pos.epoch,survey:target.survey}):null;
  return <section id="obserwacja" className={css.section}>
  <p className={css.kicker}>Atlas obserwacyjny / Układ Słoneczny</p><h2>Położenie na niebie</h2>
  <p className={s.intro}>Pozycja {name} zmienia się względem gwiazd. Oblicz aktualne współrzędne z efemeryd NASA JPL Horizons i zobacz je na mapie nieba.</p>

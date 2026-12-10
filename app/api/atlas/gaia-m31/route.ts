@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { skyTargets } from "@/lib/atlas/sky-targets";
+import {publishedObservation} from "@/lib/atlas/observation-server";
 export const runtime="nodejs";
 export const revalidate=86400;
 export const maxDuration=20;
 export async function GET(request:Request){
- const target=skyTargets.get(new URL(request.url).searchParams.get("slug")??"m31");
- if(!target)return NextResponse.json({error:"Unknown sky target"},{status:404});
+ const target=await publishedObservation(new URL(request.url).searchParams.get("slug")??"m31").catch(()=>null);
+ if(target?.kind!=="fixed")return NextResponse.json({error:"Unknown sky target"},{status:404});
  const radius=Math.min(2.5,Math.max(.15,target.fov/2));
  const query=`SELECT TOP 700 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE 1=CONTAINS(POINT(\'ICRS\',ra,dec),CIRCLE(\'ICRS\',${target.ra},${target.dec},${radius})) AND phot_g_mean_mag < 14 ORDER BY phot_g_mean_mag`;
  try{
