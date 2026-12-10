@@ -80,3 +80,6 @@
 @media(max-width:400px){.brand a{width:56px}.brand strong{font-size:15px}.brand>div{padding-left:5px}}
 @media(max-height:500px) and (orientation:landscape){.startupMark{height:70px;width:150px}.startupMark img{max-width:150px}}
 @media(prefers-reduced-motion:reduce){.startupMark img,.startupMark:after{animation:none}}
+
+/* Archive view must not leave interactive controls behind the dialog. */
+.surveyExplorer{z-index:100}.surveyHeader{position:relative;z-index:4}.surveyHeader button{pointer-events:auto;cursor:pointer;flex-shrink:0}.surveyCanvas{isolation:isolate}.surveyState{z-index:2}.surveyState button{cursor:pointer}
