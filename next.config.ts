@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  async headers() {
+    // Prevent preview deployments from competing with the production domain.
+    return process.env.VERCEL_ENV === "preview" ? [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}] : [];
+  },
   async redirects() {
     return [
       {
@@ -69,12 +73,12 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/isstracker",
-        destination: "/sledziss",
+        destination: "/mapa",
         permanent: true,
       },
       {
         source: "/iss-tracker",
-        destination: "/sledziss",
+        destination: "/mapa",
         permanent: true,
       },
     ];

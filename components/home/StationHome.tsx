@@ -131,7 +131,7 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
     onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
     {lead&&<section id="atlas" className={`${css.atlas} ${css.topAtlas} ${css.carouselHero} ${orbit.anchor}`} aria-label="Atlas kosmosu, pokaz obiektów" aria-roledescription="karuzela">
       <div className={css.carouselImages} aria-hidden="true">
-        {slides.map((slide,i)=>slide.image&&(i===active||i===(active+1)%count)&&<div key={slide.slug} className={`${css.atlasImage} ${css.carouselLayer} ${i===active?css.carouselLayerActive:""}`} data-object={slide.slug}><CoverImage src={slide.image.url} alt="" fill priority={i===0} loading={i===0?undefined:"eager"} suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>)}
+        {slides.map((slide,i)=>slide.image&&(i===active||i===(active+1)%count||i===(active+count-1)%count)&&<div key={slide.slug} className={`${css.atlasImage} ${css.carouselLayer} ${i===active?css.carouselLayerActive:""}`} data-object={slide.slug}><CoverImage src={slide.image.url} alt="" fill priority={i===0} loading={i===0?undefined:"eager"} suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>)}
       </div>
       <div className={`${css.atlasTop} ${css.carouselTop}`}><span>Atlas kosmosu</span>
       {next&&<div className={css.slideControl}>
