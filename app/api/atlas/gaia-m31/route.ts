@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { skyTargets } from "@/lib/atlas/sky-targets";
 export const runtime="nodejs";
 export const revalidate=86400;
-const query="SELECT TOP 700 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE 1=CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',10.6847083,41.26875,2.5)) AND phot_g_mean_mag < 14 ORDER BY phot_g_mean_mag";
-export async function GET(){
+export const maxDuration=20;
+export async function GET(request:Request){
+ const target=skyTargets.get(new URL(request.url).searchParams.get("slug")??"m31");
+ if(!target)return NextResponse.json({error:"Unknown sky target"},{status:404});
+ const radius=Math.min(2.5,Math.max(.15,target.fov/2));
+ const query=`SELECT TOP 700 ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE 1=CONTAINS(POINT(\'ICRS\',ra,dec),CIRCLE(\'ICRS\',${target.ra},${target.dec},${radius})) AND phot_g_mean_mag < 14 ORDER BY phot_g_mean_mag`;
  try{
   const params=new URLSearchParams({REQUEST:"doQuery",LANG:"ADQL",FORMAT:"csv",QUERY:query});
   const res=await fetch("https://gea.esac.esa.int/tap-server/tap/sync?"+params.toString(),{next:{revalidate:86400},signal:AbortSignal.timeout(14000)});
