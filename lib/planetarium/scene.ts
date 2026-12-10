@@ -130,7 +130,6 @@ void main(){vec2 p=(gl_PointCoord-.5)*vSize;
  float edge=1.-smoothstep(.76,1.,2.*length(p)/vSize);
  gl_FragColor=vec4(mix(vTint,vec3(1.),smoothstep(.65,1.3,light*vAlpha)*.45),clamp(light*vAlpha*edge,0.,1.));
 }`;
-function color(ci:number|null){if(ci===null)return [1,1,1];if(ci<.2)return [.78,.86,1];if(ci>.9)return [1,.80,.62];return [1,.96,.89]}
 export class SkyScene{
  readonly renderer:THREE.WebGLRenderer;readonly camera=new THREE.PerspectiveCamera(65,1,.1,1200);readonly scene=new THREE.Scene();
  private sky:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>;
@@ -180,7 +179,7 @@ export class SkyScene{
   }
   const reserved:{x:number;y:number;w:number}[]=[];
   const ordered=points.sort((a,b)=>Number(b.selected)-Number(a.selected)||Number(b.kind==="solar")-Number(a.kind==="solar")||(a.mag??8)-(b.mag??8));
-  this.projected(ordered.filter(p=>{if(p.selected||p.kind==="compass")return true;const w=Math.min(180,Math.max(40,p.name.length*6));if(reserved.some(q=>Math.abs(p.y-q.y)<19&&p.x<q.x+q.w+8&&q.x<p.x+w+8))return false;reserved.push({x:p.x,y:p.y,w});return true}));
+  this.projected(ordered.filter(p=>{if(p.kind==="compass")return true;const w=Math.min(180,Math.max(40,p.name.length*6));if(p.selected){reserved.push({x:p.x,y:p.y,w});return true}if(reserved.some(q=>Math.abs(p.y-q.y)<19&&p.x<q.x+q.w+8&&q.x<p.x+w+8))return false;reserved.push({x:p.x,y:p.y,w});return true}));
  }
  setPose(p:CameraPose){this.pose=p;this.camera.fov=p.fov;this.camera.lookAt(new THREE.Vector3(...direction(p.alt,p.az)));this.camera.updateProjectionMatrix();if(this.stars){this.stars.material.uniforms.zoom.value=65/p.fov;this.updateStarLimit()}this.invalidate()}
  /** Picking uses the exact rendered catalogue geometry and current draw range, only on pointer release. */
