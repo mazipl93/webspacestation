@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import {horizonBasis,catalogueDirection,type Vec3} from "./star-transform";
+import {DEFAULT_BRIGHTNESS,clampBrightness,galacticDirections} from "./sky-appearance";
 import {FIGURES,STAR_BY_ID} from "./named-stars";
 import {direction,eqVector,type CameraPose} from "./geometry";
 import type {SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
@@ -7,33 +8,69 @@ import type {SkyPathSample} from "@/lib/astronomy/sky-engine";
 export type StarRow=[number,number,number,number|null];
 export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass";selected:boolean;mag?:number};
 const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const skyFragment=`varying vec3 vDir;uniform float sunAlt;uniform vec3 sunDirection;void main(){
- vec3 d=normalize(vDir);float day=smoothstep(-18.,3.,sunAlt);float h=max(0.,d.y);
- vec3 night=mix(vec3(.026,.054,.084),vec3(.003,.008,.022),pow(h,.42));
- vec3 daylight=mix(vec3(.60,.72,.81),vec3(.10,.34,.58),pow(h,.44));
- vec3 c=mix(night,daylight,day);
- float sunGlow=pow(max(0.,dot(normalize(vec3(d.x,.06,d.z)),normalize(vec3(sunDirection.x,.06,sunDirection.z)))),3.);float twilight=(1.-smoothstep(-2.,10.,abs(sunAlt+5.)))*exp(-h*8.)*(.25+.75*sunGlow);
- c+=vec3(.18,.07,.025)*twilight;
- if(d.y<0.){float a=atan(d.x,-d.z);float ridges=.022*sin(a*7.)+.014*sin(a*17.)+.008*cos(a*31.);float g=smoothstep(-.11,-.015,d.y+ridges);c=mix(vec3(.008,.015,.021),vec3(.021,.036,.044),g);c=mix(c,c*2.7,day);}
- gl_FragColor=vec4(c,1.);
+const skyFragment=`varying vec3 vDir;
+uniform float sunAlt;uniform vec3 sunDirection;uniform vec3 galPole;uniform vec3 galCenter;
+uniform float exposure;uniform float milkyWay;
+float hash(vec3 p){p=fract(p*.3183099+vec3(.11,.23,.37));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float clouds(vec3 p){return .55*noise3(p)+.28*noise3(p*2.03)+.12*noise3(p*4.07)+.05*noise3(p*8.13);}
+void main(){
+ vec3 d=normalize(vDir);float day=smoothstep(-18.,3.,sunAlt);float nightVis=1.-smoothstep(-18.,-7.,sunAlt);float h=max(0.,d.y);
+ vec3 night=mix(vec3(.067,.093,.13),vec3(.012,.023,.047),pow(h,.48));
+ vec3 daylight=mix(vec3(.68,.77,.84),vec3(.12,.37,.64),pow(h,.50));
+ float sunDot=max(0.,dot(d,sunDirection));float forward=pow(sunDot,18.);
+ vec3 c=mix(night*exposure,daylight,day);
+ c+=vec3(.32,.23,.13)*forward*day;
+ float sunGlow=pow(max(0.,dot(normalize(vec3(d.x,.06,d.z)),normalize(vec3(sunDirection.x,.06,sunDirection.z)))),3.);
+ float twilight=(1.-smoothstep(2.,11.,abs(sunAlt+5.)))*exp(-h*7.)*(.25+.75*sunGlow);
+ c+=vec3(.27,.105,.038)*twilight;
+ // Procedural, not photographic: true Galactic great circle and central direction.
+ // Noise represents illustrative unresolved glow/dust, never additional point stars.
+ if(milkyWay>.5&&nightVis>.001&&d.y>0.){
+   vec3 tangent=normalize(cross(galPole,galCenter));
+   vec3 g=vec3(dot(d,galCenter),dot(d,tangent),dot(d,galPole));
+   float b=abs(g.z);float core=pow(max(0.,g.x),5.);
+   float n=clouds(g*14.);float detail=clouds(g*39.+vec3(5.,1.,3.));
+   float wide=exp(-pow(b/(.115+.07*core),2.));
+   float narrow=exp(-pow(b/(.040+.025*core),2.));
+   float dust=1.-.75*smoothstep(.43,.69,detail)*exp(-pow(g.z/.053,2.));
+   float light=(wide*(.30+.68*n)+narrow*(.35+.65*detail))*(.046+.052*core)*dust;
+   c+=vec3(.83,.88,1.)*light*nightVis*exposure*smoothstep(0.,.12,h);
+ }
+ // Illustrative distant terrain below a geometric zero-altitude horizon.
+ if(d.y<0.){
+   float a=atan(d.x,-d.z);float far=.010+.010*sin(a*5.+.3)+.008*cos(a*13.)+.004*sin(a*27.);
+   float near=.035+.018*cos(a*4.-.5)+.011*sin(a*11.)+.006*cos(a*23.);
+   vec3 distant=vec3(.045,.065,.083)*exposure;
+   vec3 foreground=vec3(.015,.028,.034)*exposure;
+   float layer=smoothstep(-.006,.002,d.y+near);
+   vec3 land=mix(foreground,distant,layer);
+   land=mix(land,mix(vec3(.085,.15,.12),vec3(.20,.30,.28),layer),day);
+   float ridge=smoothstep(-.008,.002,d.y+far);
+   c=mix(land,c,ridge*.30);
+ }
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
-const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRatio;uniform float zoom;uniform float sunAlt;varying vec3 vTint;varying float vAlpha;void main(){
+const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRatio;uniform float zoom;uniform float sunAlt;uniform float exposure;varying vec3 vTint;varying float vAlpha;void main(){
  vec4 world=modelMatrix*vec4(position,1.);vTint=tint;
- float visibility=1.-smoothstep(-14.,-3.,sunAlt);
- vAlpha=visibility*clamp(1.05-mag*.105,.25,1.)*smoothstep(-.015,.035,world.y/90.);
+ float visibility=1.-smoothstep(-15.,-3.,sunAlt);
+ float altitude=max(0.,world.y/90.);
+ float extinction=mix(.53,1.,smoothstep(0.,.45,altitude));
+ float flux=pow(10.,-.4*mag);
+ vAlpha=visibility*extinction*min(1.,(.29+.44*pow(flux,.26))*exposure)*smoothstep(0.,.025,altitude);
  gl_Position=projectionMatrix*viewMatrix*world;
- gl_PointSize=clamp((2.3-mag*.24)*sqrt(zoom),1.,7.)*pixelRatio;
+ gl_PointSize=clamp((3.45-.30*mag)*pow(zoom,.30),1.8,8.5)*pixelRatio;
 }`;
-const starFragment=`varying vec3 vTint;varying float vAlpha;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float a=exp(-r*r*5.)*vAlpha;gl_FragColor=vec4(vTint,a);}`;
+const starFragment=`varying vec3 vTint;varying float vAlpha;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float core=exp(-r*r*5.);float halo=.22*exp(-r*r*2.);float a=min(1.,(core+halo)*vAlpha)*(1.-smoothstep(.72,1.,r));gl_FragColor=vec4(vTint,a);}`;
 function color(ci:number|null){if(ci===null)return [1,1,1];if(ci<.2)return [.73,.83,1];if(ci>.9)return [1,.75,.49];return [1,.94,.82]}
 export class SkyScene{
  readonly renderer:THREE.WebGLRenderer;readonly camera=new THREE.PerspectiveCamera(65,1,.1,1200);readonly scene=new THREE.Scene();
  private sky:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>;
  private stars:THREE.Points<THREE.BufferGeometry,THREE.ShaderMaterial>|null=null;
- private track=new THREE.Group();private grid=new THREE.Group();private figures=new THREE.Group();private figuresOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private resize:ResizeObserver;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
+ private track=new THREE.Group();private grid=new THREE.Group();private figures=new THREE.Group();private figuresOn=true;private brightness=DEFAULT_BRIGHTNESS;private milkyWayOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private resize:ResizeObserver;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
  constructor(host:HTMLElement,projected:(p:ScreenPoint[])=>void){
   this.projected=projected;this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));this.renderer.domElement.setAttribute("aria-label","Interaktywne niebo 3D");this.renderer.domElement.style.display="block";host.appendChild(this.renderer.domElement);
-  this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,uniforms:{sunAlt:{value:-24},sunDirection:{value:new THREE.Vector3(0,0,-1)}}}));this.sky.renderOrder=-10;this.scene.add(this.sky,this.track,this.grid,this.figures);
+  this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,uniforms:{sunAlt:{value:-24},sunDirection:{value:new THREE.Vector3(0,0,-1)},galPole:{value:new THREE.Vector3(0,1,0)},galCenter:{value:new THREE.Vector3(0,0,-1)},exposure:{value:this.brightness},milkyWay:{value:1}}}));this.sky.renderOrder=-10;this.scene.add(this.sky,this.track,this.grid,this.figures);
   for(const alt of [0,30,60]){const points=Array.from({length:181},(_,i)=>new THREE.Vector3(...direction(alt,i*2)).multiplyScalar(85));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x9badbc,transparent:true,opacity:alt===0?.34:.12}));this.grid.add(line)}
   this.resize=new ResizeObserver(()=>{this.width=Math.max(1,host.clientWidth);this.height=Math.max(1,host.clientHeight);this.renderer.setSize(this.width,this.height);this.camera.aspect=this.width/this.height;this.camera.updateProjectionMatrix();this.invalidate()});this.resize.observe(host);this.setPose(this.pose);
  }
@@ -49,10 +86,11 @@ export class SkyScene{
   const positions=new Float32Array(rows.length*3),mags=new Float32Array(rows.length),tints=new Float32Array(rows.length*3);
   rows.forEach((p,i)=>{positions.set(eqVector(p[0],p[1]).map(x=>x*90),i*3);mags[i]=p[2];tints.set(color(p[3]),i*3)});
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(positions,3));g.setAttribute("mag",new THREE.BufferAttribute(mags,1));g.setAttribute("tint",new THREE.BufferAttribute(tints,3));
-  this.stars=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:starVertex,fragmentShader:starFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{pixelRatio:{value:this.renderer.getPixelRatio()},zoom:{value:65/this.pose.fov},sunAlt:{value:this.sky.material.uniforms.sunAlt.value}}}));this.stars.matrixAutoUpdate=false;this.stars.frustumCulled=false;this.scene.add(this.stars);this.invalidate();
+  this.stars=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:starVertex,fragmentShader:starFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{pixelRatio:{value:this.renderer.getPixelRatio()},zoom:{value:65/this.pose.fov},sunAlt:{value:this.sky.material.uniforms.sunAlt.value},exposure:{value:this.brightness}}}));this.stars.matrixAutoUpdate=false;this.stars.frustumCulled=false;this.scene.add(this.stars);this.invalidate();
  }
  setSky(time:Date,loc:SkyPosition,sunAlt:number,objects:SkyObject[],selected:string|null,sunAz=0){this.objects=objects;this.selected=selected;this.sky.material.uniforms.sunAlt.value=sunAlt;this.sky.material.uniforms.sunDirection.value.set(...direction(sunAlt,sunAz));
   this.basis=horizonBasis(time,loc);
+  const gal=galacticDirections(this.basis);this.sky.material.uniforms.galPole.value.set(...gal.pole);this.sky.material.uniforms.galCenter.value.set(...gal.center);
   if(this.stars){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.stars.matrix.makeBasis(x,y,z);this.stars.matrixWorldNeedsUpdate=true;this.stars.material.uniforms.sunAlt.value=sunAlt}
   this.drawFigures();this.invalidate();
  }
@@ -66,6 +104,8 @@ export class SkyScene{
   }}
  }
  setFigures(on:boolean){this.figuresOn=on;this.drawFigures();this.invalidate()}
+ setBrightness(v:number){this.brightness=clampBrightness(v);this.sky.material.uniforms.exposure.value=this.brightness;if(this.stars)this.stars.material.uniforms.exposure.value=this.brightness;this.invalidate()}
+ setMilkyWay(on:boolean){this.milkyWayOn=on;this.sky.material.uniforms.milkyWay.value=this.milkyWayOn?1:0;this.invalidate()}
  setGrid(visible:boolean){this.grid.visible=visible;this.invalidate()}
  setPath(path:SkyPathSample[]){for(const c of [...this.track.children]){this.track.remove(c);const line=c as THREE.Line;line.geometry.dispose();(line.material as THREE.Material).dispose()}
   let current:THREE.Vector3[]=[];const flush=()=>{if(current.length>1){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(current),new THREE.LineDashedMaterial({color:0xe9bd83,dashSize:1.6,gapSize:.75,transparent:true,opacity:.85}));line.computeLineDistances();this.track.add(line)}current=[]};
