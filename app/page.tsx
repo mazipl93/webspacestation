@@ -65,7 +65,7 @@ export default async function HomePage() {
       <Navbar home />
       <main className="relative z-[1]">
         <StationHome articles={allPublished.map(card)} atlasObjects={atlasObjects}
-          toolsBase={offlinePreview ? "https://webspacestation.pl" : ""}
+          toolsBase=""
           telemetry={offlinePreview ? null : <details className="mt-4"><summary className="cursor-pointer text-sm text-text-secondary">Dane i pomiary</summary><HomepageOpsStrip /></details>}
         />
       </main>

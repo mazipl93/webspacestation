@@ -52,10 +52,12 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
       "mapa startów rakiet",
     ],
     featureList: [
-      "Pozycja ISS na mapie w czasie rzeczywistym",
+      "Regularnie aktualizowana pozycja ISS wyliczana z TLE i SGP4",
       "Orbita i parametry lotu stacji",
       "Platformy startowe nadchodzących misji",
       "Integracja z harmonogramem startów WSS",
+      "Prognoza widocznych przelotów dla wybranego miejsca",
+      "Interaktywna mapa 2D i zasięg horyzontu",
     ],
     faq: [
       {

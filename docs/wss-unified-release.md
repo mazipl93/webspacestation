@@ -23,3 +23,5 @@ One public ISS tracker, interactive Leaflet 2D on /mapa (existing canonical URL)
 
 ## Aurora implementation
 /zorza replaced by independent observer desk: NOAA OVATION image, validated nullable Kp/RTSW readings, Kp forecast and history, optional city weather. Shared cached NOAA server endpoint (120 s); no automatic GPS or legacy terminal mounting. Advanced solar/X-ray/alert functions require parity audit before release. Legacy files retained in repository, not exposed by new route.
+
+Homepage tool links stay same-origin even in offline preview. Preview may show unavailable data but must never silently open production legacy UI.
