@@ -62,7 +62,8 @@
     "observatory:mobile:build": "node scripts/observatory-lab.mjs --mobile --build-only",
     "observatory:android:pack": "node scripts/observatory-android.mjs --pack-only",
     "observatory:android": "node scripts/observatory-android.mjs",
-    "observatory:android:apk": "node scripts/observatory-android.mjs --apk"
+    "observatory:android:apk": "node scripts/observatory-android.mjs --apk",
+    "observatory:android:codespace": "bash scripts/build-observatory-codespace.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
