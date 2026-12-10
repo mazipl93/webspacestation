@@ -7,6 +7,9 @@ import CoverImageUploader from "@/components/admin/CoverImageUploader";
 import { ATLAS_CATEGORIES, ATLAS_LEVELS, ATLAS_REGIONS, type AtlasDraft, type AtlasOperation } from "@/lib/atlas/editorial";
 
 import { atlasRegion } from "@/lib/atlas/regions";
+import {effectiveObservation,effectiveCrop} from "@/lib/atlas/observation-defaults";
+import {ObservationFields,HeroCropFields} from "./AtlasObservationFields";
+import type {AtlasObservationConfig,HeroCrop} from "@/lib/atlas/observation-config";
 
 const inputClass = "w-full rounded-md border border-white/25 bg-black/20 px-3 py-2";
 const actionClass = "rounded-md border border-white/25 px-4 py-2 disabled:opacity-50";
@@ -19,6 +22,10 @@ const operations = { DRAFT: "Szkic", REVIEW: "Do sprawdzenia", PUBLISH: "Publika
 
 export default function AtlasEditor({ initial, id, version, status, mayPublish, readonly, history = [] }: Props) {
   const router = useRouter();
+  const [observation,setObservation]=useState<AtlasObservationConfig>(()=>effectiveObservation(initial??{slug:""}));
+  const [heroCrop,setHeroCrop]=useState<HeroCrop>(()=>effectiveCrop(initial??{slug:""}));
+  const [observationTouched,setObservationTouched]=useState(false);
+  const [cropTouched,setCropTouched]=useState(false);
   const [imageUrl, setImageUrl] = useState(initial?.image?.url ?? "");
   const [chapterRows, setChapterRows] = useState(() => (initial?.chapters ?? []).map((_, index) => index));
   const [chapterImages, setChapterImages] = useState<Record<number, string>>(() => Object.fromEntries((initial?.chapters ?? []).map((chapter, i) => [i, chapter.image?.url ?? ""])));
@@ -55,6 +62,8 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
     const get = (key: string) => String(data.get(key) ?? "").trim();
     const num = (key: string) => get(key) ? Number(get(key)) : null;
     const draft = {
+      ...(observationTouched||initial?.observation!==undefined?{observation}:{}),
+      ...(cropTouched||initial?.heroCrop!==undefined?{heroCrop}:{}),
       name: get("name"), slug: get("slug") || initial?.slug, category: get("category") || initial?.category,
       region: get("region"), level: get("level"), catalogueKey: get("catalogueKey"), summary: get("summary"), body: get("body"),
       aliases: get("aliases").split("\n").map(line => line.trim()).filter(Boolean),
@@ -90,6 +99,7 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
           <label className={labelClass}>Identyfikator katalogowy<input className={inputClass} name="catalogueKey" defaultValue={initial?.catalogueKey ?? ""} placeholder="np. simbad:m 31"/></label>
           <label className={labelClass}>Inne nazwy, po jednej na wiersz<textarea className={inputClass} name="aliases" defaultValue={initial?.aliases.join("\n")}/></label>
         </div>
+        <ObservationFields value={observation} slug={initial?.slug} onChange={v=>{setObservation(v);setObservationTouched(true)}}/>
         <label className={labelClass}>Krótki opis<textarea className={inputClass} rows={3} name="summary" defaultValue={initial?.summary} maxLength={1200}/></label>
         <label className={labelClass}>Opracowanie<textarea className={inputClass} rows={8} name="body" defaultValue={initial?.body}/></label>
         <section className="space-y-3">
@@ -102,6 +112,7 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
             <label className={labelClass}>Strona źródłowa<input className={inputClass} type="url" name="imageSource" defaultValue={initial?.image?.sourceUrl}/></label>
           </div>
           <label className={labelClass}>Podpis zdjęcia<textarea className={inputClass} name="imageCaption" rows={2} defaultValue={initial?.image?.caption}/></label>
+          <HeroCropFields value={heroCrop} url={imageUrl} onChange={v=>{setHeroCrop(v);setCropTouched(true)}}/>
         </section>
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Rozdziały i ilustracje</h2>

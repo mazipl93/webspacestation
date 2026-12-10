@@ -1,3 +1,4 @@
+import {parseObservation,parseHeroCrop,type AtlasObservationConfig,type HeroCrop} from "./observation-config";
 export const ATLAS_CATEGORIES = {
   planety: "Planety i planety karłowate",
   "obiekty-sztuczne": "Satelity i stacje kosmiczne",
@@ -54,6 +55,8 @@ export type AtlasDraft = {
   image: AtlasImage | null;
   chapters?: AtlasChapter[];
   measurements: Measurement[];
+  observation?: AtlasObservationConfig;
+  heroCrop?: HeroCrop;
 };
 
 export type AtlasOperation = "DRAFT" | "REVIEW" | "PUBLISH" | "RESTORE";
@@ -110,8 +113,12 @@ export function parseAtlasDraft(input: unknown): AtlasDraft {
   if (data.region != null && data.region !== "" && (typeof data.region !== "string" || !Object.hasOwn(ATLAS_REGIONS, data.region))) throw new Error("Wybierz poprawny dział Atlasu.");
   const chapters = list(data.chapters, "Rozdziały", 24).map(item => { const row = record(item); return { title: field(row.title, "Tytuł rozdziału", 180, true), body: field(row.body, "Treść rozdziału", 15000, true), image: parseImage(row.image) }; });
 
+  const observation=parseObservation(data.observation),heroCrop=parseHeroCrop(data.heroCrop);
+  if(observation?.kind==="iss"&&slug!=="iss")throw Error("Tracker ISS jest przeznaczony tylko dla ISS.");
   return {
     name, slug, catalogueKey,
+    ...(observation!==undefined?{observation}:{}),
+    ...(heroCrop!==undefined?{heroCrop}:{}),
     category: data.category as AtlasCategory,
     ...(data.region ? { region: data.region as AtlasRegion } : {}),
     level: data.level as AtlasLevel,
