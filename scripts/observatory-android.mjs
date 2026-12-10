@@ -1,0 +1,51 @@
+// Creates an isolated Capacitor Android debug workspace. Never uses production secrets or Codespaces URL.
+import {createRequire} from "node:module";
+import {spawnSync} from "node:child_process";
+import {readFile,writeFile,copyFile,mkdir,rm,rename,stat,access} from "node:fs/promises";
+import {createHash} from "node:crypto";
+import path from "node:path";
+const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace");
+const apk=process.argv.includes("--apk"),packOnly=process.argv.includes("--pack-only");
+if(Number(process.versions.node.split(".")[0])<22)throw Error("Node.js 22+ is required");
+const exists=async p=>{try{await access(p);return true}catch{return false}};
+const win=process.platform==="win32",npm=win?"npm.cmd":"npm";
+function run(cmd,args,cwd=repo){const result=spawnSync(cmd,args,{cwd,stdio:"inherit",shell:win&&cmd.endsWith(".cmd")||win&&cmd.endsWith(".bat")});if(result.error)throw result.error;if(result.status!==0)throw Error(cmd+" exited "+result.status)}
+function javaCheck(){const r=spawnSync("java",["-version"],{encoding:"utf8"});if(r.status!==0)throw Error("JDK unavailable; use Android Studio's JDK or set JAVA_HOME/PATH");console.log(r.stderr||r.stdout)}
+if(apk){javaCheck();const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;if(!sdk||!await exists(path.join(sdk,"platforms/android-36/android.jar")))throw Error("Android SDK platform 36 is required. Install with Android Studio or sdkmanager, set ANDROID_HOME and accept SDK licenses. Run observatory:android first to prepare project.")}
+await mkdir(workspace,{recursive:true});
+const packageFile=path.join(workspace,"package.json");
+const desired=await readFile(path.join(template,"package.template.json"),"utf8");
+let current="";try{current=await readFile(packageFile,"utf8")}catch{}
+if(current!==desired)await writeFile(packageFile,desired);
+await copyFile(path.join(template,"capacitor.config.json"),path.join(workspace,"capacitor.config.json"));
+console.log("[WSS Android] Prepare verified local asset release");
+run(process.execPath,["scripts/observatory-library.mjs","--strict","--stage"]);
+const release=JSON.parse(await readFile(path.join(repo,"public/planetarium/release.json"),"utf8"));
+if(!/^v1-[a-f0-9]{24}$/.test(release.release))throw Error("Invalid release path");
+const staged=path.join(repo,".next/wss-releases",release.release);
+run(process.execPath,["scripts/verify-observatory-release.mjs",staged]);
+const target=path.join(workspace,"www"),temp=path.join(workspace,"www.tmp");
+await rm(temp,{recursive:true,force:true});await mkdir(temp,{recursive:true});
+for(const f of release.files){if(!f.key.split("/").every(p=>/^[A-Za-z0-9._-]+$/.test(p)&&p!=="."&&p!==".."))throw Error("Invalid asset key");const dest=path.join(temp,"planetarium",f.key);await mkdir(path.dirname(dest),{recursive:true});await copyFile(path.join(staged,f.key),dest)}
+await copyFile(path.join(staged,"release.json"),path.join(temp,"planetarium/release.json"));
+const {build}=require(require.resolve("esbuild",{paths:[path.dirname(require.resolve("tsx"))]}));
+if(!packOnly){
+ // Lock dependencies in the isolated workspace; root lockfile stays untouched.
+ if(current===desired&&await exists(path.join(workspace,"package-lock.json")))run(npm,["ci","--no-audit","--no-fund"],workspace);else run(npm,["install","--no-audit","--no-fund"],workspace);
+}
+await build({entryPoints:[path.join(repo,packOnly?"tools/observatory-mobile/main.ts":"tools/observatory-native/entry.mjs")],bundle:true,platform:"browser",format:"esm",target:"es2020",outfile:path.join(temp,"main.js"),tsconfig:path.join(repo,"tsconfig.json"),nodePaths:[path.join(workspace,"node_modules")],logLevel:"info"});
+for(const name of ["index.html","style.css"])await copyFile(path.join(repo,"tools/observatory-mobile",name),path.join(temp,name));
+await rm(target,{recursive:true,force:true});await rename(temp,target);
+console.log("[WSS Android] Local assets:",release.files.length,"files,",Math.round(release.totalBytes/1048576),"MiB,",release.release);
+if(packOnly){console.log("Web package prepared; no Android runtime or APK built:",target);process.exit(0)}
+const cap=path.join(workspace,"node_modules/@capacitor/cli/bin/capacitor");
+const android=path.join(workspace,"android");
+if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
+const mf=path.join(android,"app/src/main/AndroidManifest.xml");
+let xml=await readFile(mf,"utf8");
+for(const permission of ["android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
+await writeFile(mf,xml);
+run(process.execPath,[cap,"sync","android"],workspace);
+console.log("[WSS Android] Project:",android);
+if(apk){run(win?path.join(android,"gradlew.bat"):path.join(android,"gradlew"),["assembleDebug"],android);const file=path.join(android,"app/build/outputs/apk/debug/app-debug.apk");const info=await stat(file);const digest=createHash("sha256").update(await readFile(file)).digest("hex");console.log("[WSS Android] DEBUG APK:",file,"bytes:",info.size,"SHA256:",digest)}
+else console.log("Prepared native project. Use npm run observatory:android:apk with Android SDK 36/JDK configured, or open the Android project in Android Studio.");

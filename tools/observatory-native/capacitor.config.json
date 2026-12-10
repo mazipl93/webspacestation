@@ -1,0 +1,12 @@
+{
+  "appId": "pl.webspacestation.observatory",
+  "appName": "WSS Observatory",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

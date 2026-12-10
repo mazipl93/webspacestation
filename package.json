@@ -59,7 +59,10 @@
     "test:observatory-all": "node --import tsx --test lib/planetarium/*.test.ts lib/planetarium/engine/*.test.ts",
     "observatory:check": "npm run type-check && npm run test:observatory-all && npm run observatory:lab:build && npm run observatory:mobile:build",
     "observatory:mobile": "node scripts/observatory-lab.mjs --mobile",
-    "observatory:mobile:build": "node scripts/observatory-lab.mjs --mobile --build-only"
+    "observatory:mobile:build": "node scripts/observatory-lab.mjs --mobile --build-only",
+    "observatory:android:pack": "node scripts/observatory-android.mjs --pack-only",
+    "observatory:android": "node scripts/observatory-android.mjs",
+    "observatory:android:apk": "node scripts/observatory-android.mjs --apk"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
