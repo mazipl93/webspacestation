@@ -117,3 +117,7 @@
 .app[data-search-open=true] .header{z-index:28}
 .app[data-search-open=true] .imageMode{visibility:hidden;pointer-events:none}
 .app .results{overscroll-behavior:contain}
+
+/* Native shell shares the same mobile layout. */
+.nativeLocation{display:flex;align-items:center;gap:8px;grid-column:1/-1}.nativeLocation button{display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:1px solid var(--border);border-radius:4px}.nativeLocation small{font-size:10px;color:var(--muted)}
+@media(max-width:700px),(max-height:500px) and (orientation:landscape){.app[data-standalone=true] .header{top:env(safe-area-inset-top)}.app[data-standalone=true] .status{top:calc(52px + env(safe-area-inset-top))}.app[data-standalone=true] .clock>label:nth-last-child(2){grid-column:3}.app[data-standalone=true] .nativeLocation{grid-column:1/-1}}
