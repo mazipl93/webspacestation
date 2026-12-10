@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080c12"><title>WSS Observatory Mobile</title><link rel="stylesheet" href="./style.css"></head>
+<body><main id="app">
+<div id="sky" aria-label="Interaktywne niebo"></div><div id="labels"></div>
+<header><div class="brand"><strong>WEB SPACE STATION</strong><span>OBSERVATORY / MOBILE ALPHA.11</span></div><button id="clean" aria-label="Ukryj interfejs">Widok</button></header>
+<div id="notice" role="status">Uruchamianie silnika…</div>
+<div id="info" hidden><button id="closeInfo" aria-label="Zamknij szczegóły">×</button><strong id="objectName"></strong><p id="objectData"></p></div>
+<section id="panel" hidden><div class="sheetHead"><strong id="panelTitle"></strong><button id="closePanel" aria-label="Zamknij panel">×</button></div>
+<div id="searchPanel" hidden><input id="query" type="search" placeholder="Szukaj: M42, Saturn, Syriusz…" autocomplete="off"><div id="results"></div></div>
+<div id="timePanel" hidden><p id="dateText"></p><div class="buttons"><button data-time="-3600000">−1 h</button><button data-time="-900000">−15 min</button><button id="live">Teraz</button><button data-time="900000">+15 min</button><button data-time="3600000">+1 h</button></div></div>
+<div id="locationPanel" hidden><p id="locationText"></p><button id="gps">Użyj lokalizacji urządzenia</button><p class="muted">Lokalizacja tylko na żądanie, bez zapisu na serwerze. W razie odmowy użyj współrzędnych ręcznych.</p><form id="coords"><label>Szerokość<input id="lat" type="number" step="any" min="-90" max="90" required></label><label>Długość<input id="lon" type="number" step="any" min="-180" max="180" required></label><button type="submit">Zastosuj</button></form></div>
+<div id="settingsPanel" hidden><label class="toggle"><input id="ground" type="checkbox" checked> Horyzont i teren</label><label class="toggle"><input id="atmosphere" type="checkbox" checked> Atmosfera</label><label class="toggle"><input id="figures" type="checkbox" checked> Gwiazdozbiory</label><label class="toggle"><input id="grid" type="checkbox"> Siatka</label><label class="toggle"><input id="optical" type="checkbox" checked> Detal optyczny</label><label class="toggle"><input id="infrared" type="checkbox"> Podczerwień 2MASS</label><label>Jasność nieba (Bortle)<input id="bortle" type="range" min="1" max="9" value="4"></label><p class="muted">IR korzysta z zewnętrznego źródła 2MASS. Fotografie optyczne pochodzą z lokalnej biblioteki.</p><a href="/planetarium/CREDITS.txt" target="_blank" rel="noopener">Źródła i licencje</a><p id="stats"></p></div></section>
+<div class="zoom"><button id="zoomIn" aria-label="Przybliż">+</button><button id="zoomOut" aria-label="Oddal">−</button></div>
+<div id="readout"></div>
+<nav aria-label="Narzędzia obserwatorium"><button data-panel="search">Szukaj</button><button data-panel="time">Czas</button><button data-panel="location">Lokalizacja</button><button data-panel="settings">Ustawienia</button></nav>
+<button id="restore" hidden>Przywróć interfejs</button>
+</main><script type="module" src="./main.js"></script></body></html>

@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {pinchPose,validLocation} from "./touch";import {cameraPose} from "../geometry";
+test("pinch expands to zoom in, contracts to zoom out",()=>{const p=cameraPose(180,30,40),before=[{x:0,y:0},{x:100,y:0}] as [{x:number;y:number},{x:number;y:number}];assert.equal(pinchPose(p,before,[{x:-50,y:0},{x:150,y:0}],500).fov,20);assert.equal(pinchPose(p,before,[{x:25,y:0},{x:75,y:0}],500).fov,80)});
+test("two finger translation pans, invalid location rejected",()=>{const p=cameraPose(180,30,40);const next=pinchPose(p,[{x:0,y:0},{x:100,y:0}],[{x:50,y:20},{x:150,y:20}],500);assert.equal(next.fov,40);assert(next.az<180&&next.alt>30);assert(validLocation(54.35,18.65));assert(!validLocation(91,0));assert(!validLocation(0,Infinity))});
