@@ -1,7 +1,8 @@
+import {parseObservingProfile,type ObservingProfile} from "@/lib/astronomy/observing-profile";
 export type AtlasSurvey = "optical" | "infrared";
 export type AtlasObservationConfig =
  | { kind: "off" }
- | { kind: "fixed"; id: string; ra: number; dec: number; fov: number; constellation: string; source: string; survey: AtlasSurvey }
+ | { kind: "fixed"; id: string; ra: number; dec: number; fov: number; constellation: string; source: string; survey: AtlasSurvey; observing?:ObservingProfile }
  | { kind: "moving"; command: string; fov: number; survey: AtlasSurvey }
  | { kind: "iss" };
 export type HeroCrop = { desktopX: number; desktopY: number; mobileX: number; mobileY: number; zoom: number };
@@ -35,7 +36,8 @@ export function parseObservation(value: unknown): AtlasObservationConfig | undef
  const constellation = text(d.constellation ?? "",80,"Gwiazdozbiór",false);
  const url = new URL(text(d.source,2000,"Źródło współrzędnych"));
  if (url.protocol !== "https:" || url.username || url.password) throw Error("Źródło wymaga HTTPS.");
- return {kind:"fixed",id,ra,dec,fov,constellation,source:url.href,survey};
+ const observing=parseObservingProfile(d.observing);
+ return {kind:"fixed",id,ra,dec,fov,constellation,source:url.href,survey,...(observing!==undefined?{observing}:{})};
 }
 export function parseHeroCrop(value:unknown):HeroCrop|undefined {
  if(value===undefined)return undefined;

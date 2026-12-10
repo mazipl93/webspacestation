@@ -1,140 +1,103 @@
 "use client";
+import {useEffect,useMemo,useState} from "react";
+import Link from "next/link";
+import {ArrowUpRight,Clock3,Cloud,Compass,Moon,RefreshCw,Sunset,Telescope} from "lucide-react";
+import {OBSERVATION_CITIES,isObservationCity,type ObservationCity,type ObservationWeather} from "@/lib/ops/observation-weather";
+import {EQUIPMENT_LABELS,type Equipment} from "@/lib/astronomy/observing-profile";
+import {EMPTY_CATALOGUE,allowed,nightTimes,projectSky,recommendNight,skyAt} from "@/lib/astronomy/sky-engine";
+import {dayInPoland,dayMinutes,localClock,localHourKey,midnight,moveDay} from "@/lib/astronomy/warsaw-time";
+import type {SkyCatalogue,SkyObject} from "@/lib/astronomy/sky-types";
+import s from "./EveningSky.module.css";
 
-import { useEffect, useMemo, useState } from "react";
-import { Body, Equator, Horizon, Observer, SearchRiseSet } from "astronomy-engine";
-import styles from "./OrbitHome.module.css";
+const directions=["N","NE","E","SE","S","SW","W","NW"];
+const direction=(az:number)=>directions[Math.round(az/45)%8];
+const degrees=(n:number)=>Math.round(n)+"°";
+const dayLabel=new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",weekday:"short",day:"numeric",month:"short"});
+const dateLabel=(time:number)=>dayLabel.format(time);
+const colors:Record<SkyObject["kind"],string>={solar:"#e4be83",star:"#e5e9f2",deep:"#92c8d8"};
+const emptyCloud="—";
+function cloudLabel(cloud:number|null){return cloud===null?emptyCloud:Math.round(cloud)+"%"}
+function lightLabel(sun:number){return sun>=0?"Dzień":sun>-6?"Zmierzch cywilny":sun>-12?"Zmierzch żeglarski":sun>-18?"Zmierzch astronomiczny":"Noc astronomiczna"}
 
-const cities = { Gdańsk:[54.35,18.65], Warszawa:[52.23,21.01], Kraków:[50.06,19.94], Wrocław:[51.11,17.04], Poznań:[52.41,16.93], Białystok:[53.13,23.17] };
-const objects = [
-  { body:Body.Moon, name:"Księżyc", color:"#fff4b8" }, { body:Body.Venus, name:"Wenus", color:"#fff3d4" },
-  { body:Body.Jupiter, name:"Jowisz", color:"#fdc99c" }, { body:Body.Mars, name:"Mars", color:"#ff9477" },
-  { body:Body.Saturn, name:"Saturn", color:"#deb994" }, { body:Body.Mercury, name:"Merkury", color:"#b9c9d8" },
-];
-const photos: Partial<Record<Body, string>> = {
-  [Body.Moon]: "PIA00302", [Body.Venus]: "PIA00104", [Body.Jupiter]: "PIA02873",
-  [Body.Mars]: "PIA00407", [Body.Saturn]: "PIA11141", [Body.Mercury]: "PIA15160",
-};
-
-function Avatar({body, large = false}: {body: Body; large?: boolean}) {
-  const id = photos[body];
-  if (!id) return null;
-  const src = `https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/${id.slice(0,5).toLowerCase()}/${id.toLowerCase()}/${id}.jpg?fit=clip&h=128&w=128`;
-  return <img src={src} alt="" width={large ? 42 : 29} height={large ? 42 : 29} loading="lazy"
-    className={`shrink-0 rounded-full bg-black object-contain ${large ? "size-[42px]" : "size-[29px]"}`}/>;
+function SkyMap({objects,selected,onSelect,sunAlt}:{objects:SkyObject[];selected:string|null;onSelect:(id:string)=>void;sunAlt:number}){
+ const visible=objects.filter(p=>p.alt>=0);
+ const selectedObject=visible.find(p=>p.id===selected);
+ const ordered=[...visible].sort((a,b)=>Number(a.id===selected)-Number(b.id===selected));
+ return <div className={s.mapWrap}>
+ <div className={s.mapStatus}><span><Compass size={15}/> Półkula nad horyzontem</span><span>{lightLabel(sunAlt)}</span></div>
+ <svg className={s.map} viewBox="0 0 360 360" role="group" aria-label="Mapa nieba: północ u góry, wschód po lewej">
+  <defs><radialGradient id="wss-sky-disc"><stop offset="0" stopColor={sunAlt>=0?"#41617b":"#182c43"}/><stop offset="1" stopColor={sunAlt>=0?"#7896ad":"#08111d"}/></radialGradient></defs>
+  <circle cx="180" cy="180" r="144" fill="url(#wss-sky-disc)" stroke="#97b1c7" strokeOpacity=".7"/>
+  {[48,96].map((r,i)=><g key={r}><circle cx="180" cy="180" r={r} fill="none" stroke="#bfd3e6" strokeOpacity=".23" strokeDasharray="3 5"/><text x={180+4} y={180+r-5} fill="#b9c9d8" fontSize="9">{i===0?"60°":"30°"}</text></g>)}
+  <path d="M36 180H324M180 36V324" stroke="#bfd3e6" opacity=".18"/>
+  <circle cx="180" cy="180" r="2" fill="#d0dbe7"/><text x="185" y="174" fontSize="9" fill="#b9c9d8">Zenit</text>
+  {[["N",180,20],["E",18,184],["S",180,346],["W",342,184]].map(([label,x,y])=><text key={label} x={x} y={y} textAnchor="middle" fill="#e1e9f1" fontWeight="600" fontSize="13">{label}</text>)}
+  {ordered.map(p=>{const {x,y}=projectSky(p.alt,p.az);const active=p.id===selected;const label=active||p.kind==="solar";return <g key={p.id} role="button" tabIndex={0} aria-label={p.name+", wysokość "+degrees(p.alt)} aria-pressed={active} onClick={()=>onSelect(p.id)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onSelect(p.id)}}} className={s.mapPoint}>
+   <title>{p.name} · {degrees(p.alt)} · {direction(p.az)}</title><circle cx={x} cy={y} r={13} fill="transparent"/>
+   {active&&<circle cx={x} cy={y} r={10} fill="none" stroke="#fff" strokeWidth="1.5"/>}
+   {p.kind==="deep"?<rect x={x-3.5} y={y-3.5} width="7" height="7" fill="none" stroke={colors[p.kind]} strokeWidth="1.5" transform={`rotate(45 ${x} ${y})`}/>:<circle cx={x} cy={y} r={p.id==="ksiezyc"?5:p.kind==="solar"?3.8:2.6} fill={colors[p.kind]}/>}
+   {label&&<text x={x>265?x-8:x+8} y={y<55?y+14:y-8} textAnchor={x>265?"end":"start"} fill="#f3f5f7" fontSize={active?11:9} paintOrder="stroke" stroke="#091421" strokeWidth="2.5">{p.name}</text>}
+  </g>})}
+ </svg>
+ <div className={s.legend}><span><i style={{background:colors.solar}}/> Układ Słoneczny</span><span><i style={{background:colors.star}}/> Gwiazdy</span><span><i style={{border:"1px solid "+colors.deep,transform:"rotate(45deg)"}}/> Głęboki kosmos</span></div>
+ <p className={s.mapNote}>{selectedObject?selectedObject.name+" · wysokość "+degrees(selectedObject.alt)+" · azymut "+degrees(selectedObject.az)+" ("+direction(selectedObject.az)+")":"Wybierz obiekt na mapie lub z listy. Wschód jest po lewej, jak przy patrzeniu w niebo."}</p>
+ </div>;
 }
-
-const timeZone = "Europe/Warsaw";
-const clock = new Intl.DateTimeFormat("pl-PL",{timeZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-const calendar = new Intl.DateTimeFormat("pl-PL",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric"});
-const offsetHours = new Intl.DateTimeFormat("en",{timeZone,timeZoneName:"longOffset"});
-const formatDay = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"});
-function midnight(day: string) {
-  const target = Date.parse(day + "T00:00:00Z");
-  const zone = offsetHours.formatToParts(target).find(part => part.type === "timeZoneName")?.value;
-  const match = zone?.match(/GMT([+-])(\d{2}):(\d{2})/);
-  const offset = match ? (Number(match[2]) * 60 + Number(match[3])) * (match[1] === "-" ? -1 : 1) : 0;
-  return target - offset * 60000;
-}
-
-function moveDay(day: string, offset: number) {
-  return new Date(Date.parse(day + "T00:00:00Z") + offset * 86400000).toISOString().slice(0,10);
-}
-
-const panoramas = {
-  day: {image:"https://upload.wikimedia.org/wikipedia/commons/8/8d/Blue_sky_and_sun.png",source:"https://commons.wikimedia.org/wiki/File:Blue_sky_and_sun.png",credit:"Matt R · CC0"},
-  night: {image:"https://cdn.eso.org/images/screen/vlt-mw-potw.jpg",source:"https://www.eso.org/public/images/vlt-mw-potw/",credit:"ESO/H.H. Heyer · CC BY 4.0"},
-};
-
-export default function EveningSky() {
-  const [now,setNow] = useState<number | null>(null);
-  const [pickedDay,setPickedDay] = useState<string | null>(null);
-  const [city,setCity] = useState<keyof typeof cities>("Gdańsk");
-  const [chosenMinutes,setMinutes] = useState<number | null>(null);
-  const [bearing,setBearing] = useState<number | null>(null);
-  useEffect(()=>{
-    const tick = () => setNow(Date.now());
-    tick();
-    const timer = setInterval(tick, 15000);
-    window.addEventListener("focus",tick);
-    return () => {clearInterval(timer);window.removeEventListener("focus",tick);};
-  },[]);
-  const today = now === null ? "" : formatDay.format(now);
-  const days = today ? Array.from({length:7},(_,i)=>moveDay(today,i)) : [];
-  const day = pickedDay && days.includes(pickedDay) ? pickedDay : today;
-  const firstMinute = day ? midnight(day) : 0;
-  const last = day ? (midnight(moveDay(day,1))-firstMinute)/60000 - 1 : 1439;
-  const minutes = Math.min(last, chosenMinutes ?? (now === null ? 0 : Math.floor((now-midnight(today))/60000)));
-  const hour = day ? clock.format(firstMinute + minutes*60000) : "–";
-  const observer = useMemo(()=>new Observer(cities[city][0],cities[city][1],0),[city]);
-  const sunTimes = useMemo(() => {
-    if (!day) return null;
-    const start = new Date(firstMinute);
-    const rise = SearchRiseSet(Body.Sun,observer,1,start,1.1)?.date.getTime();
-    const set = SearchRiseSet(Body.Sun,observer,-1,start,1.1)?.date.getTime();
-    return rise !== undefined && set !== undefined ? {rise,set} : null;
-  },[day,firstMinute,observer]);
-  const instant = firstMinute + minutes*60000;
-  const points = useMemo(() => {
-    if (!day) return [];
-    const time = new Date(instant);
-    return objects.map(object => {
-      const eq = Equator(object.body,time,observer,true,true);
-      return {...object,...Horizon(time,observer,eq.ra,eq.dec,"normal")};
-    });
-  },[day,instant,observer]);
-  const visible = points.filter(point=>point.altitude>=0);
-  const abbreviations = ["N","NE","E","SE","S","SW","W","NW"];
-  const direction = (degrees:number) => Math.round(degrees/45)%8;
-  const center = bearing ?? (visible.length ? direction(visible[0].azimuth)*45 : 180);
-  const x = (azimuth:number) => 50 + (((azimuth-center+540)%360)-180)/160*100;
-  const daylight = !!sunTimes && instant >= sunTimes.rise && instant < sunTimes.set;
-  const panorama = daylight ? panoramas.day : panoramas.night;
-  const focusObject = (azimuth:number) => setBearing(direction(azimuth)*45);
-  return <section className={`${styles.evening} ${styles.skyWithBackdrop}`} data-sky={daylight ? "day" : "night"} aria-label="Niebo nad Polską">
-    <div className={styles.skyBackground} aria-hidden="true">
-      <div className={styles.nightBackdrop} style={{backgroundImage:`url(${panoramas.night.image})`}} />
-      <div className={styles.dayBackdrop} style={{backgroundImage:`url(${panoramas.day.image})`}} />
-    </div>
-    <div>
-      <h2>Niebo nad Polską</h2>
-      <label>Miejscowość <select value={city} onChange={e=>{setCity(e.target.value as keyof typeof cities);setBearing(null);}}>{Object.keys(cities).map(c=><option key={c}>{c}</option>)}</select></label>
-      <label className="mt-3">Data <select value={day} disabled={!today} onChange={event=>{setPickedDay(event.target.value);setMinutes(minutes);setBearing(null);}}>
-        {!today && <option value="">Ładowanie…</option>}
-        {days.map(date=><option key={date} value={date}>{date===today ? "Dziś · " : ""}{calendar.format(new Date(date+"T12:00:00Z"))}</option>)}
-      </select></label>
-      <div className={styles.time}>
-        <label>Godzina w Polsce <strong>{hour}</strong><input type="range" min={0} max={last} step={1} value={minutes} disabled={!today} aria-valuetext={hour} onChange={e=>{setMinutes(Number(e.target.value));setBearing(null);}}/></label>
-        <div className="flex items-center justify-between text-xs text-[#dae2ee]"><span>00:00</span><button type="button" className="min-h-8 rounded px-2 underline underline-offset-2" onClick={()=>{setPickedDay(null);setMinutes(null);setBearing(null);}}>Teraz</button><span>23:59</span></div>
-      </div>
-      <div className={`${styles.chips} ${styles.skyObjects}`}>{objects.map(object=>{
-        const position = points.find(point=>point.body===object.body);
-        const above = !!position && position.altitude>=0;
-        const contents = <><Avatar body={object.body}/>{object.name}</>;
-        return above
-          ? <button type="button" key={object.body} onClick={()=>focusObject(position.azimuth)}>{contents}</button>
-          : <span key={object.body} aria-label={position ? object.name+", pod horyzontem" : undefined}>{contents}{position && <span aria-hidden="true">↓</span>}</span>;
-      })}</div>
-    </div>
-    <div className="min-w-0 px-3 py-4 text-[#ecf3ff] sm:px-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm"><strong>{["Północ","Północny wschód","Wschód","Południowy wschód","Południe","Południowy zachód","Zachód","Północny zachód"][direction(center)]}</strong>
-        <div className={styles.chips}><button type="button" aria-label="Obróć widok w lewo" onClick={()=>setBearing((center+315)%360)}>←</button><button type="button" aria-label="Obróć widok w prawo" onClick={()=>setBearing((center+45)%360)}>→</button></div>
-      </div>
-      <div className={`relative min-h-64 overflow-hidden border-y border-white/25 ${styles.skyPlot}`}>
-        <div className="absolute inset-x-7 inset-y-0">
-          {[30,60,90].map(altitude=><div key={altitude} className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/40" style={{bottom:(22+altitude/90*70)+"%"}}><span className="absolute -left-6 -top-2 text-[10px]">{altitude}°</span></div>)}
-          {abbreviations.map((label,i)=>({label,x:x(i*45)})).filter(t=>t.x>=0&&t.x<=100).map(t=><span key={t.label} className="absolute bottom-[11%] z-10 -translate-x-1/2 text-xs font-bold" style={{left:t.x+"%"}}>{t.label}</span>)}
-          {visible.map(point=>({...point,x:x(point.azimuth)})).filter(point=>point.x>=0&&point.x<=100).map(point=><button key={point.body} type="button"
-            style={{left:point.x+"%",bottom:(22+point.altitude/90*70)+"%",color:point.color}}
-            className={`absolute z-20 flex min-h-9 -translate-x-1/2 translate-y-1/2 items-center gap-1 rounded-full bg-[#0d1728]/95 p-0.5 sm:pr-2 text-xs`}
-            onClick={()=>focusObject(point.azimuth)} title={point.name}>
-            <Avatar body={point.body} large/><span className="sr-only sm:not-sr-only">{point.name}</span>
-          </button>)}
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[22%] border-t border-white/70 bg-[#0b111c]">
-          <div className="absolute inset-0 bg-[#273849]" style={{clipPath:"polygon(0 40%,7% 25%,12% 39%,22% 55%,33% 29%,44% 60%,58% 47%,67% 31%,81% 58%,91% 37%,100% 48%,100% 100%,0 100%)"}}/>
-        </div>
-      </div>
-      <small className={styles.skyCredits}><a href={panorama.source}>{panorama.credit}</a><span aria-hidden="true"> / </span><a href="https://science.nasa.gov/gallery/our-solar-system-images/">NASA</a></small>
-    </div>
-  </section>;
+export default function EveningSky(){
+ const [now,setNow]=useState<number|null>(null),[city,setCity]=useState<ObservationCity>("Gdańsk"),[pickedDay,setDay]=useState<string|null>(null),[pickedMinutes,setMinutes]=useState<number|null>(null),[equipment,setEquipment]=useState<Equipment>("binoculars"),[selected,setSelected]=useState<string|null>(null);
+ const [catalogue,setCatalogue]=useState<SkyCatalogue>(EMPTY_CATALOGUE),[catalogueStatus,setCatalogueStatus]=useState<"loading"|"ready"|"error">("loading"),[catalogueRetry,retryCatalogue]=useState(0);
+ const [weather,setWeather]=useState<ObservationWeather|null>(null),[weatherStatus,setWeatherStatus]=useState<"loading"|"ready"|"error">("loading"),[weatherRetry,retryWeather]=useState(0);
+ useEffect(()=>{let timer:ReturnType<typeof setInterval>|undefined;const tick=()=>setNow(Date.now());function sync(){if(timer)clearInterval(timer);if(!document.hidden){tick();timer=setInterval(tick,60000)}}sync();document.addEventListener("visibilitychange",sync);return()=>{if(timer)clearInterval(timer);document.removeEventListener("visibilitychange",sync)}},[]);
+ useEffect(()=>{const ctl=new AbortController();let disposed=false;setCatalogueStatus("loading");const timeout=setTimeout(()=>ctl.abort(),12000);
+ fetch("/api/atlas/sky-catalogue",{signal:ctl.signal}).then(async r=>{if(!r.ok)throw Error();const v=await r.json() as SkyCatalogue;if(!Array.isArray(v.fixed)||!v.solarLinks)throw Error();if(!disposed){setCatalogue(v);setCatalogueStatus("ready")}}).catch(()=>{if(!disposed)setCatalogueStatus("error")}).finally(()=>clearTimeout(timeout));return()=>{disposed=true;clearTimeout(timeout);ctl.abort()}},[catalogueRetry]);
+ useEffect(()=>{let stopped=false;let active:AbortController|null=null;let timer:ReturnType<typeof setTimeout>;setWeather(null);setWeatherStatus("loading");
+ async function refresh(){if(stopped||document.hidden||active)return;clearTimeout(timer);const ctl=new AbortController();active=ctl;const timeout=setTimeout(()=>ctl.abort(),12000);
+ try{const r=await fetch("/api/ops/observation-weather?"+new URLSearchParams({city}),{signal:ctl.signal});if(!r.ok)throw Error();const v=await r.json() as ObservationWeather;if(!v.day)throw Error();if(!stopped){setWeather(v);setWeatherStatus("ready")}}
+ catch{if(!stopped&&!document.hidden)setWeatherStatus("error")}
+ finally{clearTimeout(timeout);active=null;if(!stopped&&!document.hidden)timer=setTimeout(refresh,600000)}}
+ const vis=()=>{clearTimeout(timer);if(document.hidden)active?.abort();else void refresh()};void refresh();document.addEventListener("visibilitychange",vis);return()=>{stopped=true;clearTimeout(timer);active?.abort();document.removeEventListener("visibilitychange",vis)}},[city,weatherRetry]);
+ const loc=useMemo(()=>({lat:OBSERVATION_CITIES[city][0],lon:OBSERVATION_CITIES[city][1]}),[city]);
+ const today=now===null?null:dayInPoland(now);
+ const days=useMemo(()=>today?Array.from({length:7},(_,i)=>moveDay(today,i)):[],[today]);
+ const day=today?(pickedDay&&pickedDay>=today&&pickedDay<=moveDay(today,7)?pickedDay:today):null;
+ const options=day&&!days.includes(day)?[...days,day]:days;
+ const start=day?midnight(day):0,last=day?dayMinutes(day)-1:1439;
+ const minutes=Math.max(0,Math.min(last,pickedMinutes??(now===null?0:Math.floor((now-midnight(today!))/60000))));
+ const instant=start+minutes*60000;
+ const sky=useMemo(()=>day?skyAt(new Date(instant),loc,catalogue):null,[day,instant,loc,catalogue]);
+ const weatherHours=useMemo(()=>new Map((weather?.hours??[]).map(h=>[h.time,h.cloud])),[weather]);
+ const getCloud=useMemo(()=>(t:number)=>weatherHours.get(localHourKey(t))??null,[weatherHours]);
+ const cloud=day?getCloud(instant):null;
+ const night=useMemo(()=>day?nightTimes(day,loc):null,[day,loc]);
+ const recommendations=useMemo(()=>day?recommendNight(day,loc,catalogue,equipment,getCloud):[],[day,loc,catalogue,equipment,getCloud]);
+ const mapObjects=sky?.objects.filter(p=>allowed(p,equipment))??[];
+ const selectedObject=sky?.objects.find(p=>p.id===selected);
+ function showRecommendation(id:string,t:number){setDay(dayInPoland(t));setMinutes(Math.floor((t-midnight(dayInPoland(t)))/60000));setSelected(id)}
+ const weatherTime=weather?.updatedAt?localClock(new Date(weather.updatedAt)):null;
+ return <div className={s.inner}>
+ <div className={s.toolbar}><label>Miasto<select value={city} onChange={e=>{if(isObservationCity(e.target.value))setCity(e.target.value)}}>{Object.keys(OBSERVATION_CITIES).map(c=><option key={c}>{c}</option>)}</select></label>
+ <label>Data<select value={day??""} disabled={!today} onChange={e=>{setDay(e.target.value);setMinutes(minutes)}}>{!today&&<option value="">Ładowanie</option>}{options.map(d=><option key={d} value={d}>{d===today?"Dziś · ":""}{dateLabel(midnight(d)+12*3600000)}</option>)}</select></label>
+ <div className={s.timeControl}><label htmlFor="wss-sky-time">Godzina w Polsce <strong>{day?localClock(instant):"—:—"}</strong></label><div><input id="wss-sky-time" type="range" min={0} max={last} step={1} value={minutes} disabled={!day} onChange={e=>setMinutes(Number(e.target.value))}/><button type="button" onClick={()=>{setDay(null);setMinutes(null);setNow(Date.now())}}>Teraz</button></div></div></div>
+ <div className={s.metrics}>
+ <div><Cloud size={18}/><span>Zachmurzenie o wybranej godzinie</span><strong>{cloudLabel(cloud)}</strong><small>{weatherStatus==="error"?"Prognoza niedostępna":weatherStatus==="loading"?"Pobieranie prognozy":cloud===null?"Brak prognozy dla tej godziny":"Prognoza Open-Meteo"}</small></div>
+ <div><Moon size={18}/><span>Oświetlenie Księżyca</span><strong>{sky?Math.round(sky.moonFraction*100)+"%":"—"}</strong><small>{sky?.objects.find(p=>p.id==="ksiezyc")?.alt!==undefined&&sky.objects.find(p=>p.id==="ksiezyc")!.alt>=0?"Nad horyzontem":"Pod horyzontem / oczekiwanie"}</small></div>
+ <div><Sunset size={18}/><span>Zachód Słońca</span><strong>{night?.sunset!=null?localClock(night.sunset):"—:—"}</strong><small>{day??"Czas polski"}</small></div>
+ <div><Clock3 size={18}/><span>Koniec zmierzchu astronomicznego</span><strong>{night?.astronomicalDusk!=null?localClock(night.astronomicalDusk):"—:—"}</strong><small>{night&&night.astronomicalDusk===null?"Brak pełnej nocy astronomicznej":night?.astronomicalDawn!=null?"Świt "+localClock(night.astronomicalDawn):"Słońce 18° pod horyzontem"}</small></div>
+ </div>
+ <div className={s.equipment}><span><Telescope size={17}/> Dostępny sprzęt</span><div role="group" aria-label="Sprzęt obserwacyjny">{(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map(k=><button type="button" key={k} aria-pressed={equipment===k} onClick={()=>setEquipment(k)}>{EQUIPMENT_LABELS[k]}</button>)}</div></div>
+ <div className={s.columns}>
+ <div><SkyMap objects={mapObjects} selected={selected} onSelect={setSelected} sunAlt={sky?.sunAlt??-18}/>
+ {selectedObject&&<div className={s.selected}><div><strong>{selectedObject.name}</strong><p>{selectedObject.alt>=0?"Nad horyzontem":"Pod horyzontem"} · {degrees(selectedObject.alt)} · {direction(selectedObject.az)} {selectedObject.constellation?" · "+selectedObject.constellation:""}</p>{selectedObject.note&&<p>{selectedObject.note}</p>}</div>{selectedObject.href&&<Link href={selectedObject.href}>Karta Atlasu <ArrowUpRight size={14}/></Link>}</div>}
+ <details className={s.above}><summary>Obiekty na mapie ({mapObjects.filter(p=>p.alt>=0).length})</summary><div>{mapObjects.filter(p=>p.alt>=0).sort((a,b)=>b.alt-a.alt).map(p=><button type="button" key={p.id} aria-pressed={selected===p.id} onClick={()=>setSelected(p.id)}>{p.name} · {degrees(p.alt)}</button>)}</div></details>
+ </div>
+ <div className={s.recommendations}><p className={s.eyebrow}>PLANER OBSERWACJI / WSS</p><h3>Co obserwować tej nocy?</h3><p className={s.sub}>{day?dateLabel(midnight(day)+12*3600000)+" – "+dateLabel(midnight(moveDay(day,1))+8*3600000):"Wieczór i następny poranek"} · {EQUIPMENT_LABELS[equipment]}</p>
+ {catalogueStatus==="error"&&<p className={s.notice}>Atlas chwilowo niedostępny. Pokazujemy Układ Słoneczny. <button type="button" onClick={()=>retryCatalogue(n=>n+1)}>Ponów</button></p>}
+ {catalogueStatus==="loading"&&<p className={s.sub}>Pobieranie katalogu Atlasu…</p>}
+ {catalogue.limited&&<p className={s.sub}>Planer obejmuje ograniczony katalog 240 obiektów.</p>}
+ {recommendations.length?<ol className={s.list}>{recommendations.map(r=><li key={r.object.id}><div className={s.objectHead}><div><span className={s.type}>{r.object.kind==="solar"?"Układ Słoneczny":r.object.kind==="star"?"Gwiazda":"Głęboki kosmos"}{r.object.constellation?" · "+r.object.constellation:""}</span><strong>{r.object.name}</strong></div><div className={s.bestTime}><strong>{localClock(r.time)}</strong><small>{dateLabel(r.time)}</small></div></div>
+ <p>{degrees(r.object.alt)} nad horyzontem · {direction(r.object.az)} · chmury {cloudLabel(r.cloud)}</p>{r.object.note&&<p className={s.detail}>{r.object.note}</p>}
+ <div className={s.actions}><button type="button" onClick={()=>showRecommendation(r.object.id,r.time)}>Pokaż na mapie</button>{r.object.href&&<Link href={r.object.href}>Atlas <ArrowUpRight size={13}/></Link>}{r.object.source&&<a href={r.object.source} target="_blank" rel="noreferrer">Źródło</a>}</div></li>)}</ol>:<p className={s.notice}>{day?"Nie znaleziono obiektów spełniających przyjęte kryteria tej nocy. Zmień sprzęt lub datę.":"Obliczanie położenia obiektów…"}</p>}
+ </div></div>
+ <div className={s.footer}><p>Pozycje: Astronomy Engine · współrzędne katalogowe ICRS z Atlasu WSS. Ranking orientacyjny w przedziałach 30 min, z uwzględnieniem wysokości, zmierzchu, prognozy chmur i wpływu Księżyca. Nie jest gwarancją widoczności. Zanieczyszczenie światłem, lokalny horyzont i parametry optyki nie są jeszcze modelowane. Nie obserwuj Słońca bez odpowiedniego filtra słonecznego.</p><div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Pogoda: Open-Meteo {weatherTime?"· pobrano "+weatherTime:""} <ArrowUpRight size={13}/></a><button type="button" onClick={()=>retryWeather(n=>n+1)}><RefreshCw size={14}/> Odśwież pogodę</button></div></div>
+ </div>
 }

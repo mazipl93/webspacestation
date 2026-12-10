@@ -1,0 +1,34 @@
+import "server-only";
+import {Prisma} from "@prisma/client";
+import {unstable_cache} from "next/cache";
+import {prisma} from "@/lib/prisma";
+import {ATLAS_CATEGORIES} from "@/lib/atlas/editorial";
+import {parseObservation} from "@/lib/atlas/observation-config";
+import {effectiveObservation} from "@/lib/atlas/observation-defaults";
+import {INITIAL_PROFILES} from "./observing-profile";
+import type {SkyCatalogue,FixedSkyObject} from "./sky-types";
+const solarSlugs=["ksiezyc","merkury","wenus","mars","jowisz","saturn","uran","neptun"];
+const initialSlugs=Object.keys(INITIAL_PROFILES);
+const LIMIT=240;
+type Row={slug:string;category:string;name:string|null;observation:unknown};
+async function read():Promise<SkyCatalogue>{
+ const rows=await prisma.$queryRaw<Row[]>(Prisma.sql`SELECT e.slug,e.category,r.content->>'name' AS name,r.content->'observation' AS observation
+ FROM atlas_entries e JOIN atlas_revisions r ON r.id=e."publishedRevisionId"
+ WHERE e.slug IN (${Prisma.join([...solarSlugs,...initialSlugs])}) OR (r.content->'observation'->>'kind'='fixed' AND r.content->'observation'->'observing'->>'equipment' IN ('eye','binoculars','telescope'))
+ ORDER BY CASE WHEN e.slug IN (${Prisma.join(solarSlugs)}) THEN 0 WHEN e.slug IN (${Prisma.join(initialSlugs)}) THEN 1 ELSE 2 END,e.slug LIMIT ${LIMIT+1}`);
+ const fixed:FixedSkyObject[]=[],solarLinks:Record<string,string>={};
+ for(const row of rows.slice(0,LIMIT)){
+  if(!row.name||!Object.hasOwn(ATLAS_CATEGORIES,row.category)||!/^[-a-z0-9]+$/.test(row.slug))continue;
+  const href="/atlas/"+row.category+"/"+row.slug;
+  if(solarSlugs.includes(row.slug)){solarLinks[row.slug]=href;continue}
+  try{
+   const observation=effectiveObservation({slug:row.slug,observation:parseObservation(row.observation??undefined)});
+   if(observation.kind!=="fixed")continue;
+   const profile=observation.observing??INITIAL_PROFILES[row.slug];
+   if(!profile||profile.equipment==="off")continue;
+   fixed.push({slug:row.slug,name:row.name,category:row.category,href,ra:observation.ra,dec:observation.dec,constellation:observation.constellation,equipment:profile.equipment,note:profile.note??"",source:profile.source});
+  }catch{ /* invalid legacy configuration must not break the planner */ }
+ }
+ return {fixed,solarLinks,limited:rows.length>LIMIT};
+}
+export const getSkyCatalogue=unstable_cache(read,["wss-sky-catalogue-v1"],{revalidate:300,tags:["atlas-list","atlas-home"]});

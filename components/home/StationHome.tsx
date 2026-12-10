@@ -4,12 +4,11 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
 import { ATLAS_PATH } from "@/lib/atlas/catalog";
-import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronRight, ScanLine, Radio, Rocket, Satellite, Pause, Play } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
-import EveningSky from "./EveningSky";
-import {OBSERVATION_CITIES as cities,type ObservationCity as City,type ObservationWeather} from "@/lib/ops/observation-weather";
+import SkySection from "./SkySection";
 import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
 
@@ -20,30 +19,6 @@ const instruments = [
   { title: "Zorza polarna", detail: "Sprawdź aktywność", href: "/zorza", photo: "/images/ops-pads/aurora.jpg", Icon: Radio },
   { title: "Starty rakiet", detail: "Zobacz harmonogram", href: "/starty", photo: "/images/ops-pads/cape-slc-40.png", Icon: Rocket },
 ];
-
-function SkyPlanner() {
-  const [city,setCity] = useState<City>("Gdańsk");
-  const [report,setReport] = useState("");
-  const [busy,setBusy] = useState(false);
-  async function check() {
-    setBusy(true);
-    setReport("");
-    try {
-      const response=await fetch("/api/ops/observation-weather?"+new URLSearchParams({city}),{signal:AbortSignal.timeout(12000)});
-      if(!response.ok)throw Error();
-      const data=await response.json() as ObservationWeather;
-      setReport("Zachód Słońca "+data.sunset+(data.eveningCloud!==null?" · Zachmurzenie o 21:00: "+data.eveningCloud+"%":" · Brak prognozy zachmurzenia")+" · "+data.day+" · Open-Meteo");
-    } catch { setReport("Prognoza chwilowo niedostępna. Spróbuj ponownie."); }
-    finally { setBusy(false); }
-  }
-  return <section className={css.planner}>
-    <div><p className={css.eyebrow}><MoonStar size={15}/> Obserwacje</p><h2>Pogoda do obserwacji</h2></div>
-    <div className={css.forecast}><div className={css.controls}>
-      <select aria-label="Miejscowość" value={city} disabled={busy} onChange={event=>{setCity(event.target.value as City);setReport("");}}>{Object.keys(cities).map(name=><option key={name}>{name}</option>)}</select>
-      <button type="button" disabled={busy} onClick={check}>{busy ? "Pobieranie…" : "Sprawdź wieczór"} <ArrowRight size={16}/></button>
-    </div><p aria-live="polite">{report || "Zachód Słońca i wieczorne zachmurzenie dla wybranego miasta."}</p></div>
-  </section>;
-}
 
 function PhotoExplorer({ photo, title, caption, credit, onOpenChange }: { photo: string; title: string; caption: string; credit: string; onOpenChange?: (open: boolean) => void }) {
   const viewer = useRef<HTMLDialogElement>(null);
@@ -178,7 +153,7 @@ export default function StationHome({ articles, atlasObjects }: { articles: Stor
         </div>
         <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       </div>
-      <div id="niebo" className={orbit.anchor}><EveningSky/></div>
+      <SkySection/>
       <section id="redakcja" className={`${css.section} ${css.unifiedNews} ${orbit.anchor}`} aria-label="Artykuły i najnowsze publikacje">
         <div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>
         <div className={css.editorialFeed}>
@@ -199,7 +174,6 @@ export default function StationHome({ articles, atlasObjects }: { articles: Stor
       </section>
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
         <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
-        <div id="obserwacje" className={css.sky}><SkyPlanner/></div>
       </section>
 
     </div>

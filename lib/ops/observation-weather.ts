@@ -3,7 +3,7 @@ export const OBSERVATION_CITIES={
 } as const;
 export type ObservationCity=keyof typeof OBSERVATION_CITIES;
 export function isObservationCity(v:unknown):v is ObservationCity{return typeof v==="string"&&Object.hasOwn(OBSERVATION_CITIES,v)}
-export type ObservationWeather={cloud:number|null;eveningCloud:number|null;sunrise:string;sunset:string;time:string|null;day:string;updatedAt:string};
+export type ObservationWeather={cloud:number|null;eveningCloud:number|null;sunrise:string;sunset:string;time:string|null;day:string;updatedAt:string;hours?:{time:string;cloud:number|null}[]};
 function obj(v:unknown):Record<string,unknown>{return v&&typeof v==="object"&&!Array.isArray(v)?v as Record<string,unknown>:{}}
 function pct(v:unknown):number|null{return typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=100?v:null}
 function timestamp(v:unknown):string|null{return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))?v:null}
@@ -13,5 +13,6 @@ export function parseObservationWeather(input:unknown,now:Date):ObservationWeath
  if(!sunrise||!sunset||sunrise.slice(0,10)!==sunset.slice(0,10))throw Error("Missing solar times");
  const day=sunset.slice(0,10),times=Array.isArray(hourly.time)?hourly.time:[],clouds=Array.isArray(hourly.cloud_cover)?hourly.cloud_cover:[];
  const eveningIndex=times.indexOf(day+"T21:00"),time=timestamp(current.time);
- return {cloud:time?pct(current.cloud_cover):null,eveningCloud:eveningIndex>=0?pct(clouds[eveningIndex]):null,sunrise:sunrise.slice(11,16),sunset:sunset.slice(11,16),time,day,updatedAt:now.toISOString()};
+ const hours=times.slice(0,192).flatMap((t,i)=>{const stamp=timestamp(t);return stamp?[{time:stamp,cloud:pct(clouds[i])}]:[]});
+ return {hours,cloud:time?pct(current.cloud_cover):null,eveningCloud:eveningIndex>=0?pct(clouds[eveningIndex]):null,sunrise:sunrise.slice(11,16),sunset:sunset.slice(11,16),time,day,updatedAt:now.toISOString()};
 }
