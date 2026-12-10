@@ -4,20 +4,21 @@ import type {BodyDisc} from "./bodies";
 import {horizonBasis,catalogueDirection,type Vec3} from "./star-transform";
 import {DEFAULT_BRIGHTNESS,clampBrightness,galacticDirections} from "./sky-appearance";
 import {FIGURES,STAR_BY_ID} from "./named-stars";
-import {direction,eqVector,type CameraPose} from "./geometry";
+import {GALILEAN_IDS,type GalileanMoon} from "./jupiter-moons";
+import {direction,eqVector,canShowAltitude,type CameraPose} from "./geometry";
 import type {SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
 import type {SkyPathSample} from "@/lib/astronomy/sky-engine";
 export type StarRow=[number,number,number,number|null];
-export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass";selected:boolean;mag?:number;diameter?:number};
+export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
 const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const skyFragment=`varying vec3 vDir;
 uniform float sunAlt;uniform vec3 sunDirection;uniform vec3 galPole;uniform vec3 galCenter;
-uniform float exposure;uniform float milkyWay;
+uniform float exposure;uniform float milkyWay;uniform float groundVisible;uniform float atmosphere;
 float hash(vec3 p){p=fract(p*.3183099+vec3(.11,.23,.37));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float clouds(vec3 p){return .55*noise3(p)+.28*noise3(p*2.03)+.12*noise3(p*4.07)+.05*noise3(p*8.13);}
 void main(){
- vec3 d=normalize(vDir);float day=smoothstep(-18.,3.,sunAlt);float nightVis=1.-smoothstep(-18.,-7.,sunAlt);float h=max(0.,d.y);
+ vec3 d=normalize(vDir);float day=smoothstep(-18.,3.,sunAlt)*atmosphere;float nightVis=1.-smoothstep(-18.,-7.,sunAlt)*atmosphere;float h=groundVisible>.5?max(0.,d.y):abs(d.y);
  vec3 night=mix(vec3(.067,.093,.13),vec3(.012,.023,.047),pow(h,.48));
  vec3 daylight=mix(vec3(.68,.77,.84),vec3(.12,.37,.64),pow(h,.50));
  float sunDot=max(0.,dot(d,sunDirection));float forward=pow(sunDot,18.);
@@ -25,10 +26,10 @@ void main(){
  c+=vec3(.32,.23,.13)*forward*day;
  float sunGlow=pow(max(0.,dot(normalize(vec3(d.x,.06,d.z)),normalize(vec3(sunDirection.x,.06,sunDirection.z)))),3.);
  float twilight=(1.-smoothstep(2.,11.,abs(sunAlt+5.)))*exp(-h*7.)*(.25+.75*sunGlow);
- c+=vec3(.27,.105,.038)*twilight;
+ c+=vec3(.27,.105,.038)*twilight*atmosphere;
  // Procedural, not photographic: true Galactic great circle and central direction.
  // Noise represents illustrative unresolved glow/dust, never additional point stars.
- if(milkyWay>.5&&nightVis>.001&&d.y>0.){
+ if(milkyWay>.5&&nightVis>.001&&(d.y>0.||groundVisible<.5)){
    vec3 tangent=normalize(cross(galPole,galCenter));
    vec3 g=vec3(dot(d,galCenter),dot(d,tangent),dot(d,galPole));
    float b=abs(g.z);float core=pow(max(0.,g.x),5.);
@@ -40,7 +41,7 @@ void main(){
    c+=vec3(.83,.88,1.)*light*nightVis*exposure*smoothstep(0.,.12,h);
  }
  // Illustrative distant terrain below a geometric zero-altitude horizon.
- if(d.y<0.){
+ if(d.y<0.&&groundVisible>.5){
    float a=atan(d.x,-d.z);float far=.010+.010*sin(a*5.+.3)+.008*cos(a*13.)+.004*sin(a*27.);
    float near=.035+.018*cos(a*4.-.5)+.011*sin(a*11.)+.006*cos(a*23.);
    vec3 distant=vec3(.045,.065,.083)*exposure;
@@ -53,13 +54,13 @@ void main(){
  }
  gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
-const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRatio;uniform float zoom;uniform float sunAlt;uniform float exposure;varying vec3 vTint;varying float vAlpha;void main(){
+const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRatio;uniform float zoom;uniform float sunAlt;uniform float exposure;uniform float groundVisible;uniform float atmosphere;varying vec3 vTint;varying float vAlpha;void main(){
  vec4 world=modelMatrix*vec4(position,1.);vTint=tint;
- float visibility=1.-smoothstep(-15.,-3.,sunAlt);
- float altitude=max(0.,world.y/90.);
- float extinction=mix(.53,1.,smoothstep(0.,.45,altitude));
+ float visibility=1.-smoothstep(-15.,-3.,sunAlt)*atmosphere;
+ float altitude=groundVisible>.5?max(0.,world.y/90.):abs(world.y/90.);
+ float extinction=mix(1.,mix(.53,1.,smoothstep(0.,.45,altitude)),atmosphere);
  float flux=pow(10.,-.4*mag);
- vAlpha=visibility*extinction*min(1.,(.29+.44*pow(flux,.26))*exposure)*smoothstep(0.,.025,altitude);
+ vAlpha=visibility*extinction*min(1.,(.29+.44*pow(flux,.26))*exposure)*(groundVisible>.5?smoothstep(0.,.025,altitude):1.);
  gl_Position=projectionMatrix*viewMatrix*world;
  gl_PointSize=clamp((3.45-.30*mag)*pow(zoom,.30),1.8,8.5)*pixelRatio;
 }`;
@@ -69,17 +70,17 @@ export class SkyScene{
  readonly renderer:THREE.WebGLRenderer;readonly camera=new THREE.PerspectiveCamera(65,1,.1,1200);readonly scene=new THREE.Scene();
  private sky:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>;
  private stars:THREE.Points<THREE.BufferGeometry,THREE.ShaderMaterial>|null=null;
- private track=new THREE.Group();private grid=new THREE.Group();private figures=new THREE.Group();private figuresOn=true;private bodies:BodyRenderer;private discs:BodyDisc[]=[];private brightness=DEFAULT_BRIGHTNESS;private milkyWayOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private resize:ResizeObserver;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
+ private track=new THREE.Group();private grid=new THREE.Group();private figures=new THREE.Group();private figuresOn=true;private groundVisible=true;private atmosphere=true;private satellites:GalileanMoon[]=[];private path:SkyPathSample[]=[];private bodies:BodyRenderer;private discs:BodyDisc[]=[];private brightness=DEFAULT_BRIGHTNESS;private milkyWayOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private resize:ResizeObserver;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
  constructor(host:HTMLElement,projected:(p:ScreenPoint[])=>void){
   this.projected=projected;this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});this.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));this.renderer.domElement.setAttribute("aria-label","Interaktywne niebo 3D");this.renderer.domElement.style.display="block";host.appendChild(this.renderer.domElement);
-  this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,uniforms:{sunAlt:{value:-24},sunDirection:{value:new THREE.Vector3(0,0,-1)},galPole:{value:new THREE.Vector3(0,1,0)},galCenter:{value:new THREE.Vector3(0,0,-1)},exposure:{value:this.brightness},milkyWay:{value:1}}}));this.sky.renderOrder=-10;this.bodies=new BodyRenderer(()=>this.invalidate());this.scene.add(this.sky,this.track,this.grid,this.figures,this.bodies.group);this.buildFigures();
+  this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,uniforms:{sunAlt:{value:-24},sunDirection:{value:new THREE.Vector3(0,0,-1)},galPole:{value:new THREE.Vector3(0,1,0)},galCenter:{value:new THREE.Vector3(0,0,-1)},exposure:{value:this.brightness},milkyWay:{value:1},groundVisible:{value:1},atmosphere:{value:1}}}));this.sky.renderOrder=-10;this.bodies=new BodyRenderer(()=>this.invalidate());this.scene.add(this.sky,this.track,this.grid,this.figures,this.bodies.group);this.buildFigures();
   for(const alt of [0,30,60]){const points=Array.from({length:181},(_,i)=>new THREE.Vector3(...direction(alt,i*2)).multiplyScalar(85));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x9badbc,transparent:true,opacity:alt===0?.34:.12}));this.grid.add(line)}
   this.resize=new ResizeObserver(()=>{this.width=Math.max(1,host.clientWidth);this.height=Math.max(1,host.clientHeight);this.renderer.setSize(this.width,this.height);this.camera.aspect=this.width/this.height;this.camera.updateProjectionMatrix();this.invalidate()});this.resize.observe(host);this.setPose(this.pose);
  }
  private invalidate(){if(this.disposed||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.render()})}
  private render(){this.camera.updateMatrixWorld();this.renderer.render(this.scene,this.camera);const points:ScreenPoint[]=[];const forward=new THREE.Vector3();this.camera.getWorldDirection(forward);
-  const project=(id:string,name:string,kind:ScreenPoint["kind"],alt:number,az:number,mag?:number)=>{const v=new THREE.Vector3(...direction(alt,az));if(v.dot(forward)<=0)return;v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||v.z>1)return;points.push({id,name,kind,x:(v.x+1)*this.width/2,y:(1-v.y)*this.height/2,selected:id===this.selected,mag,diameter:this.discs.find(d=>d.id===id)?.diameter})};
-  for(const p of this.objects)if(p.alt>=0)project(p.id,p.name,p.kind,p.alt,p.az,p.mag);
+  const project=(id:string,name:string,kind:ScreenPoint["kind"],alt:number,az:number,mag?:number)=>{const v=new THREE.Vector3(...direction(alt,az));if(v.dot(forward)<=0)return;v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||v.z>1)return;points.push({id,name,kind,x:(v.x+1)*this.width/2,y:(1-v.y)*this.height/2,selected:id===this.selected,mag,diameter:this.discs.find(d=>d.id===id)?.diameter??this.satellites.find(m=>m.id===id)?.diameter,below:alt<0,satellite:GALILEAN_IDS.has(id),occulted:this.satellites.find(m=>m.id===id)?.occulted})};
+  for(const p of this.objects)if(canShowAltitude(p.alt,this.groundVisible)&&(!GALILEAN_IDS.has(p.id)||((this.pose.fov<=2||p.id===this.selected)&&!this.satellites.find(m=>m.id===p.id)?.occulted)))project(p.id,p.name,p.kind,p.alt,p.az,p.mag);
   for(const [name,az] of [["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]] as const)project("direction-"+name,name,"compass",0,az);
   this.projected(points);
  }
@@ -88,16 +89,16 @@ export class SkyScene{
   const positions=new Float32Array(rows.length*3),mags=new Float32Array(rows.length),tints=new Float32Array(rows.length*3);
   rows.forEach((p,i)=>{positions.set(eqVector(p[0],p[1]).map(x=>x*90),i*3);mags[i]=p[2];tints.set(color(p[3]),i*3)});
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(positions,3));g.setAttribute("mag",new THREE.BufferAttribute(mags,1));g.setAttribute("tint",new THREE.BufferAttribute(tints,3));
-  this.stars=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:starVertex,fragmentShader:starFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{pixelRatio:{value:this.renderer.getPixelRatio()},zoom:{value:65/this.pose.fov},sunAlt:{value:this.sky.material.uniforms.sunAlt.value},exposure:{value:this.brightness}}}));this.stars.matrixAutoUpdate=false;this.stars.frustumCulled=false;this.scene.add(this.stars);this.invalidate();
+  this.stars=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:starVertex,fragmentShader:starFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{pixelRatio:{value:this.renderer.getPixelRatio()},zoom:{value:65/this.pose.fov},sunAlt:{value:this.sky.material.uniforms.sunAlt.value},exposure:{value:this.brightness},groundVisible:{value:this.groundVisible?1:0},atmosphere:{value:this.atmosphere?1:0}}}));this.stars.matrixAutoUpdate=false;this.stars.frustumCulled=false;this.scene.add(this.stars);this.invalidate();
  }
- setSky(time:Date,loc:SkyPosition,sunAlt:number,objects:SkyObject[],selected:string|null,sunAz=0,discs:BodyDisc[]=[]){this.discs=discs;this.bodies.set(discs);this.objects=objects;this.selected=selected;this.sky.material.uniforms.sunAlt.value=sunAlt;this.sky.material.uniforms.sunDirection.value.set(...direction(sunAlt,sunAz));
+ setSky(time:Date,loc:SkyPosition,sunAlt:number,objects:SkyObject[],selected:string|null,sunAz=0,discs:BodyDisc[]=[],satellites:GalileanMoon[]=[]){this.discs=discs;this.satellites=satellites;this.bodies.set(discs,this.groundVisible);this.objects=objects;this.selected=selected;this.sky.material.uniforms.sunAlt.value=sunAlt;this.sky.material.uniforms.sunDirection.value.set(...direction(sunAlt,sunAz));
   this.basis=horizonBasis(time,loc);
   const gal=galacticDirections(this.basis);this.sky.material.uniforms.galPole.value.set(...gal.pole);this.sky.material.uniforms.galCenter.value.set(...gal.center);
   if(this.stars){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.stars.matrix.makeBasis(x,y,z);this.stars.matrixWorldNeedsUpdate=true;this.stars.material.uniforms.sunAlt.value=sunAlt}
   this.updateFigures();this.invalidate();
  }
  private buildFigures(){
-  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{opacity:{value:.35}},vertexShader:`varying float alt;void main(){vec4 w=modelMatrix*vec4(position,1.);alt=w.y;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying float alt;uniform float opacity;void main(){if(alt<0.)discard;gl_FragColor=vec4(.60,.71,.82,opacity);}`});
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{opacity:{value:.35},groundVisible:{value:this.groundVisible?1:0}},vertexShader:`varying float alt;void main(){vec4 w=modelMatrix*vec4(position,1.);alt=w.y;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying float alt;uniform float opacity;uniform float groundVisible;void main(){if(alt<0.&&groundVisible>.5)discard;gl_FragColor=vec4(.60,.71,.82,opacity);}`});
   const vertices:number[]=[];
   for(const f of FIGURES)for(const path of f.paths)for(let i=1;i<path.length;i++){
    const a=STAR_BY_ID.get(path[i-1]),b=STAR_BY_ID.get(path[i]);if(!a||!b)continue;
@@ -108,14 +109,16 @@ export class SkyScene{
   const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   this.figures.add(new THREE.LineSegments(geo,mat));this.figures.matrixAutoUpdate=false;this.figures.visible=false;
  }
- private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis&&this.sky.material.uniforms.sunAlt.value<=-6;if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
+ private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis&&(!this.atmosphere||this.sky.material.uniforms.sunAlt.value<=-6);if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
  setFigures(on:boolean){this.figuresOn=on;this.updateFigures();this.invalidate()}
  setBrightness(v:number){this.brightness=clampBrightness(v);this.sky.material.uniforms.exposure.value=this.brightness;if(this.stars)this.stars.material.uniforms.exposure.value=this.brightness;this.invalidate()}
  setMilkyWay(on:boolean){this.milkyWayOn=on;this.sky.material.uniforms.milkyWay.value=this.milkyWayOn?1:0;this.invalidate()}
+ setGround(visible:boolean){this.groundVisible=visible;this.sky.material.uniforms.groundVisible.value=visible?1:0;if(this.stars)this.stars.material.uniforms.groundVisible.value=visible?1:0;const line=this.figures.children[0] as THREE.LineSegments<THREE.BufferGeometry,THREE.ShaderMaterial>;line.material.uniforms.groundVisible.value=visible?1:0;this.bodies.set(this.discs,visible);this.setPath(this.path);this.invalidate()}
+ setAtmosphere(on:boolean){this.atmosphere=on;this.sky.material.uniforms.atmosphere.value=on?1:0;if(this.stars)this.stars.material.uniforms.atmosphere.value=on?1:0;this.updateFigures();this.invalidate()}
  setGrid(visible:boolean){this.grid.visible=visible;this.invalidate()}
- setPath(path:SkyPathSample[]){for(const c of [...this.track.children]){this.track.remove(c);const line=c as THREE.Line;line.geometry.dispose();(line.material as THREE.Material).dispose()}
+ setPath(path:SkyPathSample[]){this.path=path;for(const c of [...this.track.children]){this.track.remove(c);const line=c as THREE.Line;line.geometry.dispose();(line.material as THREE.Material).dispose()}
   let current:THREE.Vector3[]=[];const flush=()=>{if(current.length>1){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(current),new THREE.LineDashedMaterial({color:0xe9bd83,dashSize:1.6,gapSize:.75,transparent:true,opacity:.85}));line.computeLineDistances();this.track.add(line)}current=[]};
-  for(const p of path){if(p.alt<0){flush();continue}current.push(new THREE.Vector3(...direction(p.alt,p.az)).multiplyScalar(83))}flush();this.invalidate()
+  for(const p of path){if(!canShowAltitude(p.alt,this.groundVisible)){flush();continue}current.push(new THREE.Vector3(...direction(p.alt,p.az)).multiplyScalar(83))}flush();this.invalidate()
  }
  dispose(){this.disposed=true;if(this.frame)cancelAnimationFrame(this.frame);this.resize.disconnect();this.bodies.dispose();this.scene.remove(this.bodies.group);this.scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line||o instanceof THREE.Points){o.geometry.dispose();const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)m.dispose()}});this.renderer.dispose();this.renderer.domElement.remove()}
 }
