@@ -75,7 +75,8 @@ export async function fetchN2yoVisualPasses(
     });
     if (!res.ok) return null;
     const data = (await res.json()) as N2yoResponse;
-    if (!data.passes?.length) return [];
+    if(data.error || !Array.isArray(data.passes)) return null;
+    if (!data.passes.length) return [];
     return filterUpcomingIssPasses(
       data.passes.map((p, i) => n2yoPassToPolandPass(p, i)),
       Date.now(),

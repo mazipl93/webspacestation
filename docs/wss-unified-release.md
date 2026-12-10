@@ -14,3 +14,6 @@
 
 ## Consolidated visual baseline
 The approved visual reference is `experiment/atlas-dark-photographic` at `33172189`. The integration branch `experiment/atlas-observation-m31` now includes those homepage carousel and dark Atlas changes, with the paginated AtlasView reconciled rather than overwritten. All subsequent changes start from the integration branch HEAD; never restart from cms/atlas-editorial or a visual-only branch. Verify homepage carousel and Atlas landing together with CMS, map and sitemap smoke tests before promotion.
+
+## ISS implementation
+Independent /sledziss view: 2D equirectangular Blue Marble with SGP4 ground track, deferred 3D, explicit observer selection, predicted passes, metadata preserved. Homepage instrument links directly to /sledziss. Default observer passes cached 5 min; custom coordinates private, validated. Fixed local SGP4 scan stopping before filtering visible passes. Runtime and browser verification required.

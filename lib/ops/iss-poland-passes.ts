@@ -265,7 +265,7 @@ export async function computeIssPolandPasses(
         ...metrics,
       });
       entryRough = null;
-      if (passes.length >= limit) break;
+      if ((visibleOnly ? passes.filter(p=>p.visible).length : passes.length) >= limit) break;
     }
 
     prevAbove = currAbove;
