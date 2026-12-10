@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ArrowUpRight,Clock3,Cloud,Compass,Moon,RefreshCw,Sunset,Telescope} from "lucide-react";
 import {OBSERVATION_CITIES,isObservationCity,type ObservationCity,type ObservationWeather} from "@/lib/ops/observation-weather";
 import {EQUIPMENT_LABELS,type Equipment} from "@/lib/astronomy/observing-profile";
-import {EMPTY_CATALOGUE,allowed,nightTimes,projectSky,recommendNight,skyAt} from "@/lib/astronomy/sky-engine";
+import {EMPTY_CATALOGUE,allowed,nightTimes,objectNightPath,projectSky,recommendNight,skyAt} from "@/lib/astronomy/sky-engine";
 import {dayInPoland,dayMinutes,localClock,localHourKey,midnight,moveDay} from "@/lib/astronomy/warsaw-time";
 import type {SkyCatalogue,SkyObject} from "@/lib/astronomy/sky-types";
 import s from "./EveningSky.module.css";
@@ -43,8 +43,27 @@ function SkyMap({objects,selected,onSelect,sunAlt}:{objects:SkyObject[];selected
  <p className={s.mapNote}>{selectedObject?selectedObject.name+" · wysokość "+degrees(selectedObject.alt)+" · azymut "+degrees(selectedObject.az)+" ("+direction(selectedObject.az)+")":"Wybierz obiekt na mapie lub z listy. Wschód jest po lewej, jak przy patrzeniu w niebo."}</p>
  </div>;
 }
-export default function EveningSky(){
+function NightPath({name,path,instant,onPick}:{name:string;path:ReturnType<typeof objectNightPath>;instant:number;onPick:(t:number)=>void}){
+ const start=path[0].time,end=path.at(-1)!.time;
+ const x=(t:number)=>40+(t-start)/(end-start)*560;
+ const y=(alt:number)=>18+(90-alt)/180*152;
+ const points=path.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(1)+" "+y(p.alt).toFixed(1)).join(" ");
+ const above=path.filter(p=>p.alt>=0&&p.sunAlt<=-6);
+ const best=above.reduce<(typeof path)[number]|null>((a,p)=>!a||p.alt>a.alt?p:a,null);
+ const labels=path.filter((_,i)=>i%24===0);
+ return <section className={s.path}><h3>Wysokość nad horyzontem · {name}</h3><svg viewBox="0 0 640 205" role="img" aria-label={"Wykres wysokości obiektu "+name+" od południa do kolejnego południa"}>
+ {path.slice(0,-1).map((p,i)=><rect key={p.time} x={x(p.time)} y="18" width={x(path[i+1].time)-x(p.time)+.2} height="152" fill={p.sunAlt<=-18?"#0c182b":p.sunAlt<=-6?"#2c4157":"#637b8f"} opacity=".8"/>)}
+ {[90,45,0,-45,-90].map(a=><g key={a}><line x1="40" x2="600" y1={y(a)} y2={y(a)} stroke="#b8c5d2" strokeOpacity={a===0?".8":".2"} strokeDasharray={a===0?undefined:"3 4"}/><text x="34" y={y(a)+4} textAnchor="end" fill="#dce4ec" fontSize="10">{a}°</text></g>)}
+ <path d={points} fill="none" stroke="#f1ca94" strokeWidth="2.5" vectorEffect="non-scaling-stroke"/>
+ {instant>=start&&instant<=end&&<line x1={x(instant)} x2={x(instant)} y1="18" y2="170" stroke="#fff" strokeDasharray="4 4"/>}
+ {labels.map(p=><text key={p.time} x={x(p.time)} y="189" fill="#dce4ec" textAnchor="middle" fontSize="10">{localClock(p.time)}</text>)}
+ {best&&<circle cx={x(best.time)} cy={y(best.alt)} r="4" fill="#fff"/>}
+ </svg><p>{best?"Najwyżej przy Słońcu co najmniej 6° pod horyzontem: "+localClock(best.time)+" · "+degrees(best.alt):"Brak próbek nad horyzontem po zmierzchu cywilnym."} {best&&<button type="button" onClick={()=>onPick(best.time)}>Ustaw godzinę</button>}</p><small>Próbki co 15 min · ciemniejsze tło oznacza głębszy zmierzch. Maksimum geometryczne nie gwarantuje widoczności.</small></section>
+}
+
+export default function EveningSky({expanded=false}:{expanded?:boolean}){
  const [now,setNow]=useState<number|null>(null),[city,setCity]=useState<ObservationCity>("Gdańsk"),[pickedDay,setDay]=useState<string|null>(null),[pickedMinutes,setMinutes]=useState<number|null>(null),[equipment,setEquipment]=useState<Equipment>("binoculars"),[selected,setSelected]=useState<string|null>(null);
+ const [query,setQuery]=useState("");
  const [catalogue,setCatalogue]=useState<SkyCatalogue>(EMPTY_CATALOGUE),[catalogueStatus,setCatalogueStatus]=useState<"loading"|"ready"|"error">("loading"),[catalogueRetry,retryCatalogue]=useState(0);
  const [weather,setWeather]=useState<ObservationWeather|null>(null),[weatherStatus,setWeatherStatus]=useState<"loading"|"ready"|"error">("loading"),[weatherRetry,retryWeather]=useState(0);
  useEffect(()=>{let timer:ReturnType<typeof setInterval>|undefined;const tick=()=>setNow(Date.now());function sync(){if(timer)clearInterval(timer);if(!document.hidden){tick();timer=setInterval(tick,60000)}}sync();document.addEventListener("visibilitychange",sync);return()=>{if(timer)clearInterval(timer);document.removeEventListener("visibilitychange",sync)}},[]);
@@ -72,6 +91,9 @@ export default function EveningSky(){
  const recommendations=useMemo(()=>day?recommendNight(day,loc,catalogue,equipment,getCloud):[],[day,loc,catalogue,equipment,getCloud]);
  const mapObjects=sky?.objects.filter(p=>allowed(p,equipment))??[];
  const selectedObject=sky?.objects.find(p=>p.id===selected);
+ const searchResults=useMemo(()=>{const q=query.trim().toLocaleLowerCase("pl");return q?(sky?.objects??[]).filter(p=>(p.name+" "+p.id+" "+(p.constellation??"")).toLocaleLowerCase("pl").includes(q)).slice(0,12):[]},[query,sky]);
+ const path=useMemo(()=>expanded&&selected&&day?objectNightPath(selected,day,loc,catalogue):[],[expanded,selected,day,loc,catalogue]);
+ function selectSearch(p:SkyObject){setSelected(p.id);if(!allowed(p,equipment))setEquipment(p.equipment);setQuery("")}
  function showRecommendation(id:string,t:number){setDay(dayInPoland(t));setMinutes(Math.floor((t-midnight(dayInPoland(t)))/60000));setSelected(id)}
  const weatherTime=weather?.updatedAt?localClock(new Date(weather.updatedAt)):null;
  return <div className={s.inner}>
@@ -86,8 +108,9 @@ export default function EveningSky(){
  </div>
  <div className={s.equipment}><span><Telescope size={17}/> Dostępny sprzęt</span><div role="group" aria-label="Sprzęt obserwacyjny">{(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map(k=><button type="button" key={k} aria-pressed={equipment===k} onClick={()=>setEquipment(k)}>{EQUIPMENT_LABELS[k]}</button>)}</div></div>
  <div className={s.columns}>
- <div><SkyMap objects={mapObjects} selected={selected} onSelect={setSelected} sunAlt={sky?.sunAlt??-18}/>
+ <div>{expanded&&<div className={s.searchBox}><label htmlFor="wss-sky-search">Znajdź obiekt</label><input id="wss-sky-search" type="search" placeholder="Jowisz, M31, Orion…" value={query} onChange={e=>setQuery(e.target.value)}/>{query.trim()&&<div className={s.searchResults}>{searchResults.length?searchResults.map(p=><button type="button" key={p.id} onClick={()=>selectSearch(p)}><strong>{p.name}</strong><small>{degrees(p.alt)} · {p.alt>=0?"nad horyzontem":"pod horyzontem"}</small></button>):<p>Brak obiektu w obecnym katalogu.</p>}</div>}</div>}<SkyMap objects={mapObjects} selected={selected} onSelect={setSelected} sunAlt={sky?.sunAlt??-18}/>
  {selectedObject&&<div className={s.selected}><div><strong>{selectedObject.name}</strong><p>{selectedObject.alt>=0?"Nad horyzontem":"Pod horyzontem"} · {degrees(selectedObject.alt)} · {direction(selectedObject.az)} {selectedObject.constellation?" · "+selectedObject.constellation:""}</p>{selectedObject.note&&<p>{selectedObject.note}</p>}</div>{selectedObject.href&&<Link href={selectedObject.href}>Karta Atlasu <ArrowUpRight size={14}/></Link>}</div>}
+ {expanded&&selectedObject&&path.length>0&&<NightPath name={selectedObject.name} path={path} instant={instant} onPick={t=>showRecommendation(selectedObject.id,t)}/>}
  <details className={s.above}><summary>Obiekty na mapie ({mapObjects.filter(p=>p.alt>=0).length})</summary><div>{mapObjects.filter(p=>p.alt>=0).sort((a,b)=>b.alt-a.alt).map(p=><button type="button" key={p.id} aria-pressed={selected===p.id} onClick={()=>setSelected(p.id)}>{p.name} · {degrees(p.alt)}</button>)}</div></details>
  </div>
  <div className={s.recommendations}><p className={s.eyebrow}>PLANER OBSERWACJI / WSS</p><h3>Co obserwować tej nocy?</h3><p className={s.sub}>{day?dateLabel(midnight(day)+12*3600000)+" – "+dateLabel(midnight(moveDay(day,1))+8*3600000):"Wieczór i następny poranek"} · {EQUIPMENT_LABELS[equipment]}</p>

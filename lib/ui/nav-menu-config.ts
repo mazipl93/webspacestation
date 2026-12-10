@@ -117,6 +117,7 @@ export const NAV_HUB_LINKS: NavMenuLink[] = [
 ];
 
 export const NAV_MORE_LINKS: NavMenuLink[] = [
+  {label:"Planetarium WSS",href:"/planetarium",description:"Mapa nieba i własny planer obserwacji (alfa)",icon:Telescope},
   {
     label: "ISS tracker na żywo",
     href: "/mapa",

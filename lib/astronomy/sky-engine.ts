@@ -23,8 +23,9 @@ export function fixedHorizon(ra:number,dec:number,time:Date,obs:Observer){
 }
 export function skyAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  const obs=observer(loc),sun=bodyHorizon(Body.Sun,time,obs,false),moon=Illumination(Body.Moon,time).phase_fraction;
+ const rotation=catalogue.fixed.length?Rotation_EQJ_EQD(time):null;
  const objects:SkyObject[]=solar.map(p=>{const h=bodyHorizon(p.body,time,obs);return {id:p.id,name:p.name,kind:"solar",equipment:p.equipment,href:catalogue.solarLinks[p.id],alt:h.altitude,az:h.azimuth,mag:Illumination(p.body,time).mag}});
- for(const p of catalogue.fixed){const h=fixedHorizon(p.ra,p.dec,time,obs);objects.push({id:p.slug,name:p.name,kind:p.category==="gwiazdy"?"star":"deep",equipment:p.equipment,href:p.href,note:p.note,source:p.source,constellation:p.constellation,alt:h.altitude,az:h.azimuth})}
+ for(const p of catalogue.fixed){const v=VectorFromSphere(new Spherical(p.dec,p.ra,1),time);const eq=EquatorFromVector(RotateVector(rotation!,v));const h=Horizon(time,obs,eq.ra,eq.dec,"normal");objects.push({id:p.slug,name:p.name,kind:p.category==="gwiazdy"?"star":"deep",equipment:p.equipment,href:p.href,note:p.note,source:p.source,constellation:p.constellation,alt:h.altitude,az:h.azimuth})}
  return {objects,sunAlt:sun.altitude,moonFraction:moon};
 }
 export function nightTimes(day:string,loc:SkyPosition){
@@ -64,4 +65,15 @@ export function recommendNight(day:string,loc:SkyPosition,catalogue:SkyCatalogue
   }
  }
  return [...best.values()].sort((a,b)=>b.score-a.score).slice(0,12);
+}
+
+/** One object's altitude across the local civil evening and next morning. Actual computed positions, not image interpolation. */
+export type SkyPathSample={time:number;alt:number;az:number;sunAlt:number};
+export function objectNightPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue):SkyPathSample[]{
+ const start=midnight(day)+12*3600000,end=midnight(moveDay(day,1))+12*3600000;
+ const planet=solar.find(p=>p.id===id),fixed=catalogue.fixed.find(p=>p.slug===id);
+ if(!planet&&!fixed)return [];
+ const obs=observer(loc),samples:SkyPathSample[]=[];
+ for(let t=start;t<=end;t+=15*60000){const date=new Date(t),h=planet?bodyHorizon(planet.body,date,obs):fixedHorizon(fixed!.ra,fixed!.dec,date,obs);samples.push({time:t,alt:h.altitude,az:h.azimuth,sunAlt:bodyHorizon(Body.Sun,date,obs,false).altitude})}
+ return samples;
 }
