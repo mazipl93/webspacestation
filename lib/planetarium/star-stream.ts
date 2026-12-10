@@ -32,7 +32,7 @@ export class StarStream{
   if(this.retry)clearTimeout(this.retry);this.retry=undefined;let next=Infinity;for(const id of this.wanted.keys()){const until=this.failed.get(id)??0;if(until>Date.now())next=Math.min(next,until)}if(Number.isFinite(next))this.retry=setTimeout(()=>{this.retry=undefined;this.invalidate()},Math.max(1,next-Date.now()+30));
  }
  private async load(p:StarPage,signal:AbortSignal){
-  const res=await this.transport.fetch(this.transport.assetUrl(pageKey(this.manifest,p)),{signal,credentials:"omit"});if(!res.ok)throw Error("Star page unavailable");
+  const res=await this.transport.fetch(this.transport.assetUrl(pageKey(this.manifest,p)),{signal,credentials:"same-origin"});if(!res.ok)throw Error("Star page unavailable");
   const buffer=await res.arrayBuffer();if(buffer.byteLength>512*1024)throw Error("Star page size");
   if(globalThis.crypto?.subtle){const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));if(Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")!==p.sha256)throw Error("Star page digest")}
   const rows=decodeStarPage(buffer,p),id=pageId(p);if(signal.aborted)throw Error("Star page cancelled");if(this.disposed||!this.material||!this.wanted.has(id))return;

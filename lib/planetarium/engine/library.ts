@@ -16,7 +16,7 @@ export function parseLibrary(value:unknown):OpticalLibrary|null{
  return p as OpticalLibrary;
 }
 export async function loadOpticalLibrary(signal:AbortSignal){
- const r=await fetch(assetUrl("optical/library.json"),{signal,cache:"no-cache",credentials:"omit"});
+ const r=await fetch(assetUrl("optical/library.json"),{signal,cache:"no-cache",credentials:"same-origin"});
  if(!r.ok)throw Error("Optical library unavailable");
  const p=parseLibrary(await r.json());if(!p)throw Error("Unsupported optical library");return p;
 }

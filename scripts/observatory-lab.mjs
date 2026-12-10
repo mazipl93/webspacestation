@@ -22,7 +22,7 @@ if(!process.argv.includes("--build-only")){
    if(!info.isFile())throw Error("Not a file");
    res.writeHead(200,{"Content-Type":mime[path.extname(file)]??"application/octet-stream","Content-Length":info.size,"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
    if(req.method==="HEAD")res.end();else{const stream=createReadStream(file);stream.on("error",()=>res.destroy());stream.pipe(res)}
-  }catch{if(!res.headersSent)res.writeHead(404);res.end()}
+  }catch(e){console.warn("[WSS Lab] unavailable:",req.url,e instanceof Error?e.message:String(e));if(!res.headersSent)res.writeHead(404);res.end()}
  });
  const port=Number(process.env.WSS_LAB_PORT||3001);
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error("Invalid WSS_LAB_PORT");

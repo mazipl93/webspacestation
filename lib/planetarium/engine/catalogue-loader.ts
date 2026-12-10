@@ -8,7 +8,8 @@ export function createCatalogueLoader(transport:AssetTransport){
   const ctl=new AbortController(),cancel=()=>ctl.abort();
   if(signal.aborted)cancel();else signal.addEventListener("abort",cancel,{once:true});
   const timer=setTimeout(cancel,timeoutMs);
-  try{const response=await transport.fetch(transport.assetUrl(key),{signal:ctl.signal,credentials:"omit"});if(!response.ok)throw Error("Unavailable: "+key);const value:unknown=await response.json();if(ctl.signal.aborted)throw Error("Cancelled: "+key);return value}
+  try{const response=await transport.fetch(transport.assetUrl(key),{signal:ctl.signal,credentials:"same-origin"});if(!response.ok)throw Error("HTTP "+response.status);if(response.headers.get("content-type")?.includes("text/html"))throw Error("Received HTML instead of catalogue JSON (check private port authentication)");const value:unknown=await response.json();if(ctl.signal.aborted)throw Error("Cancelled");return value}
+  catch(e){throw Error(key+": "+(ctl.signal.aborted?(signal.aborted?"cancelled":"request timeout"):e instanceof Error?e.message:String(e)))}
   finally{clearTimeout(timer);signal.removeEventListener("abort",cancel)}
  }
  async function deep(signal:AbortSignal):Promise<{manifest:StarManifest|null;rows:StarRow[]}>{

@@ -20,9 +20,9 @@ async function boot(){
  ctl=new AbortController();let done=false,failed=0;
  const scene=createObservatoryEngine(host,{assetStatus:(_l,_t,d,f)=>{done=d;failed=f}},platform);engine=scene;
  scene.setGround(false);scene.setAtmosphere(false);scene.setBortle(1);scene.setSky(date,loc,sky.sunAlt,sky.objects,null,sky.sunAz,sky.discs,sky.satellites);
- const base=await loader.base(ctl.signal);scene.setStars(base);const supplement=await loader.supplemental(base,ctl.signal);scene.setStars(supplement.rows);if(supplement.manifest)scene.setStarManifest(supplement.manifest);
- try{scene.setOpticalLibrary(await loader.optical(ctl.signal))}catch{log("UWAGA · brak zewnętrznego manifestu optycznego; używam katalogu wbudowanego")}
- await waitFor(()=>done,"panorama i krajobraz",30000);
+ log("ETAP · pobieranie podstawowego katalogu gwiazd");const base=await loader.base(ctl.signal);log("OK · katalog podstawowy: "+base.length+" gwiazd");scene.setStars(base);log("ETAP · pobieranie katalogów uzupełniających");const supplement=await loader.supplemental(base,ctl.signal);scene.setStars(supplement.rows);if(supplement.manifest)scene.setStarManifest(supplement.manifest);
+ log("ETAP · manifest fotografii");try{scene.setOpticalLibrary(await loader.optical(ctl.signal))}catch(e){log("UWAGA · "+String(e)+"; używam katalogu wbudowanego")}
+ log("ETAP · oczekiwanie na panoramę i krajobraz");await waitFor(()=>done,"panorama i krajobraz",30000);
  check(scene.prepareFirstFrame(),"Pierwsza klatka WebGL");
  check(host.querySelectorAll("canvas").length===1,"Dokładnie jeden canvas");
  log("Katalog: "+(supplement.rows.length+(supplement.manifest?.count??0))+" gwiazd; błędy zasobów startowych: "+failed);
