@@ -1,14 +1,13 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import Link from "next/link";
 import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
 import { ATLAS_PATH } from "@/lib/atlas/catalog";
-import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronRight, MoonStar, ScanLine, Radio, Rocket, Satellite, Pause, Play } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
-import OrbitalEarth from "./OrbitalEarth";
 import EveningSky from "./EveningSky";
 import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
@@ -54,7 +53,7 @@ function SkyPlanner() {
   </section>;
 }
 
-function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title: string; caption: string; credit: string }) {
+function PhotoExplorer({ photo, title, caption, credit, onOpenChange }: { photo: string; title: string; caption: string; credit: string; onOpenChange?: (open: boolean) => void }) {
   const viewer = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -66,11 +65,11 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
     });
   }
   return <>
-    <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => viewer.current?.showModal()} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
+    <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => { viewer.current?.showModal(); if (viewer.current?.open) onOpenChange?.(true); }} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
       <span className="relative grid size-14 place-items-center rounded-full border border-white/65 bg-black/35 transition-transform group-hover:scale-110 motion-reduce:transition-none"><ScanLine size={24}/></span>
       <span className="rounded-full bg-black/60 px-3 py-2 text-xs font-semibold tracking-wide">Zobacz z bliska</span>
     </button>
-    <dialog ref={viewer} onClose={() => setZoom(1)} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-md border border-white/20 bg-[var(--wss-editorial)] p-3 text-white backdrop:bg-black/90 sm:p-5">
+    <dialog ref={viewer} onClose={() => { setZoom(1); onOpenChange?.(false); }} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-md border border-white/20 bg-[var(--wss-editorial)] p-3 text-white backdrop:bg-black/90 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3"><strong>{title}</strong><button type="button" onClick={() => viewer.current?.close()} className="rounded-full border border-white/40 px-4 py-2 text-sm">Zamknij</button></div>
       <div ref={viewport} tabIndex={0} aria-label="Zdjęcie. Po powiększeniu możesz przesuwać kadr." className="h-[52dvh] overflow-auto overscroll-contain rounded-lg bg-black sm:h-[62dvh]">
         <button type="button" aria-label={zoom === 1 ? "Powiększ wybrany fragment" : "Przywróć cały kadr"} style={{width: zoom * 100 + "%", height: zoom * 100 + "%", cursor: zoom === 1 ? "zoom-in" : "zoom-out"}} className="block" onClick={event => {
@@ -86,11 +85,84 @@ function PhotoExplorer({ photo, title, caption, credit }: { photo: string; title
 
 export type HomeAtlasObject = Pick<AtlasDraft, "name" | "slug" | "category" | "summary" | "image">;
 
+const SLIDE_DURATION = 10000;
+const atlasHref = (object: HomeAtlasObject) => `/atlas/${object.category}/${object.slug}`;
+
+function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
+  const slides = objects.filter(object => !!object.image?.url).slice(0,5);
+  const count = slides.length;
+  const [index,setIndex] = useState(0);
+  const [elapsed,setElapsed] = useState(0);
+  const [paused,setPaused] = useState(false);
+  const [hidden,setHidden] = useState(false);
+  const [viewerOpen,setViewerOpen] = useState(false);
+  const [focused,setFocused] = useState(false);
+  const active = count ? index % count : 0;
+  const lead = slides[active];
+  const queued = Array.from({length:Math.max(0,count-1)},(_,i)=>slides[(active+i+1)%count]);
+  const next = queued[0];
+  const running = count>1 && !paused && !hidden && !viewerOpen && !focused;
+  function advance() { if (count>1) {setIndex(i=>(i+1)%count);setElapsed(0);} }
+  useEffect(()=>{
+    const visibility=()=>setHidden(document.hidden);
+    visibility();
+    document.addEventListener("visibilitychange",visibility);
+    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+    if(media.matches)setPaused(true);
+    const motion=()=>{if(media.matches)setPaused(true);};
+    media.addEventListener("change",motion);
+    return()=>{document.removeEventListener("visibilitychange",visibility);media.removeEventListener("change",motion);};
+  },[]);
+  useEffect(()=>{
+    if(!running)return;
+    let last=performance.now();
+    const timer=window.setInterval(()=>{
+      const now=performance.now(),delta=now-last;last=now;
+      setElapsed(value=>Math.min(SLIDE_DURATION,value+delta));
+    },100);
+    return()=>window.clearInterval(timer);
+  },[running,active]);
+  useEffect(()=>{
+    if(elapsed>=SLIDE_DURATION&&running){setIndex(i=>(i+1)%count);setElapsed(0);}
+  },[elapsed,running,count]);
+  return <div className={`${css.atlasOpening} ${!lead?css.atlasOpeningEmpty:""}`}
+    onFocusCapture={()=>setFocused(true)}
+    onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
+    {lead&&<section id="atlas" className={`${css.atlas} ${css.topAtlas} ${css.carouselHero} ${orbit.anchor}`} aria-label="Atlas kosmosu, pokaz obiektów" aria-roledescription="karuzela">
+      <div className={css.carouselImages} aria-hidden="true">
+        {slides.map((slide,i)=>slide.image&&<div key={slide.slug} className={`${css.atlasImage} ${css.carouselLayer} ${i===active?css.carouselLayerActive:""}`} data-object={slide.slug}><CoverImage src={slide.image.url} alt="" fill priority={i===0} loading={i===0?undefined:"eager"} suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>)}
+      </div>
+      <div className={`${css.atlasTop} ${css.carouselTop}`}><span>Atlas kosmosu</span>
+      {next&&<div className={css.slideControl}>
+        <div className={css.slideStatus}><span>Następne zdjęcie · {Math.ceil((SLIDE_DURATION-elapsed)/1000)} s</span><strong>{next.name}</strong><div className={css.slideProgress} role="progressbar" aria-label="Czas do następnego zdjęcia" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(elapsed/SLIDE_DURATION*100)}><i style={{transform:`scaleX(${elapsed/SLIDE_DURATION})`}}/></div></div>
+        <button type="button" aria-label={paused?"Wznów pokaz":"Wstrzymaj pokaz"} title={paused?"Wznów pokaz":"Wstrzymaj pokaz"} onClick={()=>{setPaused(p=>!p);setFocused(false);}}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>
+        <button type="button" aria-label="Następny obiekt" title="Następny obiekt" onClick={()=>{advance();setFocused(false);}}><ChevronRight size={19}/></button>
+      </div>}
+      </div>
+      {lead.image&&<PhotoExplorer key={lead.slug} photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary} onOpenChange={setViewerOpen}/>}
+      <div key={lead.slug+"-body"} className={`${css.atlasBody} ${css.slideBody}`}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
+      <h1 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h1>
+      <p className={css.deck}>{lead.summary}</p><Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
+      </div>
+      <div className={css.slideFoot}>{lead.image&&<a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>}<span>{active+1} / {count}</span></div>
+    </section>}
+    <aside className={`${css.digest} ${css.paperDigest} ${css.carouselDigest}`} aria-label="Z Atlasu kosmosu"><div className={css.paperDigestHeader}><h2>Z Atlasu kosmosu</h2></div>
+      <div className={css.carouselQueue}>
+        {!lead&&<p className={css.paperEmpty}>Katalog jest w przygotowaniu.</p>}
+        {queued.map((object,i)=><Link className={css.queueCard} data-object={object.slug} key={lead.slug+":"+object.slug} href={atlasHref(object)} style={{"--queue-offset":i===queued.length-1?"16%":"calc(100% + 3px)"} as CSSProperties}>
+          {object.image&&<CoverImage src={object.image.url} fill alt="" sizes="(max-width: 860px) 90vw, 32vw" suppressFallback loading="eager" className={css.cover}/>}
+          <div className={css.queueText}><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
+          {object.image&&<span className={css.queueCredit}>{object.image.credit} · {object.image.license}</span>}
+        </Link>)}
+      </div>
+      <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
+    </aside>
+  </div>;
+}
+
 export default function StationHome({ articles, atlasObjects, telemetry, toolsBase }: { articles: Story[]; atlasObjects: HomeAtlasObject[]; telemetry: ReactNode; toolsBase: string }) {
   const [instrument,setInstrument] = useState(0);
-  const lead = atlasObjects.find(object => object.slug === "m104" && object.image) ?? atlasObjects.find(object => object.image) ?? atlasObjects[0];
-  const objectStories = atlasObjects.filter(object => object.slug !== lead?.slug).slice(0, 4);
-  const atlasHref = (object: HomeAtlasObject) => `/atlas/${object.category}/${object.slug}`;
+
   const latest = [...articles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const story = latest[0];
 
@@ -105,22 +177,24 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
       <div className={css.orbitalIntro}>
         <div className={css.orbitalScene}>
           <div className={css.orbitalPanorama} aria-hidden="true"/>
-          <div className={story ? orbit.opening : orbit.openingSolo}>
-            <OrbitalEarth tracker={toolsBase + "/sledziss"} />
-            {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
-              <div className={orbit.featureImage}>
-                <CoverImage src={story.image} alt="" fill priority sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
-                <span className={orbit.latestLabel}>Najnowszy artykuł</span>
-              </div>
-              <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h1>{story.title}</h1><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
-            </Link>}
-          </div>
+          <AtlasCarousel objects={atlasObjects}/>
           <p className={css.skyCredit}>
-            Droga Mleczna: <a href="https://www.eso.org/public/images/paranalmw/">P. Horálek/ESO</a>
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · kadrowanie
+            <a href="https://www.eso.org/public/images/eso1804a/" title="Lupus 3, fotografia ESO/R. Colombari">ESO/R. Colombari</a>
+            · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span title="Kadrowanie i przyciemnienie fotografii">zmodyfikowano</span>
           </p>
         </div>
-        {latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
+        <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
+      </div>
+      <div id="niebo" className={orbit.anchor}><EveningSky/></div>
+      {story && <section className={css.newsEdition} aria-label="Najnowsze publikacje">
+{story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
+              <div className={orbit.featureImage}>
+                <CoverImage src={story.image} alt="" fill sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
+                <span className={orbit.latestLabel}>Najnowszy artykuł</span>
+              </div>
+              <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h2>{story.title}</h2><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
+            </Link>}
+{latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
           <div className={orbit.recentHeader}>
             <h2 id="recent-title">Z ostatnich publikacji</h2>
             <Link href="/aktualnosci">Archiwum <ArrowRight size={15} aria-hidden="true"/></Link>
@@ -137,32 +211,7 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
             </li>)}
           </ul>
         </section>}
-        <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
-      </div>
-      <div id="niebo" className={orbit.anchor}><EveningSky/></div>
-      <div className={lead ? css.edition : undefined}>
-        {lead && <section id="atlas" className={`${css.atlas} ${orbit.anchor}`} aria-label="Atlas kosmosu">
-          {lead.image && <div className={css.atlasImage}><CoverImage key={lead.slug} src={lead.image.url} alt="" fill suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>}
-          <div className={css.atlasTop}><span>Atlas kosmosu</span></div>
-          {lead.image && <PhotoExplorer photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary}/>}
-          <div className={css.atlasBody}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
-          <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
-          <p className={css.deck}>{lead.summary}</p>
-          <Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
-          </div>
-          {lead.image && <div className="relative flex flex-wrap items-center justify-between gap-2 px-5 pb-4 text-[11px] text-white/85 sm:px-8">
-            <a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>
-          </div>}
-        </section>}
-        <aside className={css.digest} aria-label="Z Atlasu kosmosu"><h2>Z Atlasu kosmosu</h2>
-          {!lead && <p className="text-sm text-text-secondary">Katalog jest w przygotowaniu. Pierwsze obiekty pojawią się po weryfikacji redakcyjnej.</p>}
-          {objectStories.map(object=><Link className={css.dispatch} key={object.slug} href={atlasHref(object)}>
-            {object.image && <div className={css.mini}><CoverImage src={object.image.url} fill alt="" sizes="86px" suppressFallback className={css.cover}/></div>}
-            <div><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
-          </Link>)}
-          <Link className={css.archive} href={ATLAS_PATH}>Otwórz cały Atlas <ArrowRight size={17}/></Link>
-        </aside>
-      </div>
+      </section>}
       <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
         <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
         <div id="obserwacje" className={css.sky}><SkyPlanner/></div>

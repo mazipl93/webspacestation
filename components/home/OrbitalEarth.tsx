@@ -43,6 +43,8 @@ export default function OrbitalEarth({ tracker }: { tracker: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<ReturnType<typeof loadSurface> | null>(null);
   const [ready, setReady] = useState(false);
+  const [live, setLive] = useState(false);
+  const [photoFailed, setPhotoFailed] = useState(false);
   const [failed, setFailed] = useState(false);
   const [center, setCenter] = useState(20);
   const [route, setRoute] = useState(false);
@@ -103,20 +105,22 @@ export default function OrbitalEarth({ tracker }: { tracker: string }) {
     return () => cancelAnimationFrame(frame);
   }, [ready, clock, center, route, globePast, globeFuture]);
   const marker = iss && project(iss.latitude, iss.longitude, center);
-  function showStation() { if (iss) setCenter(iss.longitude); setRoute(true); }
+  function showStation() { if (iss) setCenter(iss.longitude); setRoute(true); setLive(true); }
   return <section className={styles.earth} aria-label="Ziemia i Międzynarodowa Stacja Kosmiczna">
-    <div className={styles.earthTitle}><small>Widok z orbity</small><h2>Ziemia</h2></div>
-    <div className={styles.planet} onPointerDown={e => { if ((e.target as HTMLElement).closest("button")) return; drag.current = {x:e.clientX,center}; e.currentTarget.setPointerCapture(e.pointerId); }}
+    <div className={styles.earthTitle}><small>{live ? "Model orbitalny" : "Ziemia z punktu L1"}</small><h2>Ziemia</h2></div>
+    <div className={`${styles.planet} ${!live && !photoFailed ? styles.photographicPlanet : ""}`} onPointerDown={e => { if ((!live && !photoFailed) || (e.target as HTMLElement).closest("button")) return; drag.current = {x:e.clientX,center}; e.currentTarget.setPointerCapture(e.pointerId); }}
       onPointerMove={e => { if (drag.current) setCenter(drag.current.center + (drag.current.x - e.clientX) * 180 / e.currentTarget.clientWidth); }}
       onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}}>
-      <canvas ref={canvas} width={size} height={size} aria-label="Ziemia z oświetloną półkulą i nocnym cieniem" role="img"/>
-      {!ready && <span className={styles.loading}>{failed ? "Model Ziemi chwilowo niedostępny" : "Ładowanie Ziemi…"}</span>}
-      {ready && marker?.visible && <button className={styles.marker} style={{left:marker.x/size*100+"%",top:marker.y/size*100+"%"}} onClick={()=>setRoute(!route)} aria-pressed={route}>ISS</button>}
+      <canvas ref={canvas} width={size} height={size} aria-label="Model Ziemi z oświetloną półkulą i nocnym cieniem" role="img" style={{visibility:live || photoFailed ? "visible" : "hidden"}}/>
+      {!live && !photoFailed && <img className={styles.earthPhotograph} src="https://svs.gsfc.nasa.gov/vis/a030000/a030600/a030610/dscovr_epic_africa_dxm_crop_print.jpg" alt="Ziemia, Europa i Afryka, zdjęcie DSCOVR EPIC z 6 lipca 2015 roku" fetchPriority="high" onError={()=>setPhotoFailed(true)}/> }
+      {(live || photoFailed) && !ready && <span className={styles.loading}>{failed ? "Model Ziemi chwilowo niedostępny" : "Ładowanie Ziemi…"}</span>}
+      {(live || photoFailed) && ready && marker?.visible && <button className={styles.marker} style={{left:marker.x/size*100+"%",top:marker.y/size*100+"%"}} onClick={()=>setRoute(!route)} aria-pressed={route}>ISS</button>}
     </div>
-    <div className={styles.earthFoot}><div className={styles.buttons}><button aria-label="Obróć Ziemię na zachód" onClick={()=>setCenter(center-25)}>←</button><button disabled={!iss} onClick={showStation}>Znajdź ISS</button><button aria-label="Obróć Ziemię na wschód" onClick={()=>setCenter(center+25)}>→</button></div>
+    <div className={styles.earthFoot}><div className={styles.buttons}><button aria-label="Obróć Ziemię na zachód" onClick={()=>{setLive(true);setCenter(center-25);}}>←</button><button disabled={!iss} onClick={showStation}>Znajdź ISS</button><button aria-label="Obróć Ziemię na wschód" onClick={()=>{setLive(true);setCenter(center+25);}}>→</button></div>
     <small>{iss ? "Pozycja ISS · " + new Date(iss.timestamp*1000).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw"}) : "Brak aktualnej pozycji ISS"}</small>
     {route && !globeFuture.length && <small>Trasa chwilowo niedostępna.</small>}
+    {live && !photoFailed && <button className={styles.photoReturn} type="button" onClick={()=>setLive(false)}>Wróć do zdjęcia Ziemi</button>}
     <a href={tracker}>Pełny tracker ISS ↗</a></div>
-    <small className={styles.credit}>NASA Blue Marble</small>
+    {live || photoFailed ? <small className={styles.credit}>Model: NASA Blue Marble</small> : <a className={styles.credit} href="https://svs.gsfc.nasa.gov/30610/" target="_blank" rel="noreferrer">NASA / DSCOVR EPIC · 06.07.2015</a>}
   </section>;
 }
