@@ -20,3 +20,6 @@ Independent /sledziss view: 2D equirectangular Blue Marble with SGP4 ground trac
 
 ## Revised ISS scope (owner decision)
 One public ISS tracker, interactive Leaflet 2D on /mapa (existing canonical URL); /sledziss permanently redirects. No 3D in tracker. Old files kept until regression audit, not linked by new interface. Preserve launch-site layer and pass forecasts. Update sitemap and metadata; review remaining old internal links before release.
+
+## Aurora implementation
+/zorza replaced by independent observer desk: NOAA OVATION image, validated nullable Kp/RTSW readings, Kp forecast and history, optional city weather. Shared cached NOAA server endpoint (120 s); no automatic GPS or legacy terminal mounting. Advanced solar/X-ray/alert functions require parity audit before release. Legacy files retained in repository, not exposed by new route.

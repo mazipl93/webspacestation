@@ -84,11 +84,11 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
     id: "aurora-terminal",
     path: "/zorza",
     title: "Czy dziś będzie zorza? · indeks Kp na żywo",
-    headline: "Terminal zorzy polarnej · space weather na żywo",
+    headline: "Obserwatorium zorzy polarnej · pogoda kosmiczna",
     description:
       "Monitoruj zorzę polarną na żywo: indeks geomagnetyczny Kp, wiatr słoneczny Bz, prognoza burz i mapa widoczności zorzy w Polsce i na świecie. Dane NOAA.",
     longDescription:
-      "Sprawdź szansę na zorzę dziś i w najbliższych godzinach. Terminal łączy indeks Kp, parametry wiatru słonecznego, prognozę NOAA i mapę owali auroralnych. Narzędzie dla łowców zórz i fotografów nocnego nieba.",
+      "Sprawdź szansę na zorzę dziś i w najbliższych godzinach. Terminal łączy indeks Kp, parametry wiatru słonecznego, prognozę NOAA i oficjalną prognozę OVATION. Narzędzie dla łowców zórz i fotografów nocnego nieba.",
     keywords: [
       "zorza polarna",
       "zorza polarna dziś",
@@ -108,7 +108,7 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
     featureList: [
       "Indeks Kp i dane geomagnetyczne na żywo",
       "Wiatr słoneczny i parametr Bz",
-      "Mapa owali auroralnych i widoczności zorzy",
+      "Oficjalna prognoza OVATION NOAA",
       "Prognoza burz geomagnetycznych NOAA",
     ],
     faq: [
@@ -125,7 +125,7 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
       {
         question: "Skąd pochodzą dane w terminalu zorzy?",
         answer:
-          "Korzystamy z publicznych źródeł NOAA SWPC i pokrewnych serwisów space weather. Dane są odświeżane co około minutę.",
+          "Korzystamy z publicznych źródeł NOAA SWPC i pokrewnych serwisów space weather. Odczyty są odświeżane co około dwie minuty; każdy pomiar ma własny czas.",
       },
     ],
     relatedToolIds: ["iss-tracker", "rocket-launches"],
