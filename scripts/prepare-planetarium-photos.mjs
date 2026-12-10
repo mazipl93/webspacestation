@@ -17,18 +17,34 @@ async function sky(){
  const buf=await source("https://cdn.eso.org/images/original/eso0932a.tif","10f209ab83e1fd89e7fa1ed70277ffc6ed19c43549f04ec637c6806d98aff035",process.env.WSS_ESO_SOURCE);
  const w=4096,h=2048;
  const raw=await sharp(buf).resize(w,h,{fit:"fill"}).removeAlpha().toColourspace("srgb").raw().toBuffer();
- // 5x5 morphological opening, in two separable directions, suppresses historical point stars but preserves dust structure.
- const temp=Buffer.alloc(raw.length),opened=Buffer.alloc(raw.length);
- function pass(input,output,horizontal,min){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*3;for(let c=0;c<3;c++){let value=min?255:0;for(let k=-2;k<=2;k++){const xx=horizontal?(x+k+w)%w:x,yy=horizontal?y:Math.max(0,Math.min(h-1,y+k));const v=input[(yy*w+xx)*3+c];value=min?Math.min(value,v):Math.max(value,v)}output[i+c]=value}}}
- pass(raw,temp,true,true);pass(temp,opened,false,true);pass(opened,temp,true,false);pass(temp,opened,false,false);
+ // Use a continuous, luminance-aware filter rather than erosion/dilation,
+ // which introduced square footprints and destroyed the actual dust lanes.
+ // A 3x3 median only estimates isolated peaks; most photographic signal is retained.
+ const median=await sharp(raw,{raw:{width:w,height:h,channels:3}}).median(3).raw().toBuffer();
+ const local=await sharp(median,{raw:{width:w,height:h,channels:3}}).blur(1.05).raw().toBuffer();
+ const opened=Buffer.alloc(raw.length);
+ for(let i=0;i<raw.length;i+=3){
+  const lum=.2126*raw[i]+.7152*raw[i+1]+.0722*raw[i+2];
+  const bg=.2126*local[i]+.7152*local[i+1]+.0722*local[i+2];
+  // Retain broad structure, suppress only very sharp isolated peaks.
+  const peak=Math.max(0,lum-bg),keep=1-.86*smooth(10,55,peak);
+  for(let c=0;c<3;c++)opened[i+c]=Math.round(clamp(local[i+c]+(raw[i+c]-local[i+c])*keep,0,255));
+ }
  // Two historical Jupiter images in the public panorama are replaced by adjacent diffuse sky.
  for(const [lon,lat] of [[13.4,-16.6],[69,-58.4]]){const cx=(.5-lon/360)*w,cy=(.5-lat/180)*h;const rx=Math.ceil(3*w/(360*Math.cos(lat*Math.PI/180))),ry=Math.ceil(3*h/180);for(let y=Math.max(0,Math.floor(cy-ry));y<Math.min(h,Math.ceil(cy+ry));y++)for(let x=Math.floor(cx-rx);x<Math.ceil(cx+rx);x++){const r=Math.hypot((x-cx)/rx,(y-cy)/ry);if(r>=1)continue;const i=(y*w+(x+w)%w)*3,j=(y*w+(x+rx*2+w)%w)*3;const a=1-smooth(.6,1,r);for(let c=0;c<3;c++)opened[i+c]=Math.round(opened[i+c]*(1-a)+opened[j+c]*a)}}
- const blurred=await sharp(opened,{raw:{width:w,height:h,channels:3}}).blur(.65).raw().toBuffer();
+ const blurred=await sharp(opened,{raw:{width:w,height:h,channels:3}}).blur(1.25).raw().toBuffer();
  const hist=new Uint32Array(256);for(let i=0;i<blurred.length;i+=3)hist[Math.round(.2126*blurred[i]+.7152*blurred[i+1]+.0722*blurred[i+2])]++;
  function percentile(p){let n=0;for(let i=0;i<256;i++){n+=hist[i];if(n>=w*h*p)return i}return 255}
- const black=percentile(.48),white=Math.max(black+15,percentile(.998));
- for(let i=0;i<blurred.length;i+=3){const lum=.2126*blurred[i]+.7152*blurred[i+1]+.0722*blurred[i+2];const q=clamp((lum-black)/(white-black));const level=Math.pow(q,.82)*smooth(0,.06,q);const k=lum>0?255*level/lum:0;for(let c=0;c<3;c++)blurred[i+c]=Math.round(clamp(blurred[i+c]*k,0,255))}
- await save("milkyway-detail.webp",await sharp(blurred,{raw:{width:w,height:h,channels:3}}).webp({quality:90,effort:4}).toBuffer());
+ const black=Math.max(0,percentile(.25)-2),white=Math.max(black+35,percentile(.999));
+ for(let i=0;i<blurred.length;i+=3){
+  const lum=.2126*blurred[i]+.7152*blurred[i+1]+.0722*blurred[i+2];
+  // Soft toe and shoulder; no contrast clipping and no artificial square islands.
+  const q=Math.max(0,(lum-black)/(white-black));
+  const level=(q*q/(q+.035))/(1+.45*q);
+  const k=lum>0?255*level/lum:0;
+  for(let c=0;c<3;c++)blurred[i+c]=Math.round(clamp(blurred[i+c]*k,0,255));
+ }
+ await save("milkyway-natural-v2.webp",await sharp(blurred,{raw:{width:w,height:h,channels:3}}).webp({quality:96,effort:5,smartSubsample:true}).toBuffer());
  console.log("[planetarium] sky 4096x2048, levels",black,white);
 }
 // Radiance RGBE scanline RLE decoder; fixed source is a standard -Y +X panorama.

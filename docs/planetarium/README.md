@@ -33,3 +33,6 @@ All 110 Messier objects from pinned d3-celestial catalogue. Searches include M/N
 
 ## 1.1 — photographic environment and star PSF
 Build-time derivatives from pinned ESO TIFF (4K Galactic map, less smoothing and contrast adjustment) and CC0 Poly Haven Evening Field HDRI (2K WebP). Galactic map sampled using ICRF-to-Galactic rotation, prior cube retained as fallback. Terrain photo clipped below geometric horizon, not local geography or physical lighting. GPU Gaussian PSF with four subpixel coverage samples, magnitude-dependent core and halo, adaptive pixel ratio up to 2 with target pixel budget. Default Bortle-like preset 3. No new dependencies. Visual acceptance, shader rendering and platform regression tests still required.
+
+## 1.1.1 — photographic artifact correction
+Replace morphological opening with median/local peak suppression, continuous luminance curve, modest smoothing and high quality WebP. Preserve natural dust structure and reduce photograph strength and detached high-latitude photo objects. Improve catalogue star visibility without excessively large halos. New asset filename prevents stale cached 1.1 textures. Photographic astrometry and visual acceptance still approximate/unverified.

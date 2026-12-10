@@ -47,8 +47,10 @@ void main(){
      vec2 uv=vec2(fract(.5-atan(g.y,g.x)/6.283185307),.5-asin(clamp(g.z,-1.,1.))/3.141592654);
      vec3 photo=texture2D(detailSky,uv).rgb;
      float lum=dot(photo,vec3(.2126,.7152,.0722));
-     vec3 natural=mix(vec3(lum)*vec3(.86,.91,1.),photo,.65);
-     c+=pow(max(natural,vec3(0.)),vec3(1.05))*.54*nightVis*exposure*mix(1.,smoothstep(0.,.045,h),atmosphere);
+     vec3 natural=mix(vec3(lum)*vec3(.95,.97,1.),photo,.78);
+     // Keep the photographic band diffuse, without detached misregistered deep-sky blobs.
+     float band=1.-smoothstep(.24,.62,abs(g.z));
+     c+=natural*.36*nightVis*exposure*band*mix(1.,smoothstep(0.,.045,h),atmosphere);
    }else if(photoReady>.5){
      vec3 eq=normalize(vec3(dot(d,eqX),dot(d,eqY),dot(d,eqZ)));
      vec3 glow=textureCube(photoSky,eq).rgb;
@@ -110,12 +112,12 @@ const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRat
  float flux=pow(10.,-.4*mag);
  float cutoff=smoothstep(-.05,.65,magLimit-mag);
  float skyContrast=1.-atmosphere*(.23*pollution+.18*moonGlow);
- vAlpha=visibility*extinction*skyContrast*cutoff*min(1.,(.12+.79*pow(flux,.22))*exposure)*(groundVisible>.5?smoothstep(0.,.025,altitude):1.);
+ vAlpha=visibility*extinction*skyContrast*cutoff*min(1.,(.21+.90*pow(flux,.22))*exposure)*(groundVisible>.5?smoothstep(0.,.025,altitude):1.);
  if(mag>6.)vAlpha*=smoothstep(0.,.3,magLimit-mag)*pow(10.,-.24*(mag-6.));
  gl_Position=projectionMatrix*viewMatrix*world;
  float bright=clamp((3.5-mag)/5.,0.,1.);
- vSigma=(.43+.46*bright)*clamp(pow(zoom,.11),1.,1.65)*pixelRatio;
- vHalo=.025+.15*bright*bright;
+ vSigma=(.54+.53*bright)*clamp(pow(zoom,.10),1.,1.45)*pixelRatio;
+ vHalo=.018+.095*bright*bright;
  // Keep the entire PSF in the sprite, including the faint halo; fractional coverage is integrated in the fragment shader.
  vSize=ceil(max(5.,vSigma*10.));gl_PointSize=vSize;
 }`;
@@ -138,7 +140,7 @@ export class SkyScene{
   this.sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,32),new THREE.ShaderMaterial({vertexShader:skyVertex,fragmentShader:skyFragment,side:THREE.BackSide,depthWrite:false,uniforms:{sunAlt:{value:-24},sunDirection:{value:new THREE.Vector3(0,0,-1)},galPole:{value:new THREE.Vector3(0,1,0)},galCenter:{value:new THREE.Vector3(0,0,-1)},exposure:{value:this.brightness},milkyWay:{value:1},groundVisible:{value:1},atmosphere:{value:1},pollution:{value:this.pollution},moonGlow:{value:0},moonDirection:{value:new THREE.Vector3(0,-1,0)},terrainMode:{value:1},photoSky:{value:null},photoReady:{value:0},detailSky:{value:null},detailReady:{value:0},landscapePhoto:{value:null},landscapeReady:{value:0},eqX:{value:new THREE.Vector3(1,0,0)},eqY:{value:new THREE.Vector3(0,1,0)},eqZ:{value:new THREE.Vector3(0,0,1)}}}));this.sky.renderOrder=-10;this.bodies=new BodyRenderer(()=>this.invalidate());this.scene.add(this.sky,this.track,this.grid,this.figures,this.bodies.group);this.buildFigures();
   new THREE.CubeTextureLoader().load(["px","nx","py","ny","pz","nz"].map(f=>"/planetarium/sky/milkyway_"+f+".webp"),tex=>{if(this.disposed){tex.dispose();return}tex.flipY=false;tex.colorSpace=THREE.NoColorSpace;this.photo=tex;this.sky.material.uniforms.photoSky.value=tex;this.sky.material.uniforms.photoReady.value=1;photoStatus?.(true);this.invalidate()},undefined,()=>{if(!this.disposed&&!this.detailPhoto)photoStatus?.(false)});
   const loadPhoto=(url:string,onLoad:(tex:THREE.Texture)=>void,onError:()=>void)=>new THREE.TextureLoader().load(url,tex=>{if(this.disposed){tex.dispose();return}tex.flipY=false;tex.colorSpace=THREE.NoColorSpace;tex.wrapS=THREE.RepeatWrapping;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;onLoad(tex);this.invalidate()},undefined,()=>{if(!this.disposed)onError()});
-  loadPhoto("/planetarium/sky/milkyway-detail.webp",tex=>{this.detailPhoto=tex;this.sky.material.uniforms.detailSky.value=tex;this.sky.material.uniforms.detailReady.value=1;detailStatus?.(true);photoStatus?.(true)},()=>detailStatus?.(false));
+  loadPhoto("/planetarium/sky/milkyway-natural-v2.webp",tex=>{this.detailPhoto=tex;this.sky.material.uniforms.detailSky.value=tex;this.sky.material.uniforms.detailReady.value=1;detailStatus?.(true);photoStatus?.(true)},()=>detailStatus?.(false));
   loadPhoto("/planetarium/sky/evening-field.webp",tex=>{this.landPhoto=tex;this.sky.material.uniforms.landscapePhoto.value=tex;this.sky.material.uniforms.landscapeReady.value=1;landStatus?.(true)},()=>landStatus?.(false));
   for(const alt of [0,30,60]){const points=Array.from({length:181},(_,i)=>new THREE.Vector3(...direction(alt,i*2)).multiplyScalar(85));const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x9badbc,transparent:true,opacity:alt===0?.34:.12}));if(alt===0){this.horizon=line;this.scene.add(line);line.visible=false}else this.grid.add(line)}
   this.resize=new ResizeObserver(()=>{this.width=Math.max(1,host.clientWidth);this.height=Math.max(1,host.clientHeight);const ratio=Math.min(2,Math.max(1,Math.min(Math.max(window.devicePixelRatio||1,1.5),Math.sqrt(4200000/(this.width*this.height)))));this.renderer.setPixelRatio(ratio);if(this.stars)this.stars.material.uniforms.pixelRatio.value=ratio;this.renderer.setSize(this.width,this.height);this.camera.aspect=this.width/this.height;this.camera.updateProjectionMatrix();this.invalidate()});this.resize.observe(host);this.setPose(this.pose);

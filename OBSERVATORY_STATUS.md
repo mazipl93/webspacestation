@@ -17,3 +17,6 @@ See docs/planetarium/README.md for history and scientific limitations.
 - 0.9: READY, 7344e9d, https://wss-5i52lkat8-mazipl93s-projects.vercel.app/planetarium.
 - 1.0-alpha: READY, dcb823a, https://wss-fwl3sbadi-mazipl93s-projects.vercel.app/planetarium.
 - 1.1: photographic 4K Milky Way, CC0 field panorama, subpixel star PSF, adaptive resolution. Build and visual acceptance pending; source generation logs required. No main/production changes.
+
+- 1.1: READY, 621ed4d, https://wss-j7jjsai1a-mazipl93s-projects.vercel.app/planetarium. User screenshots show block-like Milky Way processing artifacts and faint star points.
+- 1.1.1: corrective processing and revised star contrast; build and user visual check pending.
