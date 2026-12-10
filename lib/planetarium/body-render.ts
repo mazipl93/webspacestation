@@ -1,26 +1,26 @@
 import * as THREE from "three";
 import {canShowAltitude} from "./geometry";
 import {BODY_DATA,type BodyDisc} from "./bodies";
-const vertex=`varying vec3 n;void main(){n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`varying vec3 n;uniform vec3 lightDir;uniform vec3 axis;uniform vec3 prime;uniform vec3 east;uniform vec3 baseColor;uniform float emissive;uniform float hasMap;uniform sampler2D albedo;void main(){
+const vertex=`varying vec3 n;varying vec3 vWorld;void main(){vWorld=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const fragment=`varying vec3 n;varying vec3 vWorld;uniform vec3 lightDir;uniform vec3 axis;uniform vec3 prime;uniform vec3 east;uniform vec3 baseColor;uniform float emissive;uniform float hasMap;uniform float atmosphereTint;uniform sampler2D albedo;void main(){
  vec3 N=normalize(n);float u=fract(.5+atan(dot(N,east),dot(N,prime))/(2.*3.14159265359));float v=.5+asin(clamp(dot(N,axis),-1.,1.))/3.14159265359;
- vec3 tex=texture2D(albedo,vec2(u,v)).rgb;
+ vec2 uv=vec2(u,v);vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x-=floor(dx.x+.5);dy.x-=floor(dy.x+.5);vec3 tex=textureGrad(albedo,uv,dx,dy).rgb;
  vec3 c=mix(baseColor,tex,hasMap);
- float lit=max(0.,dot(N,lightDir));float level=emissive>.5?1.:.015+.985*pow(lit,.72);
- gl_FragColor=vec4(clamp(c*level,0.,1.),1.);
+ float lit=max(0.,dot(N,lightDir));float view=max(0.,dot(N,normalize(-vWorld)));float limb=pow(1.-view,3.);float level=emissive>.5?(.48+.52*pow(view,.45)):(.005+.995*pow(lit,.68));
+ vec3 shaded=c*level;shaded=mix(shaded,baseColor*level,atmosphereTint*limb*.25);gl_FragColor=vec4(clamp(shaded,0.,1.),1.);
 }`;
 export class BodyRenderer{
  readonly group=new THREE.Group();
  private meshes=new Map<string,THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>>();
- private geometry=new THREE.SphereGeometry(1,48,32);
+ private geometry=new THREE.SphereGeometry(1,128,64);
  private placeholder=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);private textures=new Map<string,THREE.Texture>();
  private disposed=false;
  private ringGeometry=new THREE.RingGeometry(1.11,2.27,128,12);
  private ringMaterial=new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{illumination:{value:1}},vertexShader:`varying vec3 localPos;void main(){localPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 localPos;uniform float illumination;void main(){float r=length(localPos.xy);float cassini=smoothstep(1.91,1.94,r)*(1.-smoothstep(1.99,2.02,r));float cRing=1.-smoothstep(1.35,1.53,r);float bands=.82+.11*sin(r*115.)+.07*sin(r*249.);float opacity=(1.-.92*cassini)*mix(.78,.28,cRing)*bands;vec3 color=mix(vec3(.74,.65,.49),vec3(.95,.88,.72),bands);gl_FragColor=vec4(color*(.23+.77*illumination),opacity);}`});
  private rings=new THREE.Mesh(this.ringGeometry,this.ringMaterial);
  constructor(private invalidate:()=>void){this.placeholder.needsUpdate=true;this.rings.visible=false;this.rings.renderOrder=2;this.group.add(this.rings);
-  for(const [id,d] of Object.entries(BODY_DATA)){const mat=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{lightDir:{value:new THREE.Vector3(0,1,0)},axis:{value:new THREE.Vector3(0,1,0)},prime:{value:new THREE.Vector3(1,0,0)},east:{value:new THREE.Vector3(0,0,1)},baseColor:{value:new THREE.Vector3(...d.color)},emissive:{value:id==="slonce"?1:0},hasMap:{value:0},albedo:{value:this.placeholder}}});const mesh=new THREE.Mesh(this.geometry,mat);mesh.visible=false;this.meshes.set(id,mesh);this.group.add(mesh);
-  if(d.texture){new THREE.TextureLoader().load("/planetarium/textures/"+d.texture+".jpg",tex=>{if(this.disposed){tex.dispose();return}tex.wrapS=THREE.RepeatWrapping;tex.minFilter=THREE.LinearMipmapLinearFilter;this.textures.set(id,tex);mat.uniforms.albedo.value=tex;mat.uniforms.hasMap.value=1;this.invalidate()},undefined,()=>{/* fall back to coloured sphere */})}
+  for(const [id,d] of Object.entries(BODY_DATA)){const mat=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{lightDir:{value:new THREE.Vector3(0,1,0)},axis:{value:new THREE.Vector3(0,1,0)},prime:{value:new THREE.Vector3(1,0,0)},east:{value:new THREE.Vector3(0,0,1)},baseColor:{value:new THREE.Vector3(...d.color)},emissive:{value:id==="slonce"?1:0},atmosphereTint:{value:["wenus","jowisz","saturn","uran","neptun"].includes(id)?1:0},hasMap:{value:0},albedo:{value:this.placeholder}}});const mesh=new THREE.Mesh(this.geometry,mat);mesh.visible=false;this.meshes.set(id,mesh);this.group.add(mesh);
+  if(d.texture){new THREE.TextureLoader().load("/planetarium/textures/"+d.texture+".jpg",tex=>{if(this.disposed){tex.dispose();return}tex.wrapS=THREE.RepeatWrapping;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;this.textures.set(id,tex);mat.uniforms.albedo.value=tex;mat.uniforms.hasMap.value=1;this.invalidate()},undefined,()=>{/* fall back to coloured sphere */})}
   }
  }
  set(discs:BodyDisc[],groundVisible=true){this.rings.visible=false;for(const m of this.meshes.values())m.visible=false;
