@@ -35,3 +35,6 @@ Preview builds now emit X-Robots-Tag noindex, nofollow via Next headers (only VE
 On-demand solar section on /zorza; independent server cache, long-band GOES 0.1–0.8 nm, recent flares, latest NOAA region report, raw dated bulletins, NASA SDO. Missing data stays null, no claim of active alerts from archived bulletins. No polling while closed or hidden. Runtime feed schema and browser audit remain release gates. Dst and advanced wind history still pending.
 
 Verified live NOAA payload schemas from isolated sandbox: all four feeds returned HTTP 200; region rows use observed_date and number_spots, and xray-flares-7-day.json returns actual event history. Parsers updated to match.
+
+## Homepage deduplication
+Removed hidden legacy HomepageOpsStrip from homepage render tree and import. New instrument links and SkyPlanner remain. A single editorial section features newest article once, then a deduplicated chronological list with filters and show-more; no second feed. Legacy module kept pending dependency audit. No hidden 3D teaser is mounted on homepage.

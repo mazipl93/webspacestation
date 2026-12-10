@@ -4,7 +4,6 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StationHome from "@/components/home/StationHome";
 import { getHomepageAtlasObjects } from "@/lib/atlas/homepage";
-import HomepageOpsStrip from "@/components/sections/HomepageOpsStrip";
 import type { NewsArticle } from "@/types";
 import { loadHomepageContent } from "@/lib/home/homepage-content";
 import { getSiteUrl } from "@/lib/site-url";
@@ -59,14 +58,11 @@ export default async function HomePage() {
   // Preview is an editorial test environment: read published Atlas entries at request time.
   if (process.env.VERCEL_ENV === "preview") await connection();
   const [{ allPublished }, atlasObjects] = await Promise.all([loadHomepageContent(), getHomepageAtlasObjects()]);
-  const offlinePreview = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
   return (
     <>
       <Navbar home />
       <main className="relative z-[1]">
         <StationHome articles={allPublished.map(card)} atlasObjects={atlasObjects}
-          toolsBase=""
-          telemetry={offlinePreview ? null : <details className="mt-4"><summary className="cursor-pointer text-sm text-text-secondary">Dane i pomiary</summary><HomepageOpsStrip /></details>}
         />
       </main>
       <Footer />

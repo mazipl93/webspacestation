@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
 import { ATLAS_PATH } from "@/lib/atlas/catalog";
@@ -161,18 +161,18 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
   </div>;
 }
 
-export default function StationHome({ articles, atlasObjects, telemetry, toolsBase }: { articles: Story[]; atlasObjects: HomeAtlasObject[]; telemetry: ReactNode; toolsBase: string }) {
+export default function StationHome({ articles, atlasObjects }: { articles: Story[]; atlasObjects: HomeAtlasObject[] }) {
   const [instrument,setInstrument] = useState(0);
 
-  const latest = [...articles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  const latest = [...new Map(articles.map(article=>[article.slug,article])).values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
   const story = latest[0];
 
   const active = instruments[instrument];
   const [category,setCategory] = useState("all");
   const [limit,setLimit] = useState(6);
   const date = (value:string) => new Date(value).toLocaleDateString("pl-PL",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Warsaw"});
-  const sections = Array.from(new Set(articles.map(a=>a.category)));
-  const filtered = articles.filter(a=>category === "all" || a.category === category);
+  const sections = Array.from(new Set(latest.map(a=>a.category)));
+  const filtered = latest.filter(a=>a.slug!==story?.slug&&(category === "all" || a.category === category));
   return <div className={css.station}>
     <div className={css.wrap}>
       <div className={css.orbitalIntro}>
@@ -187,41 +187,29 @@ export default function StationHome({ articles, atlasObjects, telemetry, toolsBa
         <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       </div>
       <div id="niebo" className={orbit.anchor}><EveningSky/></div>
-      {story && <section className={css.newsEdition} aria-label="Najnowsze publikacje">
-{story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
+      <section id="redakcja" className={`${css.section} ${css.unifiedNews} ${orbit.anchor}`} aria-label="Artykuły i najnowsze publikacje">
+        <div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>
+        <div className={css.editorialFeed}>
+          {story && <Link className={orbit.feature} href={`/aktualnosci/${story.slug}`}>
               <div className={orbit.featureImage}>
                 <CoverImage src={story.image} alt="" fill sizes="(max-width: 760px) 96vw, 42vw" fallbackSeed={story.slug} fallbackCategory={story.category} className={css.cover}/>
                 <span className={orbit.latestLabel}>Najnowszy artykuł</span>
               </div>
               <div><small>{getCategoryInfo(story.category).label} · {date(story.publishedAt)}</small><h2>{story.title}</h2><span>Czytaj artykuł <ArrowRight size={16}/></span></div>
             </Link>}
-{latest.length > 1 && <section className={orbit.recent} aria-labelledby="recent-title">
-          <div className={orbit.recentHeader}>
-            <h2 id="recent-title">Z ostatnich publikacji</h2>
-            <Link href="/aktualnosci">Archiwum <ArrowRight size={15} aria-hidden="true"/></Link>
+          <div className={css.editorialList}>
+            <div className={css.paperDigestHeader}><h3>Pozostałe publikacje</h3></div>
+            <div className={css.filters}>{["all",...sections].map(key=><button type="button" key={key} aria-pressed={key===category} onClick={()=>{setCategory(key);setLimit(6);}}>{key==="all"?"Najnowsze":getCategoryInfo(key).label}</button>)}</div>
+            {filtered.length>0?<ul className={css.editorialRows}>{filtered.slice(0,limit).map(a=><li key={a.slug}><Link href={`/aktualnosci/${a.slug}`} className={orbit.recentLink}><div className={orbit.recentThumb}><CoverImage src={a.image} fill alt="" sizes="64px" loading="lazy" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link></li>)}</ul>:<p className={css.editorialEmpty}>{story?.category===category?"Najnowszy artykuł w tym dziale jest już wyróżniony obok.":"Brak pozostałych publikacji w tym dziale."}</p>}
+            {filtered.length>limit&&<button type="button" className={css.more} onClick={()=>setLimit(n=>n+6)}>Pokaż więcej artykułów <ArrowDown size={16}/></button>}
           </div>
-          <ul className={orbit.recentGrid}>
-            {latest.slice(1,4).map(article=><li key={article.slug}>
-              <Link href={`/aktualnosci/${article.slug}`} className={orbit.recentLink}>
-                <div className={orbit.recentThumb}><CoverImage src={article.image} fill alt="" sizes="56px" fallbackCategory={article.category} fallbackSeed={article.slug} className={css.cover}/></div>
-                <div>
-                  <small>{getCategoryInfo(article.category).label}</small>
-                  <h3>{article.title}</h3>
-                </div>
-              </Link>
-            </li>)}
-          </ul>
-        </section>}
-      </section>}
-      <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
-        <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={toolsBase + active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
-        <div id="obserwacje" className={css.sky}><SkyPlanner/></div>
-      </section>{telemetry}
-      <section id="redakcja" className={`${css.section} ${orbit.anchor}`}><div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>
-        <div className={css.filters}>{["all",...sections].map(key=><button key={key} aria-pressed={key===category} onClick={()=>{setCategory(key);setLimit(6);}}>{key==="all" ? "Najnowsze" : getCategoryInfo(key).label}</button>)}</div>
-        <div className={css.grid}>{filtered.slice(0,limit).map(a=><Link key={a.slug} className={css.story} href={`/aktualnosci/${a.slug}`}><div className={css.thumb}><CoverImage src={a.image} fill alt="" sizes="(max-width: 680px) 34vw, 32vw" fallbackSeed={a.slug} fallbackCategory={a.category} className={css.cover}/></div><div><p className={css.meta}>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</p><h3>{a.title}</h3></div></Link>)}</div>
-        {filtered.length>limit && <button className={css.more} onClick={()=>setLimit(limit+6)}>Pokaż więcej artykułów <ArrowDown size={16}/></button>}
+        </div>
       </section>
+      <section id="centrum" className={`${css.console} ${orbit.anchor}`}><div className={css.consoleMenu}><h2>Centrum <br/>operacyjne</h2><div>{instruments.map(({title,Icon},i)=><button type="button" key={title} aria-pressed={instrument===i} onClick={()=>setInstrument(i)}><Icon size={20}/>{title}<ChevronRight size={16}/></button>)}</div></div>
+        <div className={css.instrument} key={active.href} style={{backgroundImage:`linear-gradient(0deg,#151a1e 1%,transparent 84%),url(${active.photo})`}}><div><p>{active.title}</p><Link className={css.read} href={active.href}>{active.detail} <ArrowRight size={16}/></Link></div></div>
+        <div id="obserwacje" className={css.sky}><SkyPlanner/></div>
+      </section>
+
     </div>
   </div>;
 }
