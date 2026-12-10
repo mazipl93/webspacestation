@@ -77,3 +77,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Alpha.9.2: user confirmed core lab + context restoration. Optical test previously inconclusive; added dedicated visible M42 and tile checks, source decode and diagnostics. Actual IR not tested. No production changes.
 
 - Alpha.10: alpha.9.2 browser test passed for M42, tiles, star streaming and WebGL recovery (284 MiB estimated peak). Added live 2MASS IR + five-round resource test and IR retry diagnostics. Extended test pending.
+
+- 2026-12-10: user-run ALPHA.10 browser integration + live IR and five-round resource test PASSED at commit 30eec9a. 117,929 catalogue stars; 10 declared WCS/pyramids; M42 decoded and 4 active detail tiles; live 2MASS activated, optical cache released, IR pool emptied on return; estimated peak 326 MiB, settled samples 324/325/325/325/325 MiB. Earlier alpha.9.2 WebGL restore passed. Detailed evidence: docs/planetarium/VALIDATION_ALPHA10.md. Desktop baseline accepted; compiler/full unit suite, actual phones, extended soak and visual astrometric review still outstanding. Next: independent mobile shell and native bridge, separate from portal production.
