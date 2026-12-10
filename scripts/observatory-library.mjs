@@ -1,0 +1,53 @@
+// Prepare a deterministic catalogue from actually prepared files; optional strict staging.
+import {createHash} from "node:crypto";
+import {createReadStream} from "node:fs";
+import {readFile,writeFile,rename,stat,mkdir,copyFile,readdir} from "node:fs/promises";
+import path from "node:path";
+const root=path.resolve("public/planetarium"),strict=process.argv.includes("--strict"),stage=process.argv.includes("--stage");
+const source=JSON.parse(await readFile("data/planetarium/optical-fields.json","utf8"));
+const sha=v=>createHash("sha256").update(v).digest("hex");
+const fields=[],problems=[],keys=new Set(["CREDITS.txt","openngc.json","stars-hyg-v41.json","stars-hyg-v41-faint.json","stars-hyg-v41-deep.json"]);
+const json=async key=>JSON.parse(await readFile(path.join(root,key),"utf8"));
+const file=async key=>{const s=await stat(path.join(root,key));if(!s.isFile()||!s.size)throw Error("Missing or empty "+key);return s};
+const atomic=async (key,data)=>{const f=path.join(root,key);await mkdir(path.dirname(f),{recursive:true});await writeFile(f+".tmp",JSON.stringify(data,null,2)+"\n");await rename(f+".tmp",f)};
+for(const f of source){
+ const prefix="optical/"+f.id+"/",local=[];
+ try{
+  if(!/^[a-z0-9][a-z0-9-]{0,79}$/.test(f.id)||f.license!=="CC BY 4.0"||!f.credit)throw Error("Invalid field or rights metadata");
+  const receipt=await json(prefix+"source.json");
+  if(receipt.asset!==f.asset||receipt.download!==f.download||! /^[a-f0-9]{64}$/.test(receipt.sha256))throw Error("Receipt does not match source");
+  for(const name of ["source.json","512.webp","2048.webp","4096.webp"]){await file(prefix+name);local.push(prefix+name)}
+  let calibration="approximate",tiled=false;
+  try{const w=await json(prefix+"wcs.json");if(w.asset!==f.asset||w.sha256!==receipt.sha256||!["avm","plate-solved"].includes(w.method)||w.steps!==12||!Array.isArray(w.directions)||w.directions.length!==169||!w.directions.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite)&&Math.abs(Math.hypot(...v)-1)<1e-6))throw Error("WCS invalid");calibration=w.method;local.push(prefix+"wcs.json")}catch{}
+  try{
+   const p=await json(prefix+"tiles/index.json");
+   if(p.schema!==1||p.asset!==f.asset||p.sha256!==receipt.sha256||p.tileSize!==512||p.padding!==2||!Array.isArray(p.levels)||p.levels.length!==2||new Set(p.levels.map(l=>l.size)).size!==2)throw Error("Pyramid invalid");
+   const tiles=[];
+   for(const l of p.levels){if(![2048,4096].includes(l.size)||!Number.isInteger(l.width)||!Number.isInteger(l.height)||Math.min(l.width,l.height)<1||Math.max(l.width,l.height)>l.size)throw Error("Invalid level");for(let y=0;y<Math.ceil(l.height/512);y++)for(let x=0;x<Math.ceil(l.width/512);x++){const key=prefix+"tiles/"+p.sha256.slice(0,16)+"/"+l.size+"/"+x+"-"+y+".webp";await file(key);tiles.push(key)}}
+   local.push(prefix+"tiles/index.json",...tiles);tiled=true;
+  }catch{}
+  if(strict&&(calibration==="approximate"||!tiled))throw Error("Strict release needs WCS and all tiles");
+  fields.push({...f,sha256:receipt.sha256,calibration,tiled});for(const key of local)keys.add(key);
+ }catch(e){problems.push(f.id+": "+e.message)}
+}
+for(const dir of ["sky","textures"]){try{for(const entry of await readdir(path.join(root,dir),{withFileTypes:true}))if(entry.isFile()&&/\.(webp|jpg|jpeg|png)$/i.test(entry.name))keys.add(dir+"/"+entry.name)}catch(e){problems.push(dir+": "+e.message)}}
+for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
+for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
+if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
+if(!fields.length){console.error("No prepared optical fields");process.exit(1)}
+fields.sort((a,b)=>a.id.localeCompare(b.id,"en"));const library={schema:1,revision:sha(JSON.stringify(fields)),fields};
+await atomic("optical/library.json",library);keys.add("optical/library.json");
+const files=[];
+for(const key of [...keys].sort()){try{const s=await file(key);const h=createHash("sha256");for await(const chunk of createReadStream(path.join(root,key)))h.update(chunk);files.push({key,bytes:s.size,sha256:h.digest("hex")})}catch(e){problems.push(key+": "+e.message)}}
+if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
+const payload={schema:1,libraryRevision:library.revision,files,totalBytes:files.reduce((n,f)=>n+f.bytes,0)};
+const release="v1-"+sha(JSON.stringify(payload)).slice(0,24),manifest={...payload,release};
+await atomic("release.json",manifest);
+console.log("[WSS library]",fields.length+"/"+source.length,"fields;",fields.filter(f=>f.tiled).length,"tiled;",fields.filter(f=>f.calibration!=="approximate").length,"WCS;",files.length,"files;",release);
+if(problems.length)console.warn(problems.join("\n"));
+if(stage){
+ const target=path.resolve(".next/wss-releases",release);await mkdir(target,{recursive:true});
+ for(const f of files){const dest=path.join(target,f.key);await mkdir(path.dirname(dest),{recursive:true});await copyFile(path.join(root,f.key),dest)}
+ await copyFile(path.join(root,"release.json"),path.join(target,"release.json"));
+ console.log("[WSS library] staged",target,"(not uploaded)");
+}

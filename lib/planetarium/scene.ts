@@ -3,6 +3,7 @@ import {starColor} from "./catalogue-star";
 import {BodyRenderer} from "./body-render";
 import {HipsLayer} from "./hips-layer";
 import {OpticalLayer} from "./optical-layer";
+import type {OpticalLibrary} from "./engine/library";
 import {assetUrl} from "./engine/assets";
 import {resourceProfile} from "./engine/quality";
 import {activeSurvey} from "./survey";
@@ -248,6 +249,7 @@ export class SkyScene{
  private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis&&(!this.atmosphere||this.sky.material.uniforms.sunAlt.value<=-6);if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
  setFigures(on:boolean){this.figuresOn=on;this.updateFigures();this.invalidate()}
  setBrightness(v:number){this.brightness=clampBrightness(v);this.sky.material.uniforms.exposure.value=this.brightness;if(this.stars)this.stars.material.uniforms.exposure.value=this.brightness;this.invalidate()}
+ setOpticalLibrary(library:OpticalLibrary){this.localOptical.setLibrary(library)}
  setImageMode(infrared:boolean,opticalDetail:boolean){if(infrared&&!this.infrared)this.localOptical.releaseCached();this.infrared=infrared;this.opticalDetail=opticalDetail;this.invalidate()}
  setMilkyWay(on:boolean){this.milkyWayOn=on;this.sky.material.uniforms.milkyWay.value=this.milkyWayOn?1:0;this.invalidate()}
  setGround(visible:boolean){this.groundVisible=visible;this.hips.setGround(visible);this.localOptical.setGround(visible);if(this.maskedGround)this.maskedGround.visible=visible&&this.terrainMode==="natural";if(this.horizon)this.horizon.visible=!visible||this.grid.visible;this.sky.material.uniforms.groundVisible.value=visible?1:0;if(this.stars)this.stars.material.uniforms.groundVisible.value=visible?1:0;const line=this.figures.children[0] as THREE.LineSegments<THREE.BufferGeometry,THREE.ShaderMaterial>;line.material.uniforms.groundVisible.value=visible?1:0;this.bodies.set(this.discs,visible);this.setPath(this.path);this.invalidate()}
