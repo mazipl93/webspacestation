@@ -1,0 +1,3 @@
+export type MovingTarget={slug:string;command:string;fov:number};
+const rows:[string,string,number][]=[["slonce","10",8],["merkury","199",3],["wenus","299",3],["mars","499",3],["jowisz","599",3],["saturn","699",3],["uran","799",2],["neptun","899",2],["pluton","999",2],["ksiezyc","301",5],["io","501",0.8],["europa","502",0.8],["ganimedes","503",1],["kallisto","504",1],["tytan","606",1],["enceladus","602",0.6],["tryton","801",0.6],["ceres","1;",2],["westa","4;",2],["bennu","101955;",2],["arrokoth","486958;",2]];
+export const movingTargets:ReadonlyMap<string,MovingTarget>=new Map(rows.map(([slug,command,fov])=>[slug,{slug,command,fov}]));
