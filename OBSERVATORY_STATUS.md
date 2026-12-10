@@ -75,3 +75,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Alpha.9.1: private forwarded-port catalogue authentication fix and more precise lab diagnostics; retest required. No production changes.
 
 - Alpha.9.2: user confirmed core lab + context restoration. Optical test previously inconclusive; added dedicated visible M42 and tile checks, source decode and diagnostics. Actual IR not tested. No production changes.
+
+- Alpha.10: alpha.9.2 browser test passed for M42, tiles, star streaming and WebGL recovery (284 MiB estimated peak). Added live 2MASS IR + five-round resource test and IR retry diagnostics. Extended test pending.

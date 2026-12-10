@@ -3,7 +3,7 @@ import {OPTICAL_FIELDS,type OpticalField} from "../../lib/planetarium/optical-ge
 import type {LibraryField} from "../../lib/planetarium/engine/library";
 import {catalogueDirection,horizonBasis,horizontalAngles} from "../../lib/planetarium/star-transform";
 const host=document.getElementById("sky")!,status=document.getElementById("status")!,report=document.getElementById("report")!;
-const run=document.getElementById("run") as HTMLButtonElement,context=document.getElementById("context") as HTMLButtonElement,stop=document.getElementById("stop") as HTMLButtonElement;
+const run=document.getElementById("run") as HTMLButtonElement,context=document.getElementById("context") as HTMLButtonElement,stop=document.getElementById("stop") as HTMLButtonElement,ir=document.getElementById("ir") as HTMLButtonElement;
 const platform=createBrowserPlatform(),loader=createCatalogueLoader(platform);
 let engine:ObservatoryEngine|null=null,ctl:AbortController|null=null,busy=false;let fields:readonly OpticalField[]=OPTICAL_FIELDS;let libraryFields:readonly LibraryField[]=[];
 const lines:string[]=[];
@@ -14,7 +14,7 @@ function check(ok:boolean,label:string){if(!ok)throw Error(label);log("OK · "+l
 async function waitFor(test:()=>boolean,label:string,timeout=20000){
  const start=performance.now();while(!test()){if(document.hidden)throw Error("Karta została ukryta podczas testu");if(performance.now()-start>timeout)throw Error("Timeout: "+label);await sleep(60)}
 }
-function cleanup(){ctl?.abort();ctl=null;engine?.dispose();engine=null;context.disabled=stop.disabled=true}
+function cleanup(){ctl?.abort();ctl=null;engine?.dispose();engine=null;context.disabled=stop.disabled=ir.disabled=true}
 const date=new Date("2026-01-15T21:00:00Z"),loc={lat:54.35,lon:18.65},sky=planetariumAt(date,loc,EMPTY_CATALOGUE),basis=horizonBasis(date,loc);
 const center=(ra:number,dec:number,fov:number):CameraPose=>{const p=horizontalAngles(catalogueDirection(ra,dec,basis));return cameraPose(p.az,p.alt,fov)};
 async function boot(){
@@ -71,15 +71,43 @@ run.onclick=async()=>{
   sc.setActive(true);await sleep(120);check(sc.engineStats().active&&sc.prepareFirstFrame(),"Wznowienie silnika");
   sc.dispose();sc.dispose();engine=null;check(host.querySelectorAll("canvas").length===0,"Idempotentny dispose bez pozostawionego canvasu");
   await boot();check(host.querySelectorAll("canvas").length===1,"Ponowne utworzenie sceny");
-  state(opticalPassed?"passed":"partial",opticalPassed?"Test podstawowy i fotografie zaliczone":"Test podstawowy zaliczony — fotografie wymagają sprawdzenia");context.disabled=stop.disabled=false;
+  state(opticalPassed?"passed":"partial",opticalPassed?"Test podstawowy i fotografie zaliczone":"Test podstawowy zaliczony — fotografie wymagają sprawdzenia");context.disabled=stop.disabled=ir.disabled=false;
  }catch(e){log("BŁĄD · "+String(e));state("failed","Test niezaliczony");cleanup()}
  finally{busy=false;run.disabled=false}
 };
 context.onclick=async()=>{
- if(busy||!engine)return;busy=true;run.disabled=context.disabled=stop.disabled=true;
+ if(busy||!engine)return;busy=true;run.disabled=context.disabled=stop.disabled=ir.disabled=true;
  try{const sc=engine,canvas=host.querySelector("canvas");const ext=canvas?.getContext("webgl2")?.getExtension("WEBGL_lose_context");if(!ext){log("POMINIĘTO · WEBGL_lose_context niedostępne");return}
  ext.loseContext();await waitFor(()=>sc.engineStats().contextLost,"utrata WebGL",5000);await sleep(300);ext.restoreContext();await waitFor(()=>!sc.engineStats().contextLost,"odzyskanie WebGL",10000);await sleep(150);check(sc.prepareFirstFrame(),"Render po odzyskaniu WebGL");
- }catch(e){log("BŁĄD WebGL · "+String(e));state("failed","Test WebGL niezaliczony");cleanup()}finally{busy=false;run.disabled=false;context.disabled=stop.disabled=!engine}
+ }catch(e){log("BŁĄD WebGL · "+String(e));state("failed","Test WebGL niezaliczony");cleanup()}finally{busy=false;run.disabled=false;context.disabled=stop.disabled=ir.disabled=!engine}
+};
+ir.onclick=async()=>{
+ if(busy||!engine)return;busy=true;run.disabled=context.disabled=stop.disabled=ir.disabled=true;
+ const sc=engine;
+ state("running","Test IR i obciążenia");log("ETAP · test rzeczywistych kafelków 2MASS");
+ let irPassed=false;
+ try{
+  const f=fields.find(f=>f.id==="m42")??OPTICAL_FIELDS[0];sc.setGround(false);sc.setAtmosphere(false);sc.setPose(center(f.ra,f.dec,2));sc.setImageMode(true,false);
+  try{
+   await waitFor(()=>sc.engineStats().irSource==="2mass"&&sc.engineStats().irVisible>0,"aktywny kafelek 2MASS",45000);
+   const s=sc.engineStats();check(s.irCached<=s.irMaxTiles&&s.cached===0,"Kafelki IR aktywne, fotografie optyczne zwolnione");log("OK · IR: "+s.irVisible+" aktywnych; "+s.irCached+"/"+s.irMaxTiles+" w puli");irPassed=true;
+  }catch(e){const s=sc.engineStats();log("UWAGA · "+String(e)+"; IR żądane "+s.irWanted+", błędy "+s.irFailed+"; "+(s.irError??"brak szczegółów"));log("UWAGA · nie potwierdzono zewnętrznego źródła IR")}
+  sc.setImageMode(false,true);await waitFor(()=>sc.engineStats().irCached===0&&sc.engineStats().irPending===0,"zwolnienie IR",20000);
+  check(true,"Pula IR opróżniona po powrocie do optycznego");
+  let peak=0;const samples:number[]=[];
+  // Bounded repeatable 5-round soak; observations of estimated resource pools, not VRAM.
+  for(let round=0;round<5;round++){
+   for(const f of fields.slice(0,10)){for(const fov of [12,.3,.06]){sc.setPose(center(f.ra,f.dec,fov));await sleep(250);const s=sc.engineStats();if(!limits(s)||s.irCached>s.irMaxTiles)throw Error("Przekroczony limit puli");peak=Math.max(peak,s.estimatedTotalBytes)}}
+   sc.setPose(center(f.ra,f.dec,.08));await sleep(300);
+   await waitFor(()=>sc.engineStats().opticalVisible.includes(f.id)&&sc.engineStats().detailVisible.some(k=>k.startsWith("optical/"+f.id+"/")),"powrót do M42",40000);
+   await waitFor(()=>sc.engineStats().pending===0&&sc.engineStats().detailPending===0&&sc.engineStats().streamPending===0,"spokojna kolejka",30000);
+   const s=sc.engineStats();samples.push(s.estimatedTotalBytes);log("RUNDA "+(round+1)+"/5 · "+Math.round(s.estimatedTotalBytes/1048576)+" MiB; geometrie "+s.gpuGeometries+"; tekstury "+s.gpuTextures);
+  }
+  log("Szczyt modelu: "+Math.round(peak/1048576)+" MiB; zmiana ostatniego względem pierwszego pomiaru: "+Math.round((samples.at(-1)!-samples[0])/1048576)+" MiB");
+  check(true,"Pięć rund bez przekroczenia sprawdzanych limitów");
+  state(irPassed?"passed":"partial",irPassed?"Test IR i obciążenia zaliczony":"Obciążenie zaliczone — IR niepotwierdzone");
+ }catch(e){log("BŁĄD · "+String(e));state("failed","Test rozszerzony niezaliczony")}
+ finally{sc.setImageMode(false,true);busy=false;run.disabled=false;context.disabled=stop.disabled=ir.disabled=!engine}
 };
 stop.onclick=()=>{cleanup();log("Scena zwolniona");state("idle","Zatrzymano")};
 window.addEventListener("pagehide",()=>{if(!busy)cleanup()});
