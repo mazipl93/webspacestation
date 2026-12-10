@@ -20,3 +20,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 
 - 1.1: READY, 621ed4d, https://wss-j7jjsai1a-mazipl93s-projects.vercel.app/planetarium. User screenshots show block-like Milky Way processing artifacts and faint star points.
 - 1.1.1: corrective processing and revised star contrast; build and user visual check pending.
+
+- 1.3: catalogue star picking, live coordinates, magnitude, HYG metadata build, revised star PSF and full catalogue load, label collision suppression, brighter sky/land. Build and visual acceptance pending; metadata match count pending. New Milky Way survey and true skyline mask still outstanding.

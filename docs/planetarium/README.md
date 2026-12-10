@@ -36,3 +36,6 @@ Build-time derivatives from pinned ESO TIFF (4K Galactic map, less smoothing and
 
 ## 1.1.1 — photographic artifact correction
 Replace morphological opening with median/local peak suppression, continuous luminance curve, modest smoothing and high quality WebP. Preserve natural dust structure and reduce photograph strength and detached high-latitude photo objects. Improve catalogue star visibility without excessively large halos. New asset filename prevents stale cached 1.1 textures. Photographic astrometry and visual acceptance still approximate/unverified.
+
+## 1.3 — interactive star catalogue
+All rendered HYG points can be picked on a stationary pointer release using current GPU draw range and projected catalogue geometry. Selected stars have real magnitude, J2000 coordinates, current altitude/azimuth, B−V, nightly path and tracking. Optional source metadata joined conservatively by coordinates/magnitude, with ambiguous matches omitted; no invented identifiers. Full catalogue asynchronously loaded at all fields of view. Revised PSF, continuous star color, darker-field contrast, brighter horizon and label collision suppression. Constellation lines off by default. Metadata generation, test execution and visual acceptance pending. High-resolution new survey and masked skyline not yet implemented.

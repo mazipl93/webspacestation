@@ -2,9 +2,9 @@
 export type StarRow=[number,number,number,number|null];
 export const BASE_STAR_COUNT=5070;
 export const FAINT_STAR_COUNT=36417;
-export const FAINT_LOAD_FOV=40;
+export const FAINT_LOAD_FOV=100;
 export function limitingMagnitude(fov:number):number{
- return 6+Math.min(2.35,Math.max(0,.7*Math.log2(FAINT_LOAD_FOV/Math.max(.025,fov))));
+ return 6.8+Math.min(1.5,Math.max(0,.48*Math.log2(65/Math.max(.025,fov))));
 }
 export function visibleStarCount(magnitudes:ArrayLike<number>,limit:number):number{
  let lo=0,hi=magnitudes.length;
