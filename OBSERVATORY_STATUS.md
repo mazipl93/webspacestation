@@ -22,3 +22,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - 1.1.1: corrective processing and revised star contrast; build and user visual check pending.
 
 - 1.3: catalogue star picking, live coordinates, magnitude, HYG metadata build, revised star PSF and full catalogue load, label collision suppression, brighter sky/land. Build and visual acceptance pending; metadata match count pending. New Milky Way survey and true skyline mask still outstanding.
+
+- 1.5: NASA Deep Star Maps 2020 Gaia background, 4K+8K, masked Stara Lesna landscape and depth occlusion for sky/objects, corrected catalogue tests. Build and visual acceptance pending. Full external catalogue search, complete DSO photographs, rise/set panel and Atlas enrichment remain open.
