@@ -83,6 +83,7 @@ export class OpticalLayer{
   }finally{clearTimeout(timeout);if(url)URL.revokeObjectURL(url);texture?.dispose()}
  }
  stats(){return {totalFields:OPTICAL_FIELDS.length,examined:this.examined,indexNodes:this.visited,visible:[...this.plates.values()].filter(p=>p.mesh.visible).length,cached:this.plates.size,pending:this.jobs.size,textureBytes:this.usage(),reservedBytes:this.reserved(),budgetBytes:this.profile.textureBudget,maxLevel:this.profile.maxLevel,concurrency:this.profile.concurrency}}
+ releaseCached(){this.wanted.clear();this.group.visible=false;for(const job of this.jobs.values())job.controller.abort();for(const [id,p] of this.plates)this.remove(id,p);if(this.retryTimer)clearTimeout(this.retryTimer);this.retryTimer=undefined}
  dispose(){this.disposed=true;if(this.retryTimer)clearTimeout(this.retryTimer);for(const job of this.jobs.values())job.controller.abort();this.jobs.clear();this.wanted.clear();for(const [id,p] of this.plates)this.remove(id,p);this.group.clear()}
 }
 const MiB_LOCAL=1024*1024;

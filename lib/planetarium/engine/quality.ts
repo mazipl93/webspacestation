@@ -14,3 +14,10 @@ export function chooseLevels<T>(candidates:readonly {value:T;level:OpticalLevel}
  if(level){chosen.push({value:c.value,level});available-=textureBytes(level)}}
  return chosen;
 }
+
+/** IR and optical are mutually exclusive display modes. Reserve a smaller tile pool for IR. */
+export function infraredLimits(profile:ResourceProfile){
+ const bytesPerTile=textureBytes(512);
+ const maxTiles=Math.max(12,Math.min(72,Math.floor(profile.textureBudget*.65/bytesPerTile)));
+ return {maxTiles,maxLeaves:Math.max(4,Math.min(28,Math.floor(maxTiles*.45))),concurrency:profile.concurrency,maxBytes:maxTiles*bytesPerTile};
+}

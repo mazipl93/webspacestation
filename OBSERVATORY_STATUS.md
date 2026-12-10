@@ -55,3 +55,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine 3.0 alpha.1: configurable asset resolver, spatial index, lazy optical geometry, bounded optical requests and estimated texture budget, LRU disposal, diagnostics and synthetic tests. No production deploy. Manifest still bundled; IR and other layers not yet covered by shared memory limits. Tests not executed in Codespace. See docs/planetarium/ENGINE_3.md.
 
 - Engine alpha.1 follow-up: progressive LOD preview, timeout backoff, WebGL context pause/resume handlers, SHA-256 asset inventory generation and verification. Browser and type checks pending.
+
+- Engine 3.0 alpha.2: no accidental text/image selection, search priority over optical detail panel, native IR profile-based tile pool and optical release on IR switch, configurable future IR mirror. Tests authored, not executed. External 2MASS remains preview, not mirrored or cleared for redistribution.
