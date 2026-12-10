@@ -7,6 +7,7 @@ export const SEO_SITEMAP_PATHS = [
   "/misje",
   "/astronomia",
   ATLAS_PATH,
+  "/atlas",
   ...atlasGroups.map(group=>`${ATLAS_PATH}/${group.slug}`),
   "/nauka",
   "/technologie",

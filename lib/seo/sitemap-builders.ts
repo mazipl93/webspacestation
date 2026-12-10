@@ -8,6 +8,7 @@ import { getSiteUrl } from "@/lib/site-url";
 export const SITEMAP_PAGES_SEGMENT = "pages";
 export const SITEMAP_ARTICLES_SEGMENT = "articles";
 export const SITEMAP_NEWS_SEGMENT = "news";
+export const SITEMAP_ATLAS_SEGMENT = "atlas";
 
 /** Rolling window for Google News sitemap (hours). */
 export const NEWS_SITEMAP_FRESH_HOURS = 48;
@@ -73,6 +74,7 @@ export function buildSitemapIndexLocations(): string[] {
     `${base}${sitemapChildPath(SITEMAP_PAGES_SEGMENT)}`,
     `${base}${sitemapChildPath(SITEMAP_ARTICLES_SEGMENT)}`,
     `${base}${sitemapChildPath(SITEMAP_NEWS_SEGMENT)}`,
+    `${base}${sitemapChildPath(SITEMAP_ATLAS_SEGMENT)}`,
   ];
 }
 
@@ -87,7 +89,7 @@ const STATIC_PAGE_LAST_MODIFIED: Partial<Record<string, string>> = {
   "/kontakt": "2025-01-01T00:00:00.000Z",
 };
 
-export function buildPagesSitemapEntries(now = new Date()): MetadataRoute.Sitemap {
+export function buildPagesSitemapEntries(_now = new Date()): MetadataRoute.Sitemap {
   const base = getSiteUrl().replace(/\/$/, "");
 
   const toolPriorityByPath = Object.fromEntries(
@@ -101,7 +103,7 @@ export function buildPagesSitemapEntries(now = new Date()): MetadataRoute.Sitema
     const staticDate = STATIC_PAGE_LAST_MODIFIED[path];
     return {
       url: `${base}${path === "/" ? "" : path}`,
-      lastModified: staticDate ? new Date(staticDate) : now,
+      ...(staticDate ? {lastModified: new Date(staticDate)} : {}),
       changeFrequency:
         toolFrequencyByPath[path]
         ?? (path === "/" ? "hourly" : staticDate ? "yearly" : "daily"),

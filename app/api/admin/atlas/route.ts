@@ -40,6 +40,7 @@ export async function POST(request: Request) {
       revalidatePath("/atlas-kosmosu/[group]", "page");
       revalidatePath("/");
       revalidatePath("/atlas");
+      revalidatePath("/sitemaps/atlas.xml");
     }
     return Response.json({ data: saved });
   } catch (error) {

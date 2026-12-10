@@ -14,11 +14,12 @@ import {
 } from "./sitemap-builders";
 
 describe("sitemap-builders", () => {
-  it("builds index locations for pages, articles, and news", () => {
+  it("builds index locations for pages, articles, news and Atlas", () => {
     assert.deepEqual(buildSitemapIndexLocations(), [
       "https://webspacestation.pl/sitemaps/pages.xml",
       "https://webspacestation.pl/sitemaps/articles.xml",
       "https://webspacestation.pl/sitemaps/news.xml",
+      "https://webspacestation.pl/sitemaps/atlas.xml",
     ]);
   });
 

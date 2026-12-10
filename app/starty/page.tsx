@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import DiscoverPageShell from "@/components/discover/DiscoverPageShell";
-import StartyLaunchFeed from "@/components/discover/StartyLaunchFeed";
+import MissionControlShell from "@/components/mission-control/MissionControlShell";
+import LaunchDesk from "@/components/mission-control/LaunchDesk";
 import StartyPageBelowFold from "@/components/discover/StartyPageBelowFold";
-import StartyPageTabsClient from "@/components/discover/StartyPageTabsClient";
 import { ToolPageJsonLd } from "@/components/seo/InteractiveToolSeo";
-import {
-  OPS_LAUNCH_FEED_PAUSED_BODY,
-  OPS_LAUNCH_FEED_PAUSED_TITLE,
-} from "@/lib/ops/ops-outage-copy";
 import { getInteractiveTool, getRelatedTools } from "@/lib/seo/interactive-tools";
 import { buildToolPageMetadata } from "@/lib/seo/tool-metadata";
 import { getCoreOpsData } from "@/lib/ops/get-ops-data";
@@ -29,40 +24,22 @@ export default async function StartyPage() {
   ]);
   const primary = pickPrimaryLaunch(ops.launches);
 
-  const listaPanel =
-    ops.launches.length === 0 ? (
-      <div className="card-surface rounded-xl border border-hairline p-6 sm:p-8">
-        <p className="text-[15px] font-semibold text-text-primary">
-          {OPS_LAUNCH_FEED_PAUSED_TITLE}
-        </p>
-        <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-text-tertiary">
-          {OPS_LAUNCH_FEED_PAUSED_BODY}
-        </p>
-      </div>
-    ) : (
-      <StartyLaunchFeed
-        launches={ops.launches}
-        primaryId={primary?.id}
-        articleLinks={articleLinks}
-      />
-    );
-
   return (
     <>
       <ToolPageJsonLd tool={TOOL} />
-      <DiscoverPageShell
-        overline="Odkrywaj"
+      <MissionControlShell
+        path="/starty"
         title={TOOL.headline}
         description={TOOL.longDescription}
       >
-        <StartyPageTabsClient listaPanel={listaPanel} />
+        <LaunchDesk launches={ops.launches} recent={ops.recentLaunches} primary={primary} articleLinks={articleLinks} updatedAt={ops.fetchedAt} live={ops.live}/>
 
         <StartyPageBelowFold
           tool={TOOL}
           related={getRelatedTools("rocket-launches")}
           launchNews={launchNews}
         />
-      </DiscoverPageShell>
+      </MissionControlShell>
     </>
   );
 }

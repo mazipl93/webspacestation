@@ -1,0 +1,13 @@
+# WSS: unified release and Mission Control redesign
+## Rules
+- Work on experiment/atlas-observation-m31, preserve main and database; coordinate with ongoing atlas optimization.
+- Keep canonical public paths /starty, /sledziss, /zorza, /mapa, /iss (editorial news); do not introduce duplicates or blanket redirects.
+- New visual shell uses WSS palette and display typography. Preserve server-rendered educational/FAQ content, source links, related tools, and metadata. No mock live data.
+- Archive production commit/rollback deployment before release; never delete existing article or atlas data or indexed URLs.
+## Order
+1. SEO audit: Atlas sitemap, true lastmod, canonical/OG for each card, JSON-LD, preview noindex, sitemap and internal-link tests; inspect Search Console before and after deployment. Shard Atlas sitemap before 50,000 URLs.
+2. Launch desk: featured next mission, precise NET/status, chronological agenda, recent launches and related articles, optional filters and local countdown; no claims of live video without source. Preserve existing Launch Library 2 snapshot and links.
+3. ISS: observation-first world map, coordinates/altitude/velocity and data timestamp; 3D only on demand; upcoming local visible passes with explicit location choice, source and uncertainty. Keep SGP4/TLE engine, N2YO fallback. Audit /mapa integration.
+4. Aurora: observer-first NOAA forecast and conditions, optional location, OVATION map, Kp/Bz/solar wind, clouds and darkness separately, source time and no implied certainty. Advanced telemetry behind progressive disclosure; no automatic location prompts.
+5. Shared API/cache layer: reuse ops snapshot and avoid browser fanout; rate limits, valid stale data, explicit degraded states, visibility-aware polling, no refresh storms. Complete Atlas migration only after CMS end-to-end gates.
+6. Audit remaining legacy routes and styles, preserve features, measure mobile/desktop LCP/INP/CLS, network and API error rates. Check accessibility, keyboard, 404/redirects, article publication, admin, auth, analytics, live data outages. Compare before/after, deploy same domain only after gates. Keep rollback and archive old version rather than delete.
