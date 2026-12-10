@@ -11,3 +11,26 @@
 
 /* Catalogue detail is a readable, scrollable instrument panel, not a row of overflowing numbers. */
 .detail{top:116px;bottom:auto;max-height:calc(100dvh - 245px);width:min(330px,calc(100% - 88px));max-width:330px;overflow:auto;background:rgba(13,21,34,.94);scrollbar-width:thin}.detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:12px 0}.detail dd{font-size:15px;line-height:1.35;overflow-wrap:anywhere;color:#f0f5ff}.detail dt{font-size:10px;margin-bottom:3px}.detail h2{margin:4px 0 6px}.riseSet{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0;padding:10px;background:#172333;border-radius:6px;font-size:12px}.riseSet strong,.riseSet small{grid-column:1/-1}.riseSet small{font-size:10px}.detail .actions{margin-top:12px}@media(max-width:700px){.detail{top:auto;bottom:140px;left:8px;max-height:45dvh;width:calc(100% - 72px);max-width:340px}.detail h2{font-size:19px}}
+
+/* 1.6.2: unresolved planets are optical points, not uniform gold UI dots.
+   A resolved angular-size disc is rendered exclusively by WebGL. */
+.object[data-kind=solar] i{width:5px;height:5px;background:var(--planet-tint,#e6e1d8);box-shadow:0 0 3px var(--planet-tint,#e6e1d8),0 0 7px var(--planet-halo,#e6e1d830)}
+.object[data-object=merkury]{--planet-tint:#ddd2c1;--planet-halo:#ddd2c150}
+.object[data-object=wenus]{--planet-tint:#fff4d7;--planet-halo:#fff4d780}
+.object[data-object=mars]{--planet-tint:#e7ad89;--planet-halo:#df8b5555}
+.object[data-object=jowisz]{--planet-tint:#fff0d9;--planet-halo:#f2dfb766}
+.object[data-object=saturn]{--planet-tint:#f3dfb2;--planet-halo:#e8c98955}
+.object[data-object=uran]{--planet-tint:#b4dce1;--planet-halo:#a7d6de55}
+.object[data-object=neptun]{--planet-tint:#a0b7df;--planet-halo:#88a9d955}
+.object[data-object=ksiezyc]{--planet-tint:#e6e6e4}
+.object[data-object=slonce]{--planet-tint:#fff5d6}
+.object[data-kind=solar][data-object=wenus] i,.object[data-kind=solar][data-object=jowisz] i{width:6px;height:6px}
+.object[data-kind=solar][data-object=uran] i,.object[data-kind=solar][data-object=neptun] i,.object[data-satellite=true] i{width:3px;height:3px}
+.object[data-disc=true] i{opacity:0}
+.groundNotice button{pointer-events:auto}
+.groundNotice~.detail{top:155px;max-height:calc(100dvh - 275px)}
+.orientation{bottom:142px}
+.help{max-height:calc(100dvh - 160px);overflow:auto}
+.skyCredit{overflow-wrap:anywhere}
+@media(max-width:700px){.orientation{bottom:188px}.groundNotice~.detail{top:auto;max-height:40dvh}.help{max-height:calc(100dvh - 190px)}}
+@media(max-height:500px) and (orientation:landscape){.orientation{bottom:99px}.detail,.groundNotice~.detail{top:auto;bottom:95px;max-height:40dvh}.help{max-height:calc(100dvh - 135px)}}
