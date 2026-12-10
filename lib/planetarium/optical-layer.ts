@@ -4,8 +4,8 @@ import type {Vec3} from "./star-transform";
 import {assetUrl} from "./engine/assets";
 import {SpatialIndex} from "./engine/spatial-index";
 import {chooseLevels,textureBytes,type OpticalLevel,type ResourceProfile} from "./engine/quality";
-type Plate={field:OpticalField;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;level:number;texture?:THREE.Texture;bytes:number;last:number;calibration:"approximate"|"avm"|"plate-solved";calibrated:boolean};
-type Job={controller:AbortController;level:OpticalLevel;reserved:number};
+type Plate={field:OpticalField;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;level:number;texture?:THREE.Texture;bytes:number;last:number;calibration:"approximate"|"avm"|"plate-solved";};
+type Job={controller:AbortController;level:OpticalLevel;reserved:number;timedOut:boolean};
 const vertex="varying vec2 vUv;varying float altitude;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);altitude=w.y;gl_Position=projectionMatrix*viewMatrix*w;}";
 const fragment="varying vec2 vUv;varying float altitude;uniform sampler2D photo;uniform float opacity;uniform float ground;void main(){if(ground>.5&&altitude<0.)discard;vec3 c=texture2D(photo,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));float signal=max(0.,l-.035);c*=signal/max(l,.001);float edge=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y));float feather=smoothstep(0.,.12,edge);gl_FragColor=vec4(c,opacity*feather);}";
 export class OpticalLayer{
@@ -20,7 +20,7 @@ export class OpticalLayer{
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();
   const m=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms:{photo:{value:null},opacity:{value:0},ground:this.ground}});
   const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-2;mesh.visible=false;this.group.add(mesh);
-  const plate:Plate={field,mesh,level:0,bytes:0,last:this.stamp,calibration:cal?.method??"approximate",calibrated:true};this.plates.set(field.id,plate);return plate;
+  const plate:Plate={field,mesh,level:0,bytes:0,last:this.stamp,calibration:cal?.method??"approximate"};this.plates.set(field.id,plate);return plate;
  }
  setBasis(basis:[Vec3,Vec3,Vec3]){const [a,b,c]=basis.map(v=>new THREE.Vector3(...v));this.group.matrix.makeBasis(a,b,c);this.group.matrixWorldNeedsUpdate=true}
  setGround(on:boolean){this.ground.value=on?1:0}
@@ -33,7 +33,7 @@ export class OpticalLayer{
    const levels=chooseLevels(candidates.map(p=>({value:p,level:plateLevel(p.pixels) as OpticalLevel})),this.profile);
    for(const {value:p,level} of levels)this.wanted.set(p.value.id,{field:p.value,level,opacity:visibility*THREE.MathUtils.smoothstep(p.pixels,12,100)*.95});
   }
-  for(const [id,job] of this.jobs){const target=this.wanted.get(id);if(!target||target.level!==job.level)job.controller.abort()}
+  for(const [id,job] of this.jobs){const target=this.wanted.get(id);if(!target||job.level>target.level)job.controller.abort()}
   const visible:string[]=[];
   for(const [id,p] of this.plates){const target=this.wanted.get(id);p.mesh.visible=!!target&&!!p.texture;if(target){p.last=this.stamp;p.mesh.material.uniforms.opacity.value=target.opacity;if(p.mesh.visible)visible.push(id+"@"+p.calibration)}}
   this.trim();this.pump();return visible;
@@ -47,32 +47,36 @@ export class OpticalLayer{
   for(const [id,target] of this.wanted){
    if(this.jobs.size>=this.profile.concurrency)break;
    const existing=this.plates.get(id);if(this.jobs.has(id)||existing?.level===target.level)continue;
-   const failureKey=id+"/"+target.level;if((this.failed.get(failureKey)??0)>Date.now())continue;
+   const requestLevel:OpticalLevel=existing?target.level:512;
+   const failureKey=id+"/"+requestLevel;if((this.failed.get(failureKey)??0)>Date.now())continue;
    // Old and new images can coexist briefly during a LOD swap; reserve the full new texture.
-   const bytes=textureBytes(target.level);this.trim(bytes);
+   const bytes=textureBytes(requestLevel);this.trim(bytes);
    if(this.usage()+this.reserved()+bytes>this.profile.textureBudget){
     // If even evicting cold entries is insufficient, release an over-detailed old LOD.
     if(existing&&existing.level>target.level){this.remove(id,existing)}else if(existing&&this.usage()+this.reserved()-existing.bytes+bytes<=this.profile.textureBudget){this.remove(id,existing)}
     if(this.usage()+this.reserved()+bytes>this.profile.textureBudget)continue;
    }
-   const job:Job={controller:new AbortController(),level:target.level,reserved:bytes};this.jobs.set(id,job);
+   const job:Job={controller:new AbortController(),level:requestLevel,reserved:bytes,timedOut:false};this.jobs.set(id,job);
    void this.load(target.field,job).catch(()=>{
-    if(!job.controller.signal.aborted&&!this.disposed){this.failed.set(failureKey,Date.now()+30000);if(this.failed.size>128)this.failed.delete(this.failed.keys().next().value!);if(!this.retryTimer)this.retryTimer=setTimeout(()=>{this.retryTimer=undefined;this.invalidate()},30500)}
+    if((!job.controller.signal.aborted||job.timedOut)&&!this.disposed){this.failed.set(failureKey,Date.now()+30000);if(this.failed.size>128)this.failed.delete(this.failed.keys().next().value!)}
    }).finally(()=>{if(this.jobs.get(id)===job)this.jobs.delete(id);if(!this.disposed){this.trim();this.invalidate()}});
   }
+  if(this.retryTimer)clearTimeout(this.retryTimer);this.retryTimer=undefined;
+  let retry=Infinity;for(const [id,target] of this.wanted){const level=this.plates.has(id)?target.level:512;const next=this.failed.get(id+"/"+level)??0;if(next>Date.now())retry=Math.min(retry,next)}
+  if(Number.isFinite(retry))this.retryTimer=setTimeout(()=>{this.retryTimer=undefined;this.invalidate()},Math.max(1,retry-Date.now()+30));
  }
  private async calibration(field:OpticalField,signal:AbortSignal){
   try{const [w,r]=await Promise.all([fetch(assetUrl("optical/"+field.id+"/wcs.json"),{signal}),fetch(assetUrl("optical/"+field.id+"/source.json"),{signal})]);if(!w.ok||!r.ok)return null;const receipt=await r.json();return parsePlateCalibration(await w.json(),field.asset,receipt.sha256)}catch{return null}
  }
  private async load(field:OpticalField,job:Job){
-  const signal=job.controller.signal,timeout=setTimeout(()=>job.controller.abort(),20000);let url:string|undefined,texture:THREE.Texture|undefined;
+  const signal=job.controller.signal,timeout=setTimeout(()=>{job.timedOut=true;job.controller.abort()},20000);let url:string|undefined,texture:THREE.Texture|undefined;
   try{
    const existing=this.plates.get(field.id);
    const [response,cal]=await Promise.all([fetch(assetUrl("optical/"+field.id+"/"+job.level+".webp"),{signal}),existing?Promise.resolve(null):this.calibration(field,signal)]);
    if(!response.ok||signal.aborted)throw Error("Optical image unavailable");
    const blob=await response.blob();if(blob.size>24*MiB_LOCAL)throw Error("Optical image too large");
    url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();
-   if(signal.aborted||this.disposed||this.wanted.get(field.id)?.level!==job.level)return;
+   if(signal.aborted)throw Error("Optical request cancelled");if(this.disposed||(this.wanted.get(field.id)?.level??0)<job.level)return;
    if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>job.level)throw Error("Invalid texture dimensions");
    texture=new THREE.Texture(image);texture.colorSpace=THREE.NoColorSpace;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
    const p=this.plates.get(field.id)??this.create(field,cal);p.texture?.dispose();p.texture=texture;p.level=job.level;p.bytes=textureBytes(image.naturalWidth,image.naturalHeight);p.last=this.stamp;p.mesh.material.uniforms.photo.value=texture;p.mesh.material.uniforms.opacity.value=this.wanted.get(field.id)?.opacity??0;texture=undefined;

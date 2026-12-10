@@ -46,7 +46,9 @@
     "planetarium:photos": "node scripts/prepare-planetarium-photos.mjs",
     "planetarium:survey": "node scripts/prepare-visual-survey.mjs",
     "planetarium:optical": "node scripts/prepare-wss-optical.mjs",
-    "test:observatory-engine": "node --import tsx --test lib/planetarium/engine/*.test.ts lib/planetarium/optical-geometry.test.ts"
+    "test:observatory-engine": "node --import tsx --test lib/planetarium/engine/*.test.ts lib/planetarium/optical-geometry.test.ts",
+    "planetarium:inventory": "node scripts/observatory-asset-inventory.mjs",
+    "planetarium:verify-assets": "node scripts/observatory-asset-inventory.mjs --verify"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

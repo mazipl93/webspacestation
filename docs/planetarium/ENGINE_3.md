@@ -11,3 +11,7 @@ One astronomy/rendering core for web and future Capacitor Android/iOS. No host-s
 3. Extend budget to HiPS IR, panorama, planets, stars; adaptive pixel ratio, KTX2 where appropriate, context restoration, frame-time instrumentation and device benchmarks. Existing IR remains external and separately managed.
 4. Extract engine entrypoint and web-independent platform services; Capacitor native shells with sensor permissions, GPS, offline storage, lifecycle and actual device validation; not implemented yet.
 5. Cloudflare R2/CDN staging and OpenNext compatibility checks for portal/CMS; no production DNS/hosting migration until verified. Public beta after licence audit and validation.
+
+## Alpha.1 follow-up
+- Progressive 512px preview before higher LOD, obsolete fetch cancellation, bounded retry delay after failed/timeout requests; pause drawing on lost WebGL context, resume on restore (Three.js handles context restoration, real loss tests pending).
+- `npm run planetarium:inventory` generates public/planetarium/asset-inventory.json from prepared assets with relative keys, byte counts and SHA-256. `npm run planetarium:verify-assets` verifies an exact local copy. WSS_ASSET_ROOT can point to a downloaded staging copy. Preserve the generated manifest as part of the versioned release; this script does not upload data. Remote upload/sync and full remote verification remain to implement.
