@@ -74,81 +74,12 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
           "Tak. Na tej samej mapie zaznaczone są platformy startowe i nadchodzące starty. Pełny harmonogram z odliczaniem znajdziesz w sekcji Starty rakiet.",
       },
     ],
-    relatedToolIds: ["iss-globe-tracker", "rocket-launches", "aurora-terminal"],
+    relatedToolIds: ["rocket-launches", "aurora-terminal"],
     ogImageAlt: "ISS tracker na żywo · mapa pozycji Międzynarodowej Stacji Kosmicznej",
     sitemapPriority: 0.95,
     sitemapChangeFrequency: "hourly",
   },
-  "iss-globe-tracker": {
-    id: "iss-globe-tracker",
-    path: "/sledziss",
-    title: "Śledź ISS · model Ziemi 3D na żywo",
-    headline: "Śledź ISS · model Ziemi 3D",
-    description:
-      "Gdzie jest ISS teraz? Trójwymiarowy model Ziemi z pozycją stacji, orbitą, prędkością i przelotami nad Twoją lokalizacją. Darmowy tracker w przeglądarce.",
-    longDescription:
-      "Obracaj model Ziemi i obserwuj ISS na wysokości około 400 km. Włącz śledzenie kamery, sprawdź wysokość i prędkość stacji oraz zaplanuj obserwację dzięki liście przelotów w panelu bocznym.",
-    abstract:
-      "Interaktywny tracker Międzynarodowej Stacji Kosmicznej w trójwymiarze. Strona pokazuje aktualną pozycję ISS na orbicie około 408 km nad powierzchnią Ziemi, trasę orbity, telemetrię na żywo oraz nadchodzące przeloty widoczne z wybranej lokalizacji w Polsce. Narzędzie działa w przeglądarce na komputerze i telefonie, bez instalacji aplikacji.",
-    keywords: [
-      "śledź ISS",
-      "ISS tracker",
-      "gdzie jest ISS",
-      "gdzie jest ISS teraz",
-      "ISS na żywo",
-      "pozycja ISS",
-      "orbita ISS",
-      "Międzynarodowa Stacja Kosmiczna",
-      "model Ziemi 3D",
-      "ISS 3D",
-      "tracker stacji kosmicznej",
-      "ISS teraz",
-      "przelot ISS",
-      "przelot ISS nad Polską",
-      "obserwacja ISS",
-      "stacja kosmiczna na żywo",
-      "ISS wysokość prędkość",
-    ],
-    featureList: [
-      "Trójwymiarowy model Ziemi z teksturą NASA Blue Marble",
-      "Pozycja ISS na orbicie aktualizowana co kilka sekund",
-      "Orbita stacji i zasięg horyzontu geometrycznego",
-      "Telemetria: współrzędne, wysokość, prędkość, czas obiegu",
-      "Przeloty ISS nad wybraną lokalizacją z oceną widoczności",
-      "Obsługa telefonu: obracanie, pinch-zoom, śledzenie kamery",
-    ],
-    faq: [
-      {
-        question: "Gdzie jest ISS teraz?",
-        answer:
-          "Na stronie /sledziss zobaczysz bieżącą pozycję Międzynarodowej Stacji Kosmicznej na modelu Ziemi 3D wraz z wysokością, prędkością i współrzędnymi geograficznymi. Dane odświeżają się automatycznie co około 5 sekund.",
-      },
-      {
-        question: "Jak dokładna jest pozycja ISS na modelu?",
-        answer:
-          "Pozycja pochodzi z elementów orbitalnych TLE satelity NORAD 25544 i propagatora SGP4, tego samego standardu co w trackera NASA i N2YO. Typowa dokładność to około jeden kilometr.",
-      },
-      {
-        question: "Czym różni się model 3D od mapy 2D?",
-        answer:
-          "Model Ziemi pokazuje ISS w przestrzeni trójwymiarowej nad kulą planety z orbitą na właściwej wysokości około 408 km. Mapa 2D pod adresem /mapa pokazuje ground track na płaskiej mapie oraz platformy startowe rakiet.",
-      },
-      {
-        question: "Czy mogę zobaczyć ISS gołym okiem?",
-        answer:
-          "Tak, przy sprzyjających warunkach ISS wygląda jak jasna gwiazda przelatująca po niebie. W panelu bocznym wybierz swoje miasto i sprawdź nadchodzące przeloty z oceną widoczności.",
-      },
-      {
-        question: "Czy tracker ISS działa na telefonie?",
-        answer:
-          "Tak. Model Ziemi obsługuje dotyk: możesz obracać widok, przybliżać dwoma palcami i włączyć śledzenie kamery za stacją jednym przyciskiem.",
-      },
-    ],
-    relatedToolIds: ["iss-tracker", "rocket-launches", "aurora-terminal"],
-    ogImageAlt: "Śledź ISS na trójwymiarowym modelu Ziemi z orbitą stacji kosmicznej na żywo",
-    sitemapPriority: 0.94,
-    sitemapChangeFrequency: "hourly",
-  },
+  get "iss-globe-tracker"() { return INTERACTIVE_TOOLS["iss-tracker"]; },
   "aurora-terminal": {
     id: "aurora-terminal",
     path: "/zorza",
@@ -271,6 +202,4 @@ export function getRelatedTools(id: InteractiveToolId): InteractiveToolSeo[] {
 }
 
 /** Ścieżki narzędzi live — wyższy priorytet w sitemap. */
-export const INTERACTIVE_TOOL_PATHS = Object.values(INTERACTIVE_TOOLS).map(
-  (t) => t.path,
-);
+export const INTERACTIVE_TOOL_PATHS = Array.from(new Set(Object.values(INTERACTIVE_TOOLS).map(t=>t.path)));

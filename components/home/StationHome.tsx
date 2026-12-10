@@ -15,7 +15,7 @@ import css from "./StationHome.module.css";
 type Story = Pick<NewsArticle, "slug" | "title" | "image" | "category" | "publishedAt">;
 
 const instruments = [
-  { title: "Orbita ISS", detail: "Śledź ISS", href: "/sledziss", photo: "/images/ops-pads/iss.png", Icon: Satellite },
+  { title: "Orbita ISS", detail: "Śledź ISS", href: "/mapa", photo: "/images/ops-pads/iss.png", Icon: Satellite },
   { title: "Zorza polarna", detail: "Sprawdź aktywność", href: "/zorza", photo: "/images/ops-pads/aurora.jpg", Icon: Radio },
   { title: "Starty rakiet", detail: "Zobacz harmonogram", href: "/starty", photo: "/images/ops-pads/cape-slc-40.png", Icon: Rocket },
 ];

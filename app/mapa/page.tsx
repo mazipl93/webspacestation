@@ -1,62 +1,20 @@
-import type { Metadata } from "next";
-import DiscoverPageShell from "@/components/discover/DiscoverPageShell";
-import MapaPageBelowFold from "@/components/discover/MapaPageBelowFold";
-import OpsMissionMap from "@/components/discover/OpsMissionMap";
-import { ToolPageJsonLd } from "@/components/seo/InteractiveToolSeo";
-import { getInteractiveTool, getRelatedTools } from "@/lib/seo/interactive-tools";
-import { buildToolPageMetadata } from "@/lib/seo/tool-metadata";
-import { getMapOpsData } from "@/lib/ops/get-ops-data";
-import { computeIssPolandPasses } from "@/lib/ops/iss-poland-passes";
-import { fetchN2yoVisualPasses } from "@/lib/ops/iss-passes-n2yo";
-import { filterUpcomingIssPasses } from "@/lib/ops/iss-passes-filter";
-import { getIssTleCachedAt } from "@/lib/ops/iss-orbit";
-
-const TOOL = getInteractiveTool("iss-tracker");
-
-export const metadata: Metadata = buildToolPageMetadata(TOOL);
-
-export const revalidate = 300;
-
-export default async function MapaPage() {
-  const [ops, n2yoPasses] = await Promise.all([
-    getMapOpsData(),
-    fetchN2yoVisualPasses(10, 10, 10).catch(() => null),
-  ]);
-  const polandPasses = filterUpcomingIssPasses(
-    n2yoPasses ?? (await computeIssPolandPasses(10, 240, true).catch(() => [])),
-    Date.now(),
-    10,
-  );
-  const passesComputedAt = getIssTleCachedAt() ?? new Date().toISOString();
-  const related = getRelatedTools("iss-tracker");
-
-  return (
-    <>
-      <ToolPageJsonLd tool={TOOL} />
-      <DiscoverPageShell
-        overline="Odkrywaj"
-        title={TOOL.headline}
-        description={TOOL.longDescription}
-      >
-        <div className="ops-mapa-page min-w-0 w-full max-w-full overflow-hidden">
-          <OpsMissionMap
-            pins={ops.mapPins}
-            iss={ops.iss}
-            issOrbit={ops.issOrbit}
-            issOrbitPast={ops.issOrbitPast}
-            issOrbitFuture={ops.issOrbitFuture}
-            layout="map-page"
-            interactive
-            showPolandPasses
-            mapClassName="ops-map-page-map"
-            followIss={!!ops.iss}
-            polandPasses={polandPasses}
-            polandPassesComputedAt={passesComputedAt}
-          />
-        </div>
-
-        <MapaPageBelowFold tool={TOOL} related={related} />
-      </DiscoverPageShell>
-    </>
-  );
+import type {Metadata} from "next";
+import MissionControlShell from "@/components/mission-control/MissionControlShell";
+import IssDesk from "@/components/mission-control/IssDesk";
+import {ToolPageJsonLd,ToolSeoContent,InteractiveToolsCrossLinks} from "@/components/seo/InteractiveToolSeo";
+import {getInteractiveTool,getRelatedTools} from "@/lib/seo/interactive-tools";
+import {buildToolPageMetadata} from "@/lib/seo/tool-metadata";
+import {computeIssLiveTrack} from "@/lib/ops/iss-orbit";
+import {getMapOpsData} from "@/lib/ops/get-ops-data";
+import {unstable_cache} from "next/cache";
+const TOOL=getInteractiveTool("iss-tracker");
+export const metadata:Metadata=buildToolPageMetadata(TOOL);
+export const revalidate=60;
+const initialTrack=unstable_cache(async()=>{const t=await computeIssLiveTrack();if(!t)throw Error("ISS track unavailable");return t},["iss-desk-initial-v1"],{revalidate:30});
+export default async function SledzIssPage(){
+ const [track,ops]=await Promise.all([initialTrack().catch(()=>null),getMapOpsData().catch(()=>null)]);
+ return <><ToolPageJsonLd tool={TOOL}/><MissionControlShell path="/mapa" title="Śledź ISS" description="Zobacz, gdzie znajduje się Międzynarodowa Stacja Kosmiczna i zaplanuj jej obserwację z własnego miejsca.">
+ <IssDesk initialTrack={track} pins={ops?.mapPins.filter(p=>p.kind!=="iss")??[]}/>
+ <div className="mt-16 space-y-10"><ToolSeoContent tool={TOOL}/><InteractiveToolsCrossLinks tools={getRelatedTools("iss-tracker")} currentPath="/mapa"/></div>
+ </MissionControlShell></>
 }

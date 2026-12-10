@@ -17,3 +17,6 @@ The approved visual reference is `experiment/atlas-dark-photographic` at `331721
 
 ## ISS implementation
 Independent /sledziss view: 2D equirectangular Blue Marble with SGP4 ground track, deferred 3D, explicit observer selection, predicted passes, metadata preserved. Homepage instrument links directly to /sledziss. Default observer passes cached 5 min; custom coordinates private, validated. Fixed local SGP4 scan stopping before filtering visible passes. Runtime and browser verification required.
+
+## Revised ISS scope (owner decision)
+One public ISS tracker, interactive Leaflet 2D on /mapa (existing canonical URL); /sledziss permanently redirects. No 3D in tracker. Old files kept until regression audit, not linked by new interface. Preserve launch-site layer and pass forecasts. Update sitemap and metadata; review remaining old internal links before release.
