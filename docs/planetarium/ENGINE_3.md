@@ -1,0 +1,13 @@
+# WSS Observatory Engine 3.0 — alpha.1
+## Goals
+One astronomy/rendering core for web and future Capacitor Android/iOS. No host-specific API inside the engine. Keep ESO visuals and WCS; no payment gates. Production unaffected.
+## Alpha.1
+- Asset keys relative to configurable base; default /planetarium; configure NEXT_PUBLIC_OBSERVATORY_ASSET_BASE for Next.js builds (e.g. https://assets.webspacestation.pl/v1). The CDN must expose correct MIME types and CORS for WebGL and JSON. Future mobile shell calls configureAssetBase directly. No credentials in public variables. Atlas API is intentionally separate.
+- Conservative spherical-cap spatial tree, lazy geometry, bounded optical queue, abort stale fetches, texture-level limits and LRU disposal of inactive plates. GPU memory budget is an estimate limited to optical plates, not total browser memory. Quality defaults: 64/128/256 MiB optical budget based on device; 1–3 concurrent jobs. Desktop 4096 when supported; conservative mobile 2048 unless >=6 GiB deviceMemory reported. Existing WCS geometry and shader preserved.
+- Diagnostics in Help. Automated synthetic index and budget tests authored, actual device/render tests pending.
+## Next gates
+1. Run npm run type-check and npm run test:observatory-engine; test M42/M43 and rapid zoom/pan, verify cache plateaus after traversing fields. Test real Android/iOS WebViews. Check failed/aborted network requests, low-memory devices, context loss.
+2. Versioned remote manifest and sharded catalogue; current JSON metadata remains bundled. Build self-hosted multilevel photographic tiles with source hashes, WCS and attribution; inventory and S3-compatible upload/sync with rollback. Separate sky-wide survey coverage and targeted plates. Do not copy restricted surveys.
+3. Extend budget to HiPS IR, panorama, planets, stars; adaptive pixel ratio, KTX2 where appropriate, context restoration, frame-time instrumentation and device benchmarks. Existing IR remains external and separately managed.
+4. Extract engine entrypoint and web-independent platform services; Capacitor native shells with sensor permissions, GPS, offline storage, lifecycle and actual device validation; not implemented yet.
+5. Cloudflare R2/CDN staging and OpenNext compatibility checks for portal/CMS; no production DNS/hosting migration until verified. Public beta after licence audit and validation.

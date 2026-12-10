@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import {assetUrl} from "./engine/assets";
 import {canShowAltitude} from "./geometry";
 import {BODY_DATA,type BodyDisc} from "./bodies";
 const vertex=`varying vec3 n;varying vec3 vWorld;void main(){vWorld=(modelMatrix*vec4(position,1.)).xyz;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
@@ -20,7 +21,7 @@ export class BodyRenderer{
  private rings=new THREE.Mesh(this.ringGeometry,this.ringMaterial);
  constructor(private invalidate:()=>void,manager?:THREE.LoadingManager){this.placeholder.needsUpdate=true;this.rings.visible=false;this.rings.renderOrder=2;this.group.add(this.rings);
   for(const [id,d] of Object.entries(BODY_DATA)){const mat=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{lightDir:{value:new THREE.Vector3(0,1,0)},axis:{value:new THREE.Vector3(0,1,0)},prime:{value:new THREE.Vector3(1,0,0)},east:{value:new THREE.Vector3(0,0,1)},baseColor:{value:new THREE.Vector3(...d.color)},emissive:{value:id==="slonce"?1:0},atmosphereTint:{value:["wenus","jowisz","saturn","uran","neptun"].includes(id)?1:0},hasMap:{value:0},albedo:{value:this.placeholder}}});const mesh=new THREE.Mesh(this.geometry,mat);mesh.visible=false;this.meshes.set(id,mesh);this.group.add(mesh);
-  if(d.texture){new THREE.TextureLoader(manager).load("/planetarium/textures/"+d.texture+".jpg",tex=>{if(this.disposed){tex.dispose();return}tex.wrapS=THREE.RepeatWrapping;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;this.textures.set(id,tex);mat.uniforms.albedo.value=tex;mat.uniforms.hasMap.value=1;this.invalidate()},undefined,()=>{/* fall back to coloured sphere */})}
+  if(d.texture){new THREE.TextureLoader(manager).load(assetUrl("textures/"+d.texture+".jpg"),tex=>{if(this.disposed){tex.dispose();return}tex.wrapS=THREE.RepeatWrapping;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;tex.anisotropy=4;this.textures.set(id,tex);mat.uniforms.albedo.value=tex;mat.uniforms.hasMap.value=1;this.invalidate()},undefined,()=>{/* fall back to coloured sphere */})}
   }
  }
  set(discs:BodyDisc[],groundVisible=true){this.rings.visible=false;for(const m of this.meshes.values())m.visible=false;

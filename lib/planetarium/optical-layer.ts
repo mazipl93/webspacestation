@@ -1,18 +1,84 @@
 import * as THREE from "three";
-import {OPTICAL_FIELDS,plateDirection,plateLevel,parsePlateCalibration,type OpticalField} from "./optical-geometry";
+import {OPTICAL_FIELDS,plateDirection,plateLevel,parsePlateCalibration,type OpticalField,type PlateCalibration} from "./optical-geometry";
 import type {Vec3} from "./star-transform";
-type Plate={field:OpticalField;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;level:number;pending:number;failed:Set<number>;calibration:"unread"|"loading"|"approximate"|"avm"|"plate-solved";texture?:THREE.Texture};
+import {assetUrl} from "./engine/assets";
+import {SpatialIndex} from "./engine/spatial-index";
+import {chooseLevels,textureBytes,type OpticalLevel,type ResourceProfile} from "./engine/quality";
+type Plate={field:OpticalField;mesh:THREE.Mesh<THREE.BufferGeometry,THREE.ShaderMaterial>;level:number;texture?:THREE.Texture;bytes:number;last:number;calibration:"approximate"|"avm"|"plate-solved";calibrated:boolean};
+type Job={controller:AbortController;level:OpticalLevel;reserved:number};
 const vertex="varying vec2 vUv;varying float altitude;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);altitude=w.y;gl_Position=projectionMatrix*viewMatrix*w;}";
 const fragment="varying vec2 vUv;varying float altitude;uniform sampler2D photo;uniform float opacity;uniform float ground;void main(){if(ground>.5&&altitude<0.)discard;vec3 c=texture2D(photo,vUv).rgb;float l=dot(c,vec3(.2126,.7152,.0722));float signal=max(0.,l-.035);c*=signal/max(l,.001);float edge=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y));float feather=smoothstep(0.,.12,edge);gl_FragColor=vec4(c,opacity*feather);}";
 export class OpticalLayer{
- readonly group=new THREE.Group();private plates:Plate[]=[];private disposed=false;private ground={value:1};
- constructor(private invalidate:()=>void){this.group.matrixAutoUpdate=false;for(const field of OPTICAL_FIELDS){const steps=12,verts:number[]=[],uv:number[]=[],idx:number[]=[];for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){const u=i/steps,v=j/steps;verts.push(...plateDirection(field,2*u-1,2*v-1).map(x=>x*760));uv.push(u,v)}for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){const n=j*(steps+1)+i;idx.push(n,n+1,n+steps+1,n+1,n+steps+2,n+steps+1)}const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();const m=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms:{photo:{value:null},opacity:{value:0},ground:this.ground}});const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-2;mesh.visible=false;this.group.add(mesh);this.plates.push({field,mesh,level:0,pending:0,failed:new Set(),calibration:"unread"})}}
+ readonly group=new THREE.Group();
+ private readonly index=new SpatialIndex(OPTICAL_FIELDS.map(field=>({value:field,center:plateDirection(field,0,0),radius:Math.hypot(field.width,field.height)*Math.PI/180})));
+ private plates=new Map<string,Plate>();private jobs=new Map<string,Job>();private failed=new Map<string,number>();private wanted=new Map<string,{field:OpticalField;level:OpticalLevel;opacity:number}>();private disposed=false;private ground={value:1};private stamp=0;private examined=0;private visited=0;private retryTimer:ReturnType<typeof setTimeout>|undefined;
+ constructor(private invalidate:()=>void,private profile:ResourceProfile){this.group.matrixAutoUpdate=false}
+ private create(field:OpticalField,cal:PlateCalibration|null):Plate{
+  const steps=12,verts:number[]=[],uv:number[]=[],idx:number[]=[];
+  for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){const u=i/steps,v=j/steps;verts.push(...(cal?.directions[j*(steps+1)+i]??plateDirection(field,2*u-1,2*v-1)).map(x=>x*760));uv.push(u,v)}
+  for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){const n=j*(steps+1)+i;idx.push(n,n+1,n+steps+1,n+1,n+steps+2,n+steps+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeBoundingSphere();
+  const m=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms:{photo:{value:null},opacity:{value:0},ground:this.ground}});
+  const mesh=new THREE.Mesh(g,m);mesh.renderOrder=-2;mesh.visible=false;this.group.add(mesh);
+  const plate:Plate={field,mesh,level:0,bytes:0,last:this.stamp,calibration:cal?.method??"approximate",calibrated:true};this.plates.set(field.id,plate);return plate;
+ }
  setBasis(basis:[Vec3,Vec3,Vec3]){const [a,b,c]=basis.map(v=>new THREE.Vector3(...v));this.group.matrix.makeBasis(a,b,c);this.group.matrixWorldNeedsUpdate=true}
  setGround(on:boolean){this.ground.value=on?1:0}
- update(camera:THREE.PerspectiveCamera,basis:[Vec3,Vec3,Vec3],height:number,on:boolean,visibility:number){this.group.visible=on&&visibility>.001;if(!this.group.visible)return [];const dir=camera.getWorldDirection(new THREE.Vector3()),eq=basis.map(b=>dir.dot(new THREE.Vector3(...b))),cone=Math.atan(Math.tan(camera.fov*Math.PI/360)*Math.hypot(1,camera.aspect))*180/Math.PI;const visible:string[]=[];
- for(const p of this.plates){const d=plateDirection(p.field,0,0),distance=Math.acos(Math.max(-1,Math.min(1,d.reduce((s,n,i)=>s+n*eq[i],0))))*180/Math.PI;const pixels=Math.max(p.field.width,p.field.height)/camera.fov*height;const wanted=distance<=cone+Math.hypot(p.field.width,p.field.height)&&pixels>=12;const level=plateLevel(pixels);p.mesh.visible=wanted&&!!p.texture;p.mesh.material.uniforms.opacity.value=visibility*THREE.MathUtils.smoothstep(pixels,12,100)*.95;if(p.mesh.visible)visible.push(p.field.id+"@"+p.calibration);if(wanted&&p.calibration==="unread"){this.loadCalibration(p)}if(wanted&&p.calibration!=="loading"&&!p.pending&&p.level<level&&!p.failed.has(level)){p.pending=level;new THREE.TextureLoader().load("/planetarium/optical/"+p.field.id+"/"+level+".webp",tex=>{p.pending=0;if(this.disposed){tex.dispose();return}tex.colorSpace=THREE.NoColorSpace;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.magFilter=THREE.LinearFilter;p.texture?.dispose();p.texture=tex;p.level=level;p.mesh.material.uniforms.photo.value=tex;this.invalidate()},undefined,()=>{p.pending=0;p.failed.add(level);this.invalidate()})}}
- return visible;
+ update(camera:THREE.PerspectiveCamera,basis:[Vec3,Vec3,Vec3],height:number,on:boolean,visibility:number){
+  this.stamp++;this.group.visible=on&&visibility>.001;this.wanted.clear();this.examined=0;this.visited=0;
+  if(this.group.visible){
+   const dir=camera.getWorldDirection(new THREE.Vector3()),eq=basis.map(b=>dir.dot(new THREE.Vector3(...b))) as Vec3,cone=Math.atan(Math.tan(camera.fov*Math.PI/360)*Math.hypot(1,camera.aspect));
+   const result=this.index.query(eq,cone);this.examined=result.examined;this.visited=result.visited;
+   const candidates=result.matches.map(({value:field,distance})=>({value:field,distance,pixels:Math.max(field.width,field.height)/camera.fov*height})).filter(p=>p.pixels>=12).sort((a,b)=>a.distance-b.distance||b.pixels-a.pixels);
+   const levels=chooseLevels(candidates.map(p=>({value:p,level:plateLevel(p.pixels) as OpticalLevel})),this.profile);
+   for(const {value:p,level} of levels)this.wanted.set(p.value.id,{field:p.value,level,opacity:visibility*THREE.MathUtils.smoothstep(p.pixels,12,100)*.95});
+  }
+  for(const [id,job] of this.jobs){const target=this.wanted.get(id);if(!target||target.level!==job.level)job.controller.abort()}
+  const visible:string[]=[];
+  for(const [id,p] of this.plates){const target=this.wanted.get(id);p.mesh.visible=!!target&&!!p.texture;if(target){p.last=this.stamp;p.mesh.material.uniforms.opacity.value=target.opacity;if(p.mesh.visible)visible.push(id+"@"+p.calibration)}}
+  this.trim();this.pump();return visible;
  }
- private async loadCalibration(p:Plate){p.calibration="loading";const root="/planetarium/optical/"+p.field.id+"/";try{const [w,r]=await Promise.all([fetch(root+"wcs.json",{cache:"no-cache"}),fetch(root+"source.json",{cache:"no-cache"})]);if(!w.ok||!r.ok)throw Error("No WCS");const receipt=await r.json();const cal=parsePlateCalibration(await w.json(),p.field.asset,receipt.sha256);if(!cal)throw Error("Invalid WCS");if(this.disposed)return;const position=p.mesh.geometry.getAttribute("position");for(let i=0;i<cal.directions.length;i++){const d=cal.directions[i];position.setXYZ(i,d[0]*760,d[1]*760,d[2]*760)}position.needsUpdate=true;p.mesh.geometry.computeBoundingSphere();p.calibration=cal.method}catch{p.calibration="approximate"}finally{if(!this.disposed)this.invalidate()}}
- dispose(){this.disposed=true;for(const p of this.plates){p.texture?.dispose();p.mesh.geometry.dispose();p.mesh.material.dispose()}this.group.clear()}
+ private usage(){let bytes=0;for(const p of this.plates.values())bytes+=p.bytes;return bytes}
+ private reserved(){let bytes=0;for(const job of this.jobs.values())bytes+=job.reserved;return bytes}
+ private remove(id:string,p:Plate){this.group.remove(p.mesh);p.texture?.dispose();p.mesh.geometry.dispose();p.mesh.material.dispose();this.plates.delete(id)}
+ private trim(extra=0){const cold=[...this.plates].filter(([id])=>!this.wanted.has(id)&&!this.jobs.has(id)).sort((a,b)=>a[1].last-b[1].last);for(const [id,p] of cold){if(this.plates.size<=this.profile.maxCached&&this.usage()+this.reserved()+extra<=this.profile.textureBudget)break;this.remove(id,p)}}
+ private pump(){
+  if(this.disposed)return;
+  for(const [id,target] of this.wanted){
+   if(this.jobs.size>=this.profile.concurrency)break;
+   const existing=this.plates.get(id);if(this.jobs.has(id)||existing?.level===target.level)continue;
+   const failureKey=id+"/"+target.level;if((this.failed.get(failureKey)??0)>Date.now())continue;
+   // Old and new images can coexist briefly during a LOD swap; reserve the full new texture.
+   const bytes=textureBytes(target.level);this.trim(bytes);
+   if(this.usage()+this.reserved()+bytes>this.profile.textureBudget){
+    // If even evicting cold entries is insufficient, release an over-detailed old LOD.
+    if(existing&&existing.level>target.level){this.remove(id,existing)}else if(existing&&this.usage()+this.reserved()-existing.bytes+bytes<=this.profile.textureBudget){this.remove(id,existing)}
+    if(this.usage()+this.reserved()+bytes>this.profile.textureBudget)continue;
+   }
+   const job:Job={controller:new AbortController(),level:target.level,reserved:bytes};this.jobs.set(id,job);
+   void this.load(target.field,job).catch(()=>{
+    if(!job.controller.signal.aborted&&!this.disposed){this.failed.set(failureKey,Date.now()+30000);if(this.failed.size>128)this.failed.delete(this.failed.keys().next().value!);if(!this.retryTimer)this.retryTimer=setTimeout(()=>{this.retryTimer=undefined;this.invalidate()},30500)}
+   }).finally(()=>{if(this.jobs.get(id)===job)this.jobs.delete(id);if(!this.disposed){this.trim();this.invalidate()}});
+  }
+ }
+ private async calibration(field:OpticalField,signal:AbortSignal){
+  try{const [w,r]=await Promise.all([fetch(assetUrl("optical/"+field.id+"/wcs.json"),{signal}),fetch(assetUrl("optical/"+field.id+"/source.json"),{signal})]);if(!w.ok||!r.ok)return null;const receipt=await r.json();return parsePlateCalibration(await w.json(),field.asset,receipt.sha256)}catch{return null}
+ }
+ private async load(field:OpticalField,job:Job){
+  const signal=job.controller.signal,timeout=setTimeout(()=>job.controller.abort(),20000);let url:string|undefined,texture:THREE.Texture|undefined;
+  try{
+   const existing=this.plates.get(field.id);
+   const [response,cal]=await Promise.all([fetch(assetUrl("optical/"+field.id+"/"+job.level+".webp"),{signal}),existing?Promise.resolve(null):this.calibration(field,signal)]);
+   if(!response.ok||signal.aborted)throw Error("Optical image unavailable");
+   const blob=await response.blob();if(blob.size>24*MiB_LOCAL)throw Error("Optical image too large");
+   url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();
+   if(signal.aborted||this.disposed||this.wanted.get(field.id)?.level!==job.level)return;
+   if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>job.level)throw Error("Invalid texture dimensions");
+   texture=new THREE.Texture(image);texture.colorSpace=THREE.NoColorSpace;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
+   const p=this.plates.get(field.id)??this.create(field,cal);p.texture?.dispose();p.texture=texture;p.level=job.level;p.bytes=textureBytes(image.naturalWidth,image.naturalHeight);p.last=this.stamp;p.mesh.material.uniforms.photo.value=texture;p.mesh.material.uniforms.opacity.value=this.wanted.get(field.id)?.opacity??0;texture=undefined;
+  }finally{clearTimeout(timeout);if(url)URL.revokeObjectURL(url);texture?.dispose()}
+ }
+ stats(){return {totalFields:OPTICAL_FIELDS.length,examined:this.examined,indexNodes:this.visited,visible:[...this.plates.values()].filter(p=>p.mesh.visible).length,cached:this.plates.size,pending:this.jobs.size,textureBytes:this.usage(),reservedBytes:this.reserved(),budgetBytes:this.profile.textureBudget,maxLevel:this.profile.maxLevel,concurrency:this.profile.concurrency}}
+ dispose(){this.disposed=true;if(this.retryTimer)clearTimeout(this.retryTimer);for(const job of this.jobs.values())job.controller.abort();this.jobs.clear();this.wanted.clear();for(const [id,p] of this.plates)this.remove(id,p);this.group.clear()}
 }
+const MiB_LOCAL=1024*1024;
