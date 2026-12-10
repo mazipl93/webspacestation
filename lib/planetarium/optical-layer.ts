@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import {OPTICAL_FIELDS,plateDirection,plateLevel,parsePlateCalibration,type OpticalField,type PlateCalibration} from "./optical-geometry";
 import type {Vec3} from "./star-transform";
-import {assetUrl} from "./engine/assets";
+import type {AssetTransport} from "./engine/platform";
 import {SpatialIndex} from "./engine/spatial-index";
 import {chooseLevels,textureBytes,type OpticalLevel,type ResourceProfile} from "./engine/quality";
 import {parsePyramid,type Pyramid} from "./engine/optical-pyramid";
@@ -19,7 +19,7 @@ export class OpticalLayer{
  setLibrary(library:OpticalLibrary){if(this.disposed||this.revision===library.revision)return;this.releaseCached();this.failed.clear();this.fields=library.fields;this.revision=library.revision;this.expected=new Map(library.fields.map(f=>[f.id,f]));this.index=this.buildIndex(this.fields);this.invalidate()}
  private plates=new Map<string,Plate>();private jobs=new Map<string,Job>();private failed=new Map<string,number>();private wanted=new Map<string,{field:OpticalField;level:OpticalLevel;desired:OpticalLevel;opacity:number}>();private disposed=false;private ground={value:1};private stamp=0;private examined=0;private visited=0;private retryTimer:ReturnType<typeof setTimeout>|undefined;
  private tiles:OpticalTiles;private baseProfile:ResourceProfile;
- constructor(private invalidate:()=>void,private profile:ResourceProfile){this.group.matrixAutoUpdate=false;this.tiles=new OpticalTiles(this.group,invalidate,this.ground,profile);this.baseProfile={...profile,textureBudget:profile.textureBudget-this.tiles.budget}}
+ constructor(private invalidate:()=>void,private profile:ResourceProfile,private transport:AssetTransport){this.group.matrixAutoUpdate=false;this.tiles=new OpticalTiles(this.group,invalidate,this.ground,profile,transport);this.baseProfile={...profile,textureBudget:profile.textureBudget-this.tiles.budget}}
  private create(field:OpticalField,cal:PlateCalibration|null,pyramid:Pyramid|null):Plate{
   const steps=12,verts:number[]=[],uv:number[]=[],idx:number[]=[];
   for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){const u=i/steps,v=j/steps;verts.push(...(cal?.directions[j*(steps+1)+i]??plateDirection(field,2*u-1,2*v-1)).map(x=>x*760));uv.push(u,v)}
@@ -72,12 +72,12 @@ export class OpticalLayer{
   let retry=Infinity;for(const [id,target] of this.wanted){const level=this.plates.has(id)?target.level:512;const next=this.failed.get(id+"/"+level)??0;if(next>Date.now())retry=Math.min(retry,next)}
   if(Number.isFinite(retry))this.retryTimer=setTimeout(()=>{this.retryTimer=undefined;this.invalidate()},Math.max(1,retry-Date.now()+30));
  }
- private async metadata(field:OpticalField,signal:AbortSignal){const root="optical/"+field.id+"/";const json=async(key:string)=>{try{const r=await fetch(assetUrl(root+key),{signal});return r.ok?await r.json():null}catch{return null}};const [receipt,w,p]=await Promise.all([json("source.json"),json("wcs.json"),json("tiles/index.json")]);const hash=receipt?.asset===field.asset?receipt.sha256:undefined;const expected=this.expected.get(field.id);if(expected&&hash!==expected.sha256)throw Error("Library source mismatch");return {cal:hash?parsePlateCalibration(w,field.asset,hash):null,pyramid:hash?parsePyramid(p,field.asset,hash):null}}
+ private async metadata(field:OpticalField,signal:AbortSignal){const root="optical/"+field.id+"/";const json=async(key:string)=>{try{const r=await this.transport.fetch(this.transport.assetUrl(root+key),{signal});return r.ok?await r.json():null}catch{return null}};const [receipt,w,p]=await Promise.all([json("source.json"),json("wcs.json"),json("tiles/index.json")]);const hash=receipt?.asset===field.asset?receipt.sha256:undefined;const expected=this.expected.get(field.id);if(expected&&hash!==expected.sha256)throw Error("Library source mismatch");return {cal:hash?parsePlateCalibration(w,field.asset,hash):null,pyramid:hash?parsePyramid(p,field.asset,hash):null}}
  private async load(field:OpticalField,job:Job){
   const signal=job.controller.signal,timeout=setTimeout(()=>{job.timedOut=true;job.controller.abort()},20000);let url:string|undefined,texture:THREE.Texture|undefined;
   try{
    const existing=this.plates.get(field.id);
-   const [response,meta]=await Promise.all([fetch(assetUrl("optical/"+field.id+"/"+job.level+".webp"),{signal}),existing?Promise.resolve({cal:existing.cal,pyramid:existing.pyramid}):this.metadata(field,signal)]);
+   const [response,meta]=await Promise.all([this.transport.fetch(this.transport.assetUrl("optical/"+field.id+"/"+job.level+".webp"),{signal}),existing?Promise.resolve({cal:existing.cal,pyramid:existing.pyramid}):this.metadata(field,signal)]);
    if(!response.ok||signal.aborted)throw Error("Optical image unavailable");
    const blob=await response.blob();if(blob.size>24*MiB_LOCAL)throw Error("Optical image too large");
    url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();

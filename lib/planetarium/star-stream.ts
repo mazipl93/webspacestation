@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import {assetUrl} from "./engine/assets";
+import type {AssetTransport} from "./engine/platform";
 import {starPageIndex,selectStarPages,pageId,pageKey,decodeStarPage,type StarManifest,type StarPage} from "./engine/star-pages";
 import {eqVector} from "./geometry";
 import {starColor} from "./catalogue-star";
@@ -10,7 +10,7 @@ type Cached={rows:StarRow[];points:Points;last:number};
 export class StarStream{
  readonly group=new THREE.Group();
  private index;private cache=new Map<string,Cached>();private jobs=new Map<string,AbortController>();private wanted=new Map<string,StarPage>();private failed=new Map<string,number>();private stamp=0;private disposed=false;private retry:ReturnType<typeof setTimeout>|undefined;private material:THREE.ShaderMaterial|null=null;
- constructor(private manifest:StarManifest,private invalidate:()=>void,private maxRows:number,private concurrency:number){this.index=starPageIndex(manifest);this.group.matrixAutoUpdate=false}
+ constructor(private manifest:StarManifest,private invalidate:()=>void,private maxRows:number,private concurrency:number,private transport:AssetTransport){this.index=starPageIndex(manifest);this.group.matrixAutoUpdate=false}
  setBasis(basis:[Vec3,Vec3,Vec3]){const [a,b,c]=basis.map(v=>new THREE.Vector3(...v));this.group.matrix.makeBasis(a,b,c);this.group.matrixWorldNeedsUpdate=true}
  setMaterial(material:THREE.ShaderMaterial){this.material=material;for(const c of this.cache.values())c.points.material=material}
  update(forward:Vec3,cone:number,limit:number,enabled:boolean){
@@ -32,7 +32,7 @@ export class StarStream{
   if(this.retry)clearTimeout(this.retry);this.retry=undefined;let next=Infinity;for(const id of this.wanted.keys()){const until=this.failed.get(id)??0;if(until>Date.now())next=Math.min(next,until)}if(Number.isFinite(next))this.retry=setTimeout(()=>{this.retry=undefined;this.invalidate()},Math.max(1,next-Date.now()+30));
  }
  private async load(p:StarPage,signal:AbortSignal){
-  const res=await fetch(assetUrl(pageKey(this.manifest,p)),{signal,credentials:"omit"});if(!res.ok)throw Error("Star page unavailable");
+  const res=await this.transport.fetch(this.transport.assetUrl(pageKey(this.manifest,p)),{signal,credentials:"omit"});if(!res.ok)throw Error("Star page unavailable");
   const buffer=await res.arrayBuffer();if(buffer.byteLength>512*1024)throw Error("Star page size");
   if(globalThis.crypto?.subtle){const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));if(Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")!==p.sha256)throw Error("Star page digest")}
   const rows=decodeStarPage(buffer,p),id=pageId(p);if(signal.aborted)throw Error("Star page cancelled");if(this.disposed||!this.material||!this.wanted.has(id))return;
@@ -43,5 +43,6 @@ export class StarStream{
  }
  visibleChunks(){return this.group.visible?[...this.cache.values()].filter(c=>c.points.visible):[]}
  stats(){return {streamTotal:this.manifest.count,streamRows:this.used(),streamVisible:this.visibleChunks().reduce((n,c)=>n+c.points.geometry.drawRange.count,0),streamPages:this.cache.size,streamPending:this.jobs.size,streamBytes:this.used()*28,streamMaxRows:this.maxRows}}
+ suspend(){this.group.visible=false;this.wanted.clear();for(const ctl of this.jobs.values())ctl.abort();if(this.retry)clearTimeout(this.retry);this.retry=undefined}
  dispose(){this.disposed=true;if(this.retry)clearTimeout(this.retry);for(const ctl of this.jobs.values())ctl.abort();this.jobs.clear();this.wanted.clear();for(const c of this.cache.values())c.points.geometry.dispose();this.cache.clear();this.group.clear()}
 }

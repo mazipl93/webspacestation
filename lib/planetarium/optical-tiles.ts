@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import {assetUrl} from "./engine/assets";
+import type {AssetTransport} from "./engine/platform";
 import {textureBytes,type ResourceProfile} from "./engine/quality";
 import {tileAssetKey,tileBounds,queryTileBounds,type Pyramid,type PyramidLevel,type TileRect} from "./engine/optical-pyramid";
 import type {OpticalField,PlateCalibration} from "./optical-geometry";
@@ -13,7 +13,7 @@ const fragment="varying vec2 vUv;varying float altitude;uniform sampler2D photo;
 export class OpticalTiles{
  private bounds=new WeakMap<Mesh,Map<number,ReturnType<typeof tileBounds>>>();private cache=new Map<string,Tile>();private jobs=new Map<string,{ctl:AbortController;bytes:number}>();private wanted=new Map<string,Target>();private failures=new Map<string,number>();private stamp=0;private disposed=false;private retry:ReturnType<typeof setTimeout>|undefined;
  readonly budget:number;readonly maxTiles:number;
- constructor(private group:THREE.Group,private invalidate:()=>void,private ground:{value:number},private profile:ResourceProfile){this.budget=Math.floor(profile.textureBudget*.30);this.maxTiles=Math.min(32,Math.floor(this.budget/textureBytes(516)))}
+ constructor(private group:THREE.Group,private invalidate:()=>void,private ground:{value:number},private profile:ResourceProfile,private transport:AssetTransport){this.budget=Math.floor(profile.textureBudget*.30);this.maxTiles=Math.min(32,Math.floor(this.budget/textureBytes(516)))}
  update(plates:TiledPlate[],forward:Vec3,cone:number,slots:number){
   this.stamp++;this.wanted.clear();let planned=0;
   for(const plate of plates){if(plate.desired<=512)continue;const levels=plate.pyramid.levels.filter(l=>l.size<=plate.desired).sort((a,b)=>b.size-a.size);let selected:{rect:TileRect;distance:number;radius:number}[]=[];let level:PyramidLevel|undefined;
@@ -40,7 +40,7 @@ export class OpticalTiles{
  }
  private async load(target:Target,signal:AbortSignal){
   let url:string|undefined,texture:THREE.Texture|undefined;
-  try{const response=await fetch(assetUrl(target.key),{signal});if(!response.ok)throw Error("Tile unavailable");const blob=await response.blob();if(blob.size>4*1024*1024)throw Error("Tile too large");url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();if(signal.aborted)throw Error("Tile request cancelled");if(this.disposed||this.wanted.get(target.key)?.plate.mesh!==target.plate.mesh)return;
+  try{const response=await this.transport.fetch(this.transport.assetUrl(target.key),{signal});if(!response.ok)throw Error("Tile unavailable");const blob=await response.blob();if(blob.size>4*1024*1024)throw Error("Tile too large");url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();if(signal.aborted)throw Error("Tile request cancelled");if(this.disposed||this.wanted.get(target.key)?.plate.mesh!==target.plate.mesh)return;
    const r=target.rect;if(image.naturalWidth!==r.texWidth||image.naturalHeight!==r.texHeight)throw Error("Tile dimensions");
    texture=new THREE.Texture(image);texture.colorSpace=THREE.NoColorSpace;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.generateMipmaps=false;texture.needsUpdate=true;
    const material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,side:THREE.DoubleSide,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms:{photo:{value:texture},opacity:{value:target.plate.opacity},ground:this.ground,rect:{value:new THREE.Vector4(r.u0,r.v0,r.u1,r.v1)},gutter:{value:new THREE.Vector4(2/r.texWidth,2/r.texHeight,r.width/r.texWidth,r.height/r.texHeight)}}});

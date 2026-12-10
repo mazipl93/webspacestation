@@ -34,6 +34,7 @@ export class FrameMeter{
   else if(this.fast>=45)this.scale=Math.min(1,this.scale+.05);
   if(previous!==this.scale){this.lastAdjust=start;this.slow=0;this.fast=0;return true}return false;
  }
+ resetActivity(){this.last=0;this.intervals=[];this.slow=0;this.fast=0}
  stats(now:number){
   const sorted=[...this.samples].sort((a,b)=>a-b),active=this.intervals.length>=5&&now-this.last<250;
   return {cpuMs:sorted.length?sorted.reduce((a,b)=>a+b,0)/sorted.length:0,p95Ms:sorted[Math.max(0,Math.ceil(sorted.length*.95)-1)]??0,activeFps:active?1000/(this.intervals.reduce((a,b)=>a+b,0)/this.intervals.length):null,renderScale:this.scale};
