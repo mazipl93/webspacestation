@@ -30,3 +30,6 @@ Original approximate atmospheric shader: darker zenith, horizon haze, directiona
 
 ## 1.0-alpha — Messier catalogue and photographic detail
 All 110 Messier objects from pinned d3-celestial catalogue. Searches include M/NGC aliases; matching Atlas records retained when designation and coordinates agree. Four Hubble photo cards (M31/M42/M51/M57), remotely loaded only when selected, full credit and CC BY 4.0. Photographs are separate from geometric sky view. More photos, NGC, true panorama and performance/browser tests pending.
+
+## 1.1 — photographic environment and star PSF
+Build-time derivatives from pinned ESO TIFF (4K Galactic map, less smoothing and contrast adjustment) and CC0 Poly Haven Evening Field HDRI (2K WebP). Galactic map sampled using ICRF-to-Galactic rotation, prior cube retained as fallback. Terrain photo clipped below geometric horizon, not local geography or physical lighting. GPU Gaussian PSF with four subpixel coverage samples, magnitude-dependent core and halo, adaptive pixel ratio up to 2 with target pixel budget. Default Bortle-like preset 3. No new dependencies. Visual acceptance, shader rendering and platform regression tests still required.

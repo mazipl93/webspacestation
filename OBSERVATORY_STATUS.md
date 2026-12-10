@@ -13,3 +13,7 @@ Next: verify 0.9 preview and tests, full Messier catalogue and photographic obje
 See docs/planetarium/README.md for history and scientific limitations.
 
 - 1.0-alpha: 110 Messier catalogue entries and four Hubble photo cards; build, visual checks, photo loading and platform tests pending. 0.9 preview: https://wss-5i52lkat8-mazipl93s-projects.vercel.app/planetarium (build not confirmed at commit time).
+
+- 0.9: READY, 7344e9d, https://wss-5i52lkat8-mazipl93s-projects.vercel.app/planetarium.
+- 1.0-alpha: READY, dcb823a, https://wss-fwl3sbadi-mazipl93s-projects.vercel.app/planetarium.
+- 1.1: photographic 4K Milky Way, CC0 field panorama, subpixel star PSF, adaptive resolution. Build and visual acceptance pending; source generation logs required. No main/production changes.

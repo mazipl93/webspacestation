@@ -8,7 +8,7 @@ export const clampBrightness=(v:number)=>Number.isFinite(v)?Math.max(.7,Math.min
 export function galacticDirections(basis:[Vec3,Vec3,Vec3]){return {pole:catalogueDirection(GALACTIC_POLE.ra,GALACTIC_POLE.dec,basis),center:catalogueDirection(GALACTIC_CENTER.ra,GALACTIC_CENTER.dec,basis)}}
 
 // Approximate visual presets; not a measured site brightness or calibrated Bortle model.
-export const DEFAULT_BORTLE=4;
+export const DEFAULT_BORTLE=3;
 export const clampBortle=(v:number)=>Number.isFinite(v)?Math.max(1,Math.min(9,Math.round(v))):DEFAULT_BORTLE;
 export function pollutionStrength(bortle:number){return ((clampBortle(bortle)-1)/8)**1.65}
 export function lunarGlow(altitude:number,phase:number){if(!Number.isFinite(altitude)||!Number.isFinite(phase))return 0;return Math.max(0,Math.sin(Math.min(90,altitude)*Math.PI/180))**.45*Math.max(0,Math.min(1,phase))**1.5*(altitude>0?1:0)}
