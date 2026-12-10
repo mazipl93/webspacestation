@@ -1,3 +1,4 @@
+import type {AtlasRegion} from "./editorial";
 export const ATLAS_PATH = "/atlas-kosmosu";
 
 interface AtlasObject {
@@ -10,7 +11,7 @@ interface AtlasObject {
 }
 
 interface AtlasGroup {
-  slug: string;
+  slug: AtlasRegion;
   title: string;
   description: string;
   objects: AtlasObject[];
