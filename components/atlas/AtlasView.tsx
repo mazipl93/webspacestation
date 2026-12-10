@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Search, Satellite, Orbit, Sparkles, Telescope } from "lucide-react";
 import { atlasGroups, ATLAS_PATH } from "@/lib/atlas/catalog";
-import { ATLAS_CATEGORIES, parseAtlasDraft, type AtlasDraft } from "@/lib/atlas/editorial";
-import { atlasRegion } from "@/lib/atlas/regions";
-import { prisma } from "@/lib/prisma";
+import { ATLAS_CATEGORIES } from "@/lib/atlas/editorial";
+import {listAtlasGroup,type AtlasListCard} from "@/lib/atlas/public-list";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import JsonLd from "@/components/seo/JsonLd";
@@ -20,16 +19,12 @@ const images: Record<string,{url:string;source:string;credit:string;label:string
  "droga-mleczna":{url:nasa+"missions/webb/science/2022/07/STScI-01GA6KKWG229B16K4Q38CH3BXS.png?fit=clip&w=1600&h=1000",source:"https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/",credit:"NASA, ESA, CSA, STScI",label:"NGC 3324, JWST",position:"center"},
  "gleboki-kosmos":{url:nasa+"missions/webb/science/2022/07/STScI-01G8H1K2BCNATEZSKVRN9Z69SR.png?fit=clip&w=1200&h=1200",source:"https://science.nasa.gov/asset/webb/webbs-first-deep-field-nircam-image/",credit:"NASA, ESA, CSA, STScI",label:"SMACS 0723, JWST",position:"center"}
 };
-const solarOrder=["slonce","merkury","wenus","mars","jowisz","saturn","uran","neptun","pluton","io","europa","ganimedes","kallisto","tytan","enceladus"];
-const order=(a:AtlasDraft,b:AtlasDraft)=>{
- const index=(d:AtlasDraft)=>{const i=solarOrder.indexOf(d.slug);return i<0?100:i;};
- return index(a)-index(b)||a.name.localeCompare(b.name,"pl");
-};
-const objectHref=(d:AtlasDraft)=>"/atlas/"+d.category+"/"+d.slug;
-export default async function AtlasView({group}:{group?:Group}) {
- const rows=group?await prisma.atlasEntry.findMany({where:{publishedRevisionId:{not:null}},select:{publishedRevision:{select:{content:true}}},orderBy:{slug:"asc"},take:500}).catch(()=>null):[];
- const cards=rows?.flatMap(row=>{try{const d=parseAtlasDraft(row.publishedRevision?.content);return atlasRegion(d)===group?.slug?[d]:[];}catch{return [];}}).sort(order)??[];
+const objectHref=(d:AtlasListCard)=>"/atlas/"+d.category+"/"+d.slug;
+export default async function AtlasView({group,page=1}:{group?:Group;page?:number}) {
+ const result=group?await listAtlasGroup(group.slug,page).catch(error=>{console.error("[atlas-group]",error);return null}):null;
+ const cards=result?.cards??[];
  const path=group?groupPath(group):ATLAS_PATH;
+ const pageHref=(n:number)=>path+(n>1?"?page="+n:"");
  const absolute=(p:string)=>new URL(p,getSiteUrl()).toString();
  const backdrop=images[group?.slug??"gleboki-kosmos"];
  const breadcrumbs=[{name:"Strona główna",url:absolute("/")},{name:"Atlas kosmosu",url:absolute(ATLAS_PATH)},...(group?[{name:group.title,url:absolute(path)}]:[])];
@@ -40,6 +35,6 @@ export default async function AtlasView({group}:{group?:Group}) {
  <header className={css.hero}><img className={css.heroImage} src={backdrop.url} alt="" fetchPriority="high" style={{objectPosition:backdrop.position}}/><div className={css.heroText}><h1>{group?.title??"Atlas kosmosu"}</h1><p>{group?.description??"Od Księżyca nad naszymi głowami po odległe galaktyki. Wybierz, od czego chcesz zacząć."}</p></div><a className={css.credit} href={backdrop.source} target="_blank" rel="noreferrer">{backdrop.label} · {backdrop.credit}</a></header>
  <Link href="/atlas" className={css.search}><Search size={18}/> Szukaj w katalogu obiektów <ArrowRight size={17}/></Link>
  {group?<><nav className={css.chips} aria-label="Pozostałe działy">{atlasGroups.filter(g=>g.slug!==group.slug).map(g=><Link key={g.slug} href={groupPath(g)}>{g.title}<ArrowRight size={14}/></Link>)}</nav>
- {!rows?<p className={css.empty}>Dział jest chwilowo niedostępny.</p>:!cards.length?<p className={css.empty}>Nie ma jeszcze opublikowanych kart w tym dziale. Nowe obiekty pojawią się tu po publikacji w Atlasie.</p>:categories.map(category=><section key={category} className={css.objectSection}><h2>{ATLAS_CATEGORIES[category]}</h2><div className={css.objects}>{cards.filter(d=>d.category===category).map(d=><Link id={d.slug} key={d.slug} href={objectHref(d)} className={css.objectCard}>{d.image&&<img src={d.image.url} alt="" loading="lazy"/>}<div><small>{ATLAS_CATEGORIES[d.category]}</small><h3>{d.name}</h3><p>{d.summary}</p><span>Poznaj obiekt <ArrowRight size={17}/></span></div></Link>)}</div></section>)}</>:<nav className={css.groups} aria-label="Działy Atlasu">{atlasGroups.map((g,i)=>{const Icon=icons[i];const photo=images[g.slug];return <div key={g.slug} className={css.groupFrame}><Link href={groupPath(g)} className={css.group}><img src={photo.url} alt="" style={{objectPosition:photo.position}} loading="lazy"/><div className={css.groupText}><Icon size={28} aria-hidden="true"/><h2>{g.title}</h2><p>{g.description}</p><span>Przejdź do działu <ArrowRight size={17}/></span></div></Link><a className={css.groupCredit} href={photo.source} target="_blank" rel="noreferrer">{photo.credit}</a></div>;})}</nav>}
+ {!result?<p className={css.empty}>Dział jest chwilowo niedostępny.</p>:!cards.length?<p className={css.empty}>Nie ma jeszcze opublikowanych kart w tym dziale. Nowe obiekty pojawią się tu po publikacji w Atlasie.</p>:categories.map(category=><section key={category} className={css.objectSection}><h2>{ATLAS_CATEGORIES[category]}</h2><div className={css.objects}>{cards.filter(d=>d.category===category).map(d=><Link id={d.slug} key={d.slug} href={objectHref(d)} className={css.objectCard}>{d.image&&<img src={d.image.url} alt="" loading="lazy"/>}<div><small>{ATLAS_CATEGORIES[d.category]}</small><h3>{d.name}</h3><p>{d.summary}</p><span>Poznaj obiekt <ArrowRight size={17}/></span></div></Link>)}</div></section>)}{result&&(page>1||result.hasNext)&&<nav aria-label="Strony działu" className={css.chips}>{page>1&&<Link href={pageHref(page-1)}>← Poprzednia</Link>}<span>Strona {page}</span>{result.hasNext&&<Link href={pageHref(page+1)}>Następna →</Link>}</nav>}</>:<nav className={css.groups} aria-label="Działy Atlasu">{atlasGroups.map((g,i)=>{const Icon=icons[i];const photo=images[g.slug];return <div key={g.slug} className={css.groupFrame}><Link href={groupPath(g)} className={css.group}><img src={photo.url} alt="" style={{objectPosition:photo.position}} loading="lazy"/><div className={css.groupText}><Icon size={28} aria-hidden="true"/><h2>{g.title}</h2><p>{g.description}</p><span>Przejdź do działu <ArrowRight size={17}/></span></div></Link><a className={css.groupCredit} href={photo.source} target="_blank" rel="noreferrer">{photo.credit}</a></div>;})}</nav>}
  </div></main><Footer/></>;
 }
