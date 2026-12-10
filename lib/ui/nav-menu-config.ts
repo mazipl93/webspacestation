@@ -118,13 +118,6 @@ export const NAV_HUB_LINKS: NavMenuLink[] = [
 
 export const NAV_MORE_LINKS: NavMenuLink[] = [
   {
-    label: "Śledź ISS · model 3D",
-    href: "/sledziss",
-    accentKey: "sledziss",
-    description: "Trójwymiarowy model Ziemi z orbitą stacji na żywo",
-    icon: Globe2,
-  },
-  {
     label: "ISS tracker na żywo",
     href: "/mapa",
     accentKey: "mapa",
@@ -132,12 +125,11 @@ export const NAV_MORE_LINKS: NavMenuLink[] = [
     icon: Map,
   },
   {
-    label: "Terminal zorzy polarnej",
+    label: "Obserwatorium zorzy",
     href: "/zorza",
     accentKey: "zorza",
     description: "Indeks Kp, prognoza zorzy i dane NOAA na żywo",
     icon: Sparkles,
-    newTab: true,
   },
   {
     label: "Starty rakiet na żywo",

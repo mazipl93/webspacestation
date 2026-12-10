@@ -61,9 +61,10 @@ export default function LaunchCountdown({ net, featured, phase = "countdown" }: 
 
   useEffect(() => {
     const tick = () => setParts(computeCountdown(net));
-    tick();
-    const id = window.setInterval(tick, 1000);
-    return () => window.clearInterval(id);
+    let id:number|undefined;
+    function sync(){if(id!==undefined)window.clearInterval(id);id=undefined;if(!document.hidden){tick();id=window.setInterval(tick,1000)}}
+    sync();document.addEventListener("visibilitychange",sync);
+    return ()=>{if(id!==undefined)window.clearInterval(id);document.removeEventListener("visibilitychange",sync)};
   }, [net]);
 
   if (phase === "window") {

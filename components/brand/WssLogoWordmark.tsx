@@ -20,7 +20,7 @@ export default function WssLogoWordmark({ height = 52, className }: Props) {
       width={width}
       height={height}
       unoptimized
-      className={cn("block shrink-0 bg-transparent object-contain object-left", className)}
+      className={cn("wss-wordmark block shrink-0 bg-transparent object-contain object-left", className)}
       style={{ height: `${height}px`, width: `${width}px` }}
       priority
       aria-hidden

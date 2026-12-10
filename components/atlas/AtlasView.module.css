@@ -88,3 +88,9 @@
 .chips a{border-color:#94a9c33a;}
 @media(max-width:720px){.heroText{padding-inline:22px}.landingHero{min-height:390px}.landingHero h1{font-size:clamp(48px,11vw,76px)}.groupFrame .group{min-height:350px}.groupText h2{font-size:40px}}
 @media(prefers-reduced-motion:reduce){.atlas::after,.landingHero .heroImage{animation:none}}
+
+:global(html[data-color-mode="light"]) .atlas{background:var(--wss-editorial);color:var(--wss-text)}
+:global(html[data-color-mode="light"]) .atlas::before,:global(html[data-color-mode="light"]) .atlas::after{display:none}
+:global(html[data-color-mode="light"]) .hero{color:#f5f6f7}
+:global(html[data-color-mode="light"]) .search{background:var(--wss-paper);border-color:var(--wss-rule)}
+:global(html[data-color-mode="light"]) .chips a{border-color:var(--wss-rule)}

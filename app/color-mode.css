@@ -1,0 +1,18 @@
+/* One public color preference. Photographs retain dark overlays. */
+html[data-color-mode="dark"]{color-scheme:dark}
+html[data-color-mode="light"]{color-scheme:light;--wss-orbit:#f5f3ee;--wss-orbit-deep:#f2f0eb;--wss-sky-edge:#e4e6e5;--wss-mineral:#e6e2d9;--wss-steel:#e6e9e9;--wss-editorial:#f8f7f3;--wss-footer:#e8e5de;--wss-paper:#fffdf8;--wss-ink:#20282e;--wss-ink-muted:#505b62;--wss-paper-rule:#c7c9c5;--wss-text:#20282e;--wss-muted:#505b62;--wss-rule:#26343d33;--wss-accent:#77522b;
+--color-page-fill:#f5f3ee;--color-page-fill-deep:#f5f3ee;--color-page-bg:#f5f3ee;--color-page-bg-top:#f5f3ee;--color-nav-surface:#f5f3ee;--color-nav-surface-deep:#f5f3ee;--color-nav-fg:#20282e;--color-nav-fg-muted:#505b62;--color-nav-fg-soft:#59646c;--color-on-page:#20282e;--color-on-page-muted:#505b62;--color-panel-fg:#20282e;--color-panel-fg-muted:#505b62;--color-text-primary:#20282e;--color-text-secondary:#505b62;--color-text-tertiary:#59646c;--color-text-muted:#59646c;--color-accent-cyan:#185675;--color-accent-blue:#235da0;--color-accent-blue-hover:#184775;--glass-fill:#23353d0c;--glass-fill-hover:#23353d19;--portal-nav-border:#c7c9c5;--hairline:#26343d22;--hairline-strong:#26343d55;--hairline-faint:#26343d1b;}
+.wss-color-mode-button{display:grid;place-items:center;min-width:36px;height:44px;color:var(--wss-muted);cursor:pointer;border-radius:4px;flex-shrink:0}
+.wss-color-mode-button:hover{background:var(--glass-fill-hover);color:var(--wss-text)}
+.wss-color-mode-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-color-mode="light"] .wss-wordmark{filter:brightness(0) opacity(.88)}
+html[data-color-mode="light"] .wss-site-header[data-home="true"] .wss-site-header-bar{background:#f5f3eef5}
+html[data-color-mode="light"] .wss-site-header[data-home="true"] .wss-site-header-bar::before{background:#f5f3ee;box-shadow:0 2px 12px #17202b15}
+html[data-color-mode="light"] .site-cosmos-base{background:var(--wss-editorial)!important}
+html[data-color-mode="light"][data-portal-theme] .wss-reader #article-body :is(p,li,blockquote){color:#303b43}
+html[data-color-mode="light"][data-portal-theme] .wss-reader,html[data-color-mode="light"][data-portal-theme] .wss-reader .article-panel{--color-text-secondary:#505b62;--color-text-tertiary:#59646c;--color-text-muted:#59646c;--color-space-card:#eeece7;--color-space-surface:#f4f2ed;--color-space-elevated:#e4e6e5;--glass-fill:#23353d0c;--glass-fill-hover:#23353d19}
+html[data-color-mode="light"][data-portal-theme] .article-panel:not(.wss-reader .article-panel){background:#fffdf8!important;--color-text-primary:#20282e;--color-text-secondary:#505b62;--color-text-tertiary:#59646c;--color-text-muted:#59646c;--color-space-card:#eeece7;--color-space-surface:#f4f2ed;--hairline:#26343d22;box-shadow:none!important}
+html[data-color-mode="light"] footer a:hover{color:var(--wss-ink)}
+/* CMS has legacy dark-specific controls. Keep a safe independent palette until its own contrast audit. */
+html[data-color-mode="light"][data-portal-theme] .cms-shell{color-scheme:dark;--color-text-primary:#f3f5fa;--color-text-secondary:#a0a8bc;--color-text-tertiary:#9ba8bf;--color-text-muted:#9ba8bf;--color-on-page:#f3f5fa;--color-on-page-muted:#a0a8bc;--wss-text:#f3f5fa;--wss-muted:#a0a8bc;--wss-editorial:#060810;--wss-steel:#20282d;--wss-rule:#ffffff26;--glass-fill:#ffffff10;--glass-fill-hover:#ffffff20}
+@media(max-width:420px){.wss-color-mode-button{min-width:30px}.wss-color-mode-button svg{width:18px}}

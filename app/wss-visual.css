@@ -43,9 +43,7 @@
   --wss-milky-way-width: max(960px, 100vw);
 }
 
-html:has(.wss-site-header[data-home="true"]) {
-  color-scheme: only dark;
-}
+
 
 .wss-site-header[data-home="true"] {
   --wss-header-gutter: clamp(7px, 2.4vw, 36px);

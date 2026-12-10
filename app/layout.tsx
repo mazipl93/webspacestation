@@ -22,6 +22,8 @@ import {
 } from "@/lib/seo/site-title";
 import "./globals.css";
 import "./wss-visual.css";
+import "./color-mode.css";
+import { COLOR_MODE_BOOTSTRAP } from "@/lib/ui/color-mode";
 import { HERO_IMAGE_PRECONNECT_ORIGINS } from "@/lib/home/hero-lcp";
 
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
@@ -106,8 +108,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060810",
-  colorScheme: "dark",
+  themeColor: [{media:"(prefers-color-scheme: light)",color:"#f5f3ee"},{media:"(prefers-color-scheme: dark)",color:"#060810"}],
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -131,6 +133,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{__html:COLOR_MODE_BOOTSTRAP}} />
         {HERO_IMAGE_PRECONNECT_ORIGINS.map((origin) => (
           <link
             key={origin}

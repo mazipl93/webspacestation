@@ -30,7 +30,7 @@ const FOOTER_NAV = {
   ],
   Odkrywaj: [
     { label: "ISS tracker na żywo", href: "/mapa" },
-    { label: "Terminal zorzy polarnej (Kp)", href: "/zorza" },
+    { label: "Obserwatorium zorzy", href: "/zorza" },
     { label: "Starty rakiet na żywo", href: "/starty" },
     { label: "Galeria zdjęć", href: "/galeria" },
     { label: "Wideo", href: "/wideo" },
@@ -54,7 +54,7 @@ export default function Footer() {
         <WssLogo asLink height={60} /><SocialFollowStrip variant="footer" />
       </div>
       <nav aria-label="Nawigacja w stopce" className="grid grid-cols-2 gap-6 py-7 md:grid-cols-4">
-        {Object.entries(FOOTER_NAV).map(([name,links]) => <section key={name}><h2 className="mb-3 text-lg font-semibold">{name}</h2><ul className="space-y-2">{links.map(link => <li key={link.href}><Link className="text-sm text-[var(--wss-muted)] hover:text-white" href={link.href}>{link.label}</Link></li>)}</ul></section>)}
+        {Object.entries(FOOTER_NAV).map(([name,links]) => <section key={name}><h2 className="mb-3 text-lg font-semibold">{name}</h2><ul className="space-y-2">{links.map(link => <li key={link.href}><Link className="text-sm text-[var(--wss-muted)] hover:text-[var(--wss-text)]" href={link.href}>{link.label}</Link></li>)}</ul></section>)}
       </nav>
       <div className="flex flex-wrap items-center gap-4 border-t border-[var(--wss-rule)] pt-5 text-xs"><span>© Web Space Station</span>{FOOTER_LEGAL.map(link=><Link key={link.href} href={link.href}>{link.label}</Link>)}<CookieSettingsButton className="text-xs" /></div>
     </div>

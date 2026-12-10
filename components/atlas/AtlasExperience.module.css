@@ -36,3 +36,16 @@
 /* CMS crop affects only hero, never gallery or lightbox. */
 .objectHero .heroPhoto img{object-fit:cover;object-position:var(--hero-x,50%) var(--hero-y,50%);transform:scale(var(--hero-zoom,1));transform-origin:var(--hero-x,50%) var(--hero-y,50%)}.objectHero .heroPhoto:hover img{transform:scale(var(--hero-zoom,1))}
 @media(max-width:850px){.objectHero:not(.noHeroImage) .heroPhoto img{object-position:var(--hero-mobile-x,50%) var(--hero-mobile-y,50%);transform-origin:var(--hero-mobile-x,50%) var(--hero-mobile-y,50%);transform:scale(var(--hero-zoom,1))}}
+
+:global(html[data-color-mode="light"]) .experience{--bg:#f8f7f3;--muted:#505b62;--accent:#375c70;color:#20282e}
+:global(html[data-color-mode="light"]) .objectHero{--muted:#c7d2da;--accent:#a8c8d8;color:#edf1f4}
+:global(html[data-color-mode="light"]) .chapterNav{background:#f5f3eef5;border-color:#26343d22}
+:global(html[data-color-mode="light"]) .chapterNav a{color:#344853}
+:global(html[data-color-mode="light"]) .chapter.withPhoto,:global(html[data-color-mode="light"]) .chapter.withPhoto:nth-of-type(even),:global(html[data-color-mode="light"]) .scale{background:#eaeae5}
+:global(html[data-color-mode="light"]) .paragraph,:global(html[data-color-mode="light"]) .caption strong,:global(html[data-color-mode="light"]) .scale :is(p,small,strong),:global(html[data-color-mode="light"]) .scaleVisual>div,:global(html[data-color-mode="light"]) .dataGrid dt,:global(html[data-color-mode="light"]) .sources li a,:global(html[data-color-mode="light"]) .contents li a{color:#303b43}
+:global(html[data-color-mode="light"]) .dataGrid a{color:#275972}
+:global(html[data-color-mode="light"]) :is(.chapter,.section,.scale,.metrics,.dataGrid>div,.sources li,.contents li){border-color:#26343d26}
+:global(html[data-color-mode="light"]) .catalogueHero{color:#20282e;background:#f2f0eb}
+:global(html[data-color-mode="light"]) .catalogueTools :is(input,select,button){background:#fffdf8;color:#20282e;border-color:#26343d44}
+:global(html[data-color-mode="light"]) .objectTile{color:#fff}
+@media(max-width:850px){:global(html[data-color-mode="light"]) .objectHero:not(.noHeroImage){background:var(--bg);color:#20282e;--muted:#505b62;--accent:#375c70}:global(html[data-color-mode="light"]) .objectHero:not(.noHeroImage) .heroSummary{color:#303b43}:global(html[data-color-mode="light"]) .objectHero:not(.noHeroImage) .explore{background:transparent;border-color:#26343d55}}

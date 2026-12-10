@@ -764,3 +764,10 @@
 @media(max-width:860px){.carouselHero{min-height:470px!important;}.carouselQueue{grid-auto-rows:minmax(120px,auto);}.queueCard{min-height:120px;}.carouselDigest .archive{margin-top:16px;}}
 @media(max-width:580px){.carouselHero{min-height:490px!important;}.carouselHero .carouselTop{padding:16px 14px;gap:8px;}.carouselTop>span{font-size:10px;}.carouselTop>.slideControl{max-width:70%;padding:6px;gap:4px;}.slideStatus>span{font-size:9px;}.slideStatus strong{font-size:10px;}.carouselTop .slideControl button{min-width:28px;}.carouselHero .slideBody h1{font-size:clamp(33px,9vw,54px);}.carouselDigest{padding:16px;}.queueCard{min-height:130px;}.queueText{padding-bottom:25px;}.queueText h3{font-size:19px;}}
 @media(prefers-reduced-motion:reduce){.carouselLayer,.slideProgress i,.queueCard img{transition:none;}.carouselHero .slideBody,.queueCard{animation:none;}.queueCard:hover img{transform:none;}}
+
+/* Light reading surfaces; retain scientific photo contrast. */
+:global(html[data-color-mode="light"]) .station{background:linear-gradient(180deg,var(--wss-orbit) 0%,var(--wss-orbit-deep) 36%,var(--wss-editorial) 78%,var(--wss-footer) 100%)}
+:global(html[data-color-mode="light"]) .orbitalPanorama{opacity:.13;mask-image:linear-gradient(to bottom,#000,transparent)}
+:global(html[data-color-mode="light"]) .atlas{--wss-text:#f1f0eb;--wss-muted:#c2c7cb;--wss-accent:#d7bb97;color:#f1f0eb}
+:global(html[data-color-mode="light"]) .topDigest{background:var(--wss-steel)}
+:global(html[data-color-mode="light"]) .controls select{color:var(--wss-text)}
