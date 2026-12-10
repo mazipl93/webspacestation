@@ -25,3 +25,6 @@ One public ISS tracker, interactive Leaflet 2D on /mapa (existing canonical URL)
 /zorza replaced by independent observer desk: NOAA OVATION image, validated nullable Kp/RTSW readings, Kp forecast and history, optional city weather. Shared cached NOAA server endpoint (120 s); no automatic GPS or legacy terminal mounting. Advanced solar/X-ray/alert functions require parity audit before release. Legacy files retained in repository, not exposed by new route.
 
 Homepage tool links stay same-origin even in offline preview. Preview may show unavailable data but must never silently open production legacy UI.
+
+## Theme and homepage regression gates
+Manual light/dark selection overrides prefers-color-scheme; explicit only-light/only-dark opts out of supported browser auto-darkening. Original paper panels remain paper in dark WSS; light WSS uses light reading surfaces and dark overlays only on actual photos and sky plots. Verify with browser emulation (OS dark + manual light, OS light + manual dark, reload, navigation, mobile) and real devices. Third-party forced-dark extensions may still override site CSS. Home photo viewer loads original only when opened; carousel mounts active/next large images, queue lazy loads. Next: browser regression and image/network measurements, then API consolidation and aurora feature parity; no production promotion yet.

@@ -771,3 +771,16 @@
 :global(html[data-color-mode="light"]) .atlas{--wss-text:#f1f0eb;--wss-muted:#c2c7cb;--wss-accent:#d7bb97;color:#f1f0eb}
 :global(html[data-color-mode="light"]) .topDigest{background:var(--wss-steel)}
 :global(html[data-color-mode="light"]) .controls select{color:var(--wss-text)}
+
+/* Paper is a named editorial surface, not a browser/system-dependent background. */
+.station .paperDigest{background-color:var(--wss-paper);color:var(--wss-ink);color-scheme:only light}
+.station .paperDigestHeader h2,.station .paperDigest .archive{color:var(--wss-ink)}
+:global(html[data-color-mode="light"]) .station .paperDigest{--wss-paper:#fffdf8;--wss-ink:#20282e;--wss-ink-muted:#505b62;--wss-paper-rule:#c7c9c5;background:#fffdf8;color:#20282e}
+:global(html[data-color-mode="light"]) .station .newsEdition::before{background:#f2f0eb}
+:global(html[data-color-mode="light"]) .station .consoleMenu,:global(html[data-color-mode="light"]) .station .sky{background:#fffdf8;color:#20282e}
+:global(html[data-color-mode="light"]) .station .section{background:#fffdf8;padding:clamp(16px,2.4vw,36px)}
+:global(html[data-color-mode="light"]) .station .section::before{background:var(--wss-editorial)}
+:global(html[data-color-mode="light"]) .station .story{color:#20282e;background:#fffdf8}
+:global(html[data-color-mode="light"]) .station .story>div:last-child{padding:10px 0 16px}
+:global(html[data-color-mode="light"]) .station .filters button[aria-pressed=true]{background:#26343d;color:#fff}
+.station .atlas dialog{background:#101720;color:#f1f0eb;color-scheme:only dark;--wss-text:#f1f0eb}

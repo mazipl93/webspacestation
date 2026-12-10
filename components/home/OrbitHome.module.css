@@ -615,3 +615,11 @@
 .earthFoot .buttons button{background:#0b141de8;border-color:#c3d1df36}
 .earth .credit{font-size:10px;text-decoration:none}.earth a.credit:hover{text-decoration:underline}
 @media(max-width:760px){.photographicPlanet{width:min(72%,350px);right:0;top:44%}.earth .credit{font-size:9px}}
+
+.feature,.recent{color-scheme:only light;background-color:var(--wss-paper);color:var(--wss-ink)}
+:global(html[data-color-mode="light"]) .feature,:global(html[data-color-mode="light"]) .recent{--wss-paper:#fffdf8;--wss-ink:#20282e;--wss-ink-muted:#505b62;--wss-paper-rule:#c7c9c5;background:#fffdf8;color:#20282e}
+:global(html[data-color-mode="light"]) .feature>div:last-child{background:#fffdf8;color:#20282e}
+:global(html[data-color-mode="light"]) .feature small,:global(html[data-color-mode="light"]) .recentLink small{color:#505b62}
+.featureImage>.latestLabel{background:#101720;color:#f1f0eb}
+/* The sky photograph is a dark scientific visualization in either reader theme. */
+.skyWithBackdrop{--wss-text:#f1f0eb;--wss-muted:#d3dce6;--wss-accent:#d7bb97;--wss-rule:#ffffff35;--wss-sky-edge:#192431;color:#f1f0eb;color-scheme:only dark}

@@ -57,6 +57,7 @@ function PhotoExplorer({ photo, title, caption, credit, onOpenChange }: { photo:
   const viewer = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
+  const [opened,setOpened]=useState(false);
   function magnify(level: number, x = 0.5, y = 0.5) {
     setZoom(level);
     requestAnimationFrame(() => {
@@ -65,17 +66,17 @@ function PhotoExplorer({ photo, title, caption, credit, onOpenChange }: { photo:
     });
   }
   return <>
-    <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => { viewer.current?.showModal(); if (viewer.current?.open) onOpenChange?.(true); }} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
+    <button type="button" aria-label="Obejrzyj zdjęcie z bliska" onClick={() => { viewer.current?.showModal(); if (viewer.current?.open) {setOpened(true);onOpenChange?.(true);} }} className="group relative mx-auto my-2 flex min-h-24 items-center justify-center gap-3 self-center rounded-full px-4 text-white">
       <span className="relative grid size-14 place-items-center rounded-full border border-white/65 bg-black/35 transition-transform group-hover:scale-110 motion-reduce:transition-none"><ScanLine size={24}/></span>
       <span className="rounded-full bg-black/60 px-3 py-2 text-xs font-semibold tracking-wide">Zobacz z bliska</span>
     </button>
-    <dialog ref={viewer} onClose={() => { setZoom(1); onOpenChange?.(false); }} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-md border border-white/20 bg-[var(--wss-editorial)] p-3 text-white backdrop:bg-black/90 sm:p-5">
+    <dialog ref={viewer} onClose={() => { setOpened(false);setZoom(1); onOpenChange?.(false); }} aria-label={title} className="fixed inset-0 m-auto max-h-[95dvh] w-[96vw] max-w-[1180px] overflow-auto rounded-md border border-white/20 bg-[var(--wss-editorial)] p-3 text-white backdrop:bg-black/90 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3"><strong>{title}</strong><button type="button" onClick={() => viewer.current?.close()} className="rounded-full border border-white/40 px-4 py-2 text-sm">Zamknij</button></div>
       <div ref={viewport} tabIndex={0} aria-label="Zdjęcie. Po powiększeniu możesz przesuwać kadr." className="h-[52dvh] overflow-auto overscroll-contain rounded-lg bg-black sm:h-[62dvh]">
         <button type="button" aria-label={zoom === 1 ? "Powiększ wybrany fragment" : "Przywróć cały kadr"} style={{width: zoom * 100 + "%", height: zoom * 100 + "%", cursor: zoom === 1 ? "zoom-in" : "zoom-out"}} className="block" onClick={event => {
           const box = event.currentTarget.getBoundingClientRect();
           magnify(zoom === 1 ? 2 : 1, event.detail ? (event.clientX - box.left) / box.width : 0.5, event.detail ? (event.clientY - box.top) / box.height : 0.5);
-        }}><img src={photo} alt={title} className="size-full object-contain" draggable={false}/></button>
+        }}>{opened&&<img src={photo} alt={title} className="size-full object-contain" draggable={false}/>}</button>
       </div>
       <div className="my-3 flex items-center justify-between gap-2"><small className="text-white/70">{credit}</small><div className="flex shrink-0 rounded-full border border-white/30 p-1">{[1,2,3].map(level => <button key={level} type="button" aria-pressed={zoom === level} onClick={() => magnify(level)} className="min-h-10 min-w-10 rounded-full text-sm aria-pressed:bg-[var(--wss-paper)] aria-pressed:text-black">{level}×</button>)}</div></div>
       {caption && <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--wss-text)]">{caption}</p>}
@@ -130,7 +131,7 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
     onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(false);}}>
     {lead&&<section id="atlas" className={`${css.atlas} ${css.topAtlas} ${css.carouselHero} ${orbit.anchor}`} aria-label="Atlas kosmosu, pokaz obiektów" aria-roledescription="karuzela">
       <div className={css.carouselImages} aria-hidden="true">
-        {slides.map((slide,i)=>slide.image&&<div key={slide.slug} className={`${css.atlasImage} ${css.carouselLayer} ${i===active?css.carouselLayerActive:""}`} data-object={slide.slug}><CoverImage src={slide.image.url} alt="" fill priority={i===0} loading={i===0?undefined:"eager"} suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>)}
+        {slides.map((slide,i)=>slide.image&&(i===active||i===(active+1)%count)&&<div key={slide.slug} className={`${css.atlasImage} ${css.carouselLayer} ${i===active?css.carouselLayerActive:""}`} data-object={slide.slug}><CoverImage src={slide.image.url} alt="" fill priority={i===0} loading={i===0?undefined:"eager"} suppressFallback sizes="(max-width: 860px) 100vw, 66vw" className={css.cover}/></div>)}
       </div>
       <div className={`${css.atlasTop} ${css.carouselTop}`}><span>Atlas kosmosu</span>
       {next&&<div className={css.slideControl}>
@@ -150,7 +151,7 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
       <div className={css.carouselQueue}>
         {!lead&&<p className={css.paperEmpty}>Katalog jest w przygotowaniu.</p>}
         {queued.map((object,i)=><Link className={css.queueCard} data-object={object.slug} key={lead.slug+":"+object.slug} href={atlasHref(object)} style={{"--queue-offset":i===queued.length-1?"16%":"calc(100% + 3px)"} as CSSProperties}>
-          {object.image&&<CoverImage src={object.image.url} fill alt="" sizes="(max-width: 860px) 90vw, 32vw" suppressFallback loading="eager" className={css.cover}/>}
+          {object.image&&<CoverImage src={object.image.url} fill alt="" sizes="(max-width: 860px) 90vw, 32vw" suppressFallback loading="lazy" className={css.cover}/>}
           <div className={css.queueText}><small>{ATLAS_CATEGORIES[object.category]}</small><h3>{object.name}</h3></div>
           {object.image&&<span className={css.queueCredit}>{object.image.credit} · {object.image.license}</span>}
         </Link>)}
