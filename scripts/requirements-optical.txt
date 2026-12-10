@@ -1,0 +1,4 @@
+astropy>=6.1,<8
+pyavm>=0.9.8,<1
+Pillow>=10,<13
+numpy>=1.26,<3
