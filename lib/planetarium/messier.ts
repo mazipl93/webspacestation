@@ -45,8 +45,8 @@ export const MESSIER:readonly MessierRecord[]=[
 {"n":39,"name":"Messier 39","aliases":"NGC 7092","ra":323.0501,"dec":48.4333,"mag":4.6,"dim":"32","type":"oc"},
 {"n":40,"name":"Messier 40","aliases":"WN 4","ra":185.5999,"dec":58.0833,"mag":8,"dim":"","type":"pos"},
 {"n":41,"name":"Messier 41","aliases":"NGC 2287","ra":101.75,"dec":-20.7333,"mag":4.5,"dim":"38","type":"oc"},
-{"n":42,"name":"Wielka Mgławica w Orionie","aliases":"NGC 1976 · Orion Nebula","ra":83.85,"dec":-5.45,"mag":4,"dim":"66x60","type":"sfr"},
-{"n":43,"name":"Messier 43","aliases":"NGC 1982","ra":83.9,"dec":-5.2667,"mag":9,"dim":"20x15","type":"sfr"},
+{"n":42,"name":"Wielka Mgławica w Orionie","aliases":"NGC 1976 · Orion Nebula","ra":83.82,"dec":-5.3875,"mag":4,"dim":"66x60","type":"sfr"},
+{"n":43,"name":"Mgławica de Mairana","aliases":"NGC 1982 · Messier 43 · De Mairan","ra":83.8791666667,"dec":-5.27,"mag":9,"dim":"20x15","type":"sfr"},
 {"n":44,"name":"Żłóbek","aliases":"NGC 2632 · Praesepe","ra":130.025,"dec":19.9833,"mag":3.1,"dim":"95","type":"oc"},
 {"n":45,"name":"Plejady","aliases":"Pleiades","ra":56.75,"dec":24.1167,"mag":1.2,"dim":"110","type":"oc"},
 {"n":46,"name":"Messier 46","aliases":"NGC 2437","ra":115.4501,"dec":-14.8167,"mag":6.1,"dim":"27","type":"oc"},
@@ -121,7 +121,7 @@ export function withMessierCatalogue(catalogue:SkyCatalogue):SkyCatalogue{
  const fixed:FixedSkyObject[]=[...catalogue.fixed];
  for(const r of MESSIER){
   const pos=eqVector(r.ra,r.dec);const near=fixed.findIndex(p=>{if(p.messier)return false;const v=eqVector(p.ra,p.dec);const dot=v.reduce((sum,x,i)=>sum+x*pos[i],0);const label=normalize(p.slug+" "+p.name);const code=new RegExp("(?:^|[^a-z0-9])(?:m|messier)[ -]*"+r.n+"(?:[^0-9]|$)","i");return dot>Math.cos(.12*Math.PI/180)&&(code.test(label)||(r.name!==`Messier ${r.n}`&&label.includes(normalize(r.name))))});
-  const meta={messier:r.n,aliases:r.aliases,angularSize:r.dim,magnitude:r.mag??undefined};
+  const meta={messier:r.n,aliases:r.aliases,angularSize:r.dim,magnitude:r.mag??undefined,...([42,43].includes(r.n)?{ra:r.ra,dec:r.dec,source:"https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M"+r.n}:{})};
   if(near>=0){const p=fixed[near];fixed[near]={...p,...meta,name:`M${r.n} · ${p.name}`};continue}
   fixed.push({slug:`wss-messier-${r.n}`,name:`M${r.n} · ${r.name}`,category:"deep",href:"",ra:r.ra,dec:r.dec,constellation:"",equipment:r.mag!==null&&r.mag<=5.5?"eye":r.mag!==null&&r.mag<=7.5?"binoculars":"telescope",note:"Jasność i rozmiar orientacyjne; widoczność zależy od jasności powierzchniowej i warunków.",source,...meta});
  }

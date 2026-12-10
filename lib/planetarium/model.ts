@@ -8,7 +8,11 @@ import {withMessierCatalogue} from "./messier";
 import {NAMED_STARS,STAR_BY_ID} from "./named-stars";
 import {catalogueDirection,horizonBasis,horizontalAngles} from "./star-transform";
 export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
- const sky=skyAt(time,loc,withMessierCatalogue(catalogue)),basis=horizonBasis(time,loc);
+ const combined=withMessierCatalogue(catalogue),sky=skyAt(time,loc,combined),basis=horizonBasis(time,loc);
+ // The photographic plates and catalogued stars are in geometric J2000 directions.
+ // Use that same projection for fixed objects in the 3D view, not the planner\u0027s refracted positions.
+ const fixedById=new Map(combined.fixed.map(p=>[p.slug,p]));
+ sky.objects=sky.objects.map(p=>{const f=fixedById.get(p.id);return f?{...p,...horizontalAngles(catalogueDirection(f.ra,f.dec,basis))}:p});
  const named:SkyObject[]=NAMED_STARS.map(s=>({...horizontalAngles(catalogueDirection(s.ra,s.dec,basis)),id:s.id,name:s.name,kind:"star",equipment:"eye",constellation:s.con,mag:s.mag,href:sky.objects.find(p=>p.id===s.id)?.href}));
  const ids=new Set(named.map(p=>p.id));
  const obs=new Observer(loc.lat,loc.lon,0),eq=Equator(Body.Sun,time,obs,true,true),sun=Horizon(time,obs,eq.ra,eq.dec);
