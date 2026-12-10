@@ -57,3 +57,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.1 follow-up: progressive LOD preview, timeout backoff, WebGL context pause/resume handlers, SHA-256 asset inventory generation and verification. Browser and type checks pending.
 
 - Engine 3.0 alpha.2: no accidental text/image selection, search priority over optical detail panel, native IR profile-based tile pool and optical release on IR switch, configurable future IR mirror. Tests authored, not executed. External 2MASS remains preview, not mirrored or cleared for redistribution.
+
+- Engine alpha.3: source-verified local 512px tiles with gutters at 2K/4K, preview fallback, WCS-preserving detail overlay/masking, angular tile culling, bounded memory/requests, diagnostics and tests authored. Need generate files and validate in Codespaces; no production changes.
