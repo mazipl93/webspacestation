@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import {assetUrl} from "./engine/assets";
-import {starPageIndex,selectStarPages,pageId,pageKey,parseStarPage,type StarManifest,type StarPage} from "./engine/star-pages";
+import {starPageIndex,selectStarPages,pageId,pageKey,decodeStarPage,type StarManifest,type StarPage} from "./engine/star-pages";
 import {eqVector} from "./geometry";
 import {starColor} from "./catalogue-star";
 import {visibleStarCount,type StarRow} from "./star-catalogue";
@@ -35,7 +35,7 @@ export class StarStream{
   const res=await fetch(assetUrl(pageKey(this.manifest,p)),{signal,credentials:"omit"});if(!res.ok)throw Error("Star page unavailable");
   const buffer=await res.arrayBuffer();if(buffer.byteLength>512*1024)throw Error("Star page size");
   if(globalThis.crypto?.subtle){const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));if(Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("")!==p.sha256)throw Error("Star page digest")}
-  const rows=parseStarPage(JSON.parse(new TextDecoder().decode(buffer)),p),id=pageId(p);if(signal.aborted||this.disposed||!this.material||!this.wanted.has(id))return;
+  const rows=decodeStarPage(buffer,p),id=pageId(p);if(signal.aborted)throw Error("Star page cancelled");if(this.disposed||!this.material||!this.wanted.has(id))return;
   const pos=new Float32Array(rows.length*3),mag=new Float32Array(rows.length),tint=new Float32Array(rows.length*3);
   rows.forEach((r,i)=>{pos.set(eqVector(r[0],r[1]).map(n=>n*90),i*3);mag[i]=r[2];tint.set(starColor(r[3]),i*3)});
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("mag",new THREE.BufferAttribute(mag,1));g.setAttribute("tint",new THREE.BufferAttribute(tint,3));g.computeBoundingSphere();
