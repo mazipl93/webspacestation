@@ -4,13 +4,14 @@ import type {BodyDisc} from "./bodies";
 import {horizonBasis,catalogueDirection,type Vec3} from "./star-transform";
 import {DEFAULT_BRIGHTNESS,clampBrightness,galacticDirections} from "./sky-appearance";
 import {FIGURES,STAR_BY_ID} from "./named-stars";
+import {CONSTELLATIONS} from "./constellations";
 import {GALILEAN_IDS,type GalileanMoon} from "./jupiter-moons";
 import {direction,eqVector,canShowAltitude,type CameraPose} from "./geometry";
 import type {SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
 import type {SkyPathSample} from "@/lib/astronomy/sky-engine";
 import {limitingMagnitude,visibleStarCount,type StarRow} from "./star-catalogue";
 export type {StarRow} from "./star-catalogue";
-export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
+export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass"|"constellation";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
 const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const skyFragment=`varying vec3 vDir;
 uniform float sunAlt;uniform vec3 sunDirection;uniform vec3 galPole;uniform vec3 galCenter;
@@ -92,6 +93,17 @@ export class SkyScene{
   const project=(id:string,name:string,kind:ScreenPoint["kind"],alt:number,az:number,mag?:number)=>{const v=new THREE.Vector3(...direction(alt,az));if(v.dot(forward)<=0)return;v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||v.z>1)return;points.push({id,name,kind,x:(v.x+1)*this.width/2,y:(1-v.y)*this.height/2,selected:id===this.selected,mag,diameter:this.discs.find(d=>d.id===id)?.diameter??this.satellites.find(m=>m.id===id)?.diameter,below:alt<0,satellite:GALILEAN_IDS.has(id),occulted:this.satellites.find(m=>m.id===id)?.occulted})};
   for(const p of this.objects)if(canShowAltitude(p.alt,this.groundVisible)&&(!GALILEAN_IDS.has(p.id)||((this.pose.fov<=2||p.id===this.selected)&&!this.satellites.find(m=>m.id===p.id)?.occulted)))project(p.id,p.name,p.kind,p.alt,p.az,p.mag);
   for(const [name,az] of [["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]] as const)project("direction-"+name,name,"compass",0,az);
+  if(this.figures.visible&&this.pose.fov>=8){
+   const placed:{x:number;y:number}[]=[];
+   for(const f of CONSTELLATIONS)for(const [i,p] of f.labels.entries()){
+    const v=new THREE.Vector3(...eqVector(p[0],p[1])).applyMatrix4(this.figures.matrix);
+    if((this.groundVisible&&v.y<0)||v.dot(forward)<=0)continue;
+    v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>.96||Math.abs(v.y)>.94||v.z>1)continue;
+    const x=(v.x+1)*this.width/2,y=(1-v.y)*this.height/2;
+    if(placed.some(q=>Math.abs(q.x-x)<78&&Math.abs(q.y-y)<20))continue;
+    placed.push({x,y});points.push({id:"con-"+f.id+"-"+i,name:f.name,kind:"constellation",x,y,selected:false});
+   }
+  }
   this.projected(points);
  }
  setPose(p:CameraPose){this.pose=p;this.camera.fov=p.fov;this.camera.lookAt(new THREE.Vector3(...direction(p.alt,p.az)));this.camera.updateProjectionMatrix();if(this.stars){this.stars.material.uniforms.zoom.value=65/p.fov;this.updateStarLimit()}this.invalidate()}
@@ -112,9 +124,11 @@ export class SkyScene{
  private buildFigures(){
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{opacity:{value:.35},groundVisible:{value:this.groundVisible?1:0}},vertexShader:`varying float alt;void main(){vec4 w=modelMatrix*vec4(position,1.);alt=w.y;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`varying float alt;uniform float opacity;uniform float groundVisible;void main(){if(alt<0.&&groundVisible>.5)discard;gl_FragColor=vec4(.60,.71,.82,opacity);}`});
   const vertices:number[]=[];
-  for(const f of FIGURES)for(const path of f.paths)for(let i=1;i<path.length;i++){
-   const a=STAR_BY_ID.get(path[i-1]),b=STAR_BY_ID.get(path[i]);if(!a||!b)continue;
-   const va=new THREE.Vector3(...eqVector(a.ra,a.dec)),vb=new THREE.Vector3(...eqVector(b.ra,b.dec));
+  const extra=FIGURES.filter(f=>f.name==="Trójkąt Letni").flatMap(f=>f.paths.map(path=>path.flatMap(id=>{const s=STAR_BY_ID.get(id);return s?[[s.ra,s.dec] as const]:[]})));
+  const paths=[...CONSTELLATIONS.flatMap(f=>f.paths),...extra];
+  for(const path of paths)for(let i=1;i<path.length;i++){
+   const a=path[i-1],b=path[i];
+   const va=new THREE.Vector3(...eqVector(a[0],a[1])),vb=new THREE.Vector3(...eqVector(b[0],b[1]));
    let previous=va.clone().multiplyScalar(86);
    for(let j=1;j<=16;j++){const v=va.clone().lerp(vb,j/16).normalize().multiplyScalar(86);vertices.push(...previous.toArray(),...v.toArray());previous=v}
   }
