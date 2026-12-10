@@ -18,9 +18,9 @@ export function surveyFrameUrl(target:SurveyTarget,survey:SurveyId){
  const p=new URLSearchParams({ra:String(wrap(target.ra)),dec:String(Math.max(-90,Math.min(90,target.dec))),fov:String(Math.max(.005,Math.min(100,target.fov))),survey});
  return "/planetarium/survey-frame.html?"+p.toString();
 }
-export type NgcEntry={id:string;name:string;ra:number;dec:number;size:number|null;type:string};
+export type NgcEntry={id:string;name:string;ra:number;dec:number;size:number|null;type:string;mag?:number|null};
 export function searchNgc(rows:NgcEntry[],q:string):NgcEntry[]{
- const n=q.toUpperCase().replace(/\s/g,"");if(n.length<3)return [];
+ const n=q.toUpperCase().replace(/\s/g,"").replace(/^(NGC|IC)0+(?=\d)/,"$1");if(n.length<3)return [];
  const exact=rows.filter(r=>r.id.replace(/\s/g,"").toUpperCase()===n);
  return exact.length?exact.slice(0,20):rows.filter(r=>r.id.replace(/\s/g,"").toUpperCase().startsWith(n)||r.name.toUpperCase().includes(q.toUpperCase())).slice(0,20);
 }
