@@ -41,7 +41,7 @@
     "publish:scheduled:watch": "tsx scripts/publish-scheduled-watch.ts",
     "gsc:priority-urls": "tsx scripts/gsc-priority-urls.ts",
     "gsc:ping-sitemap": "tsx scripts/gsc-priority-urls.ts --ping",
-    "test:platform": "node --import tsx --test lib/atlas/observation-config.test.ts lib/ui/color-mode.test.ts lib/aurora/solar-activity.test.ts lib/ops/observation-weather.test.ts lib/ops/iss-track-projection.test.ts lib/seo/sitemap-builders.test.ts lib/astronomy/sky-engine.test.ts lib/planetarium/geometry.test.ts lib/planetarium/star-transform.test.ts lib/planetarium/sky-appearance.test.ts lib/planetarium/clock.test.ts lib/planetarium/bodies.test.ts lib/planetarium/jupiter-moons.test.ts lib/planetarium/star-catalogue.test.ts lib/planetarium/constellations.test.ts lib/planetarium/messier.test.ts lib/planetarium/catalogue-star.test.ts lib/planetarium/object-info.test.ts lib/planetarium/survey.test.ts lib/planetarium/hips-geometry.test.ts lib/planetarium/optical-geometry.test.ts lib/planetarium/engine/engine.test.ts lib/planetarium/engine/optical-pyramid.test.ts lib/planetarium/engine/library.test.ts lib/planetarium/engine/resources.test.ts lib/planetarium/engine/star-pages.test.ts lib/planetarium/engine/catalogue-formats.test.ts lib/planetarium/engine/platform.test.ts",
+    "test:platform": "node --import tsx --test lib/atlas/observation-config.test.ts lib/ui/color-mode.test.ts lib/aurora/solar-activity.test.ts lib/ops/observation-weather.test.ts lib/ops/iss-track-projection.test.ts lib/seo/sitemap-builders.test.ts lib/astronomy/sky-engine.test.ts lib/planetarium/geometry.test.ts lib/planetarium/star-transform.test.ts lib/planetarium/sky-appearance.test.ts lib/planetarium/clock.test.ts lib/planetarium/bodies.test.ts lib/planetarium/jupiter-moons.test.ts lib/planetarium/star-catalogue.test.ts lib/planetarium/constellations.test.ts lib/planetarium/messier.test.ts lib/planetarium/catalogue-star.test.ts lib/planetarium/object-info.test.ts lib/planetarium/survey.test.ts lib/planetarium/hips-geometry.test.ts lib/planetarium/optical-geometry.test.ts lib/planetarium/engine/engine.test.ts lib/planetarium/engine/optical-pyramid.test.ts lib/planetarium/engine/library.test.ts lib/planetarium/engine/resources.test.ts lib/planetarium/engine/star-pages.test.ts lib/planetarium/engine/catalogue-formats.test.ts lib/planetarium/engine/platform.test.ts lib/planetarium/engine/integration.test.ts",
     "prebuild": "node scripts/prepare-planetarium-photos.mjs && node scripts/prepare-hyg-metadata.mjs && node scripts/prepare-visual-survey.mjs && npm run planetarium:optical",
     "planetarium:photos": "node scripts/prepare-planetarium-photos.mjs",
     "planetarium:survey": "node scripts/prepare-visual-survey.mjs",
@@ -53,7 +53,11 @@
     "planetarium:library": "node scripts/observatory-library.mjs",
     "planetarium:stage": "node scripts/observatory-library.mjs --strict --stage",
     "planetarium:verify-release": "node scripts/verify-observatory-release.mjs",
-    "planetarium:stars": "node scripts/prepare-star-pages.mjs"
+    "planetarium:stars": "node scripts/prepare-star-pages.mjs",
+    "observatory:lab": "node scripts/observatory-lab.mjs",
+    "observatory:lab:build": "node scripts/observatory-lab.mjs --build-only",
+    "test:observatory-all": "node --import tsx --test lib/planetarium/*.test.ts lib/planetarium/engine/*.test.ts",
+    "observatory:check": "npm run type-check && npm run test:observatory-all && npm run observatory:lab:build"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

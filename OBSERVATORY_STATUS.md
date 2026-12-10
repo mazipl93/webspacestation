@@ -69,3 +69,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.7: lossless fixed-point binary HYG pages with JSON fallback and schema 1 compatibility; OpenNGC cone discovery in Help; Gaia native source-record adapter only, no import. Tests written, execution and actual binary generation pending. Next platform separation and validation.
 
 - Engine alpha.8: typed public DOM/WebGL engine entry, instance platform adapter/asset transport, shared catalogue loading, web shell integration, background suspend and resume, lifecycle cleanup. Native apps/offline cache and real-device validation not yet implemented. Tests authored, pending execution; no production changes.
+
+- Engine alpha.9: startup visibility/teardown fixes, retryable planet map errors, standalone engine laboratory and integration checks. Added npm run observatory:check / observatory:lab. Real compilation, browser and leak measurements still pending; no production changes.
