@@ -17,7 +17,7 @@ export class OpticalLayer{
  private index=this.buildIndex(this.fields);
  private buildIndex(fields:readonly OpticalField[]){return new SpatialIndex(fields.map(field=>({value:field,center:plateDirection(field,0,0),radius:Math.hypot(field.width,field.height)*Math.PI/180})))}
  setLibrary(library:OpticalLibrary){if(this.disposed||this.revision===library.revision)return;this.releaseCached();this.failed.clear();this.fields=library.fields;this.revision=library.revision;this.expected=new Map(library.fields.map(f=>[f.id,f]));this.index=this.buildIndex(this.fields);this.invalidate()}
- private plates=new Map<string,Plate>();private jobs=new Map<string,Job>();private failed=new Map<string,number>();private wanted=new Map<string,{field:OpticalField;level:OpticalLevel;desired:OpticalLevel;opacity:number}>();private disposed=false;private ground={value:1};private stamp=0;private examined=0;private visited=0;private retryTimer:ReturnType<typeof setTimeout>|undefined;
+ private lastError:string|null=null;private plates=new Map<string,Plate>();private jobs=new Map<string,Job>();private failed=new Map<string,number>();private wanted=new Map<string,{field:OpticalField;level:OpticalLevel;desired:OpticalLevel;opacity:number}>();private disposed=false;private ground={value:1};private stamp=0;private examined=0;private visited=0;private retryTimer:ReturnType<typeof setTimeout>|undefined;
  private tiles:OpticalTiles;private baseProfile:ResourceProfile;
  constructor(private invalidate:()=>void,private profile:ResourceProfile,private transport:AssetTransport){this.group.matrixAutoUpdate=false;this.tiles=new OpticalTiles(this.group,invalidate,this.ground,profile,transport);this.baseProfile={...profile,textureBudget:profile.textureBudget-this.tiles.budget}}
  private create(field:OpticalField,cal:PlateCalibration|null,pyramid:Pyramid|null):Plate{
@@ -64,8 +64,8 @@ export class OpticalLayer{
     if(this.usage()+this.reserved()+bytes>this.baseProfile.textureBudget)continue;
    }
    const job:Job={controller:new AbortController(),level:requestLevel,reserved:bytes,timedOut:false};this.jobs.set(id,job);
-   void this.load(target.field,job).catch(()=>{
-    if((!job.controller.signal.aborted||job.timedOut)&&!this.disposed){this.failed.set(failureKey,Date.now()+30000);if(this.failed.size>128)this.failed.delete(this.failed.keys().next().value!)}
+   void this.load(target.field,job).catch(error=>{
+    if((!job.controller.signal.aborted||job.timedOut)&&!this.disposed){this.lastError=failureKey+": "+(job.timedOut?"timeout":error instanceof Error?error.message:String(error));this.failed.set(failureKey,Date.now()+30000);if(this.failed.size>128)this.failed.delete(this.failed.keys().next().value!)}
    }).finally(()=>{if(this.jobs.get(id)===job)this.jobs.delete(id);if(!this.disposed){this.trim();this.invalidate()}});
   }
   if(this.retryTimer)clearTimeout(this.retryTimer);this.retryTimer=undefined;
@@ -78,16 +78,16 @@ export class OpticalLayer{
   try{
    const existing=this.plates.get(field.id);
    const [response,meta]=await Promise.all([this.transport.fetch(this.transport.assetUrl("optical/"+field.id+"/"+job.level+".webp"),{signal}),existing?Promise.resolve({cal:existing.cal,pyramid:existing.pyramid}):this.metadata(field,signal)]);
-   if(!response.ok||signal.aborted)throw Error("Optical image unavailable");
+   if(!response.ok)throw Error("HTTP "+response.status);if(signal.aborted)throw Error("Cancelled");
    const blob=await response.blob();if(blob.size>24*MiB_LOCAL)throw Error("Optical image too large");
-   url=URL.createObjectURL(blob);const image=new Image();image.src=url;await image.decode();
+   url=URL.createObjectURL(blob);const image=new Image();image.src=url;try{await image.decode()}catch{throw Error("WebP decode failed ("+blob.type+", "+blob.size+" bytes)")};
    if(signal.aborted)throw Error("Optical request cancelled");if(this.disposed||(this.wanted.get(field.id)?.level??0)<job.level)return;
    if(!image.naturalWidth||!image.naturalHeight||Math.max(image.naturalWidth,image.naturalHeight)>job.level)throw Error("Invalid texture dimensions");
    texture=new THREE.Texture(image);texture.colorSpace=THREE.NoColorSpace;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
    const p=this.plates.get(field.id)??this.create(field,meta.cal,meta.pyramid);p.texture?.dispose();p.texture=texture;p.level=job.level;p.bytes=textureBytes(image.naturalWidth,image.naturalHeight);p.last=this.stamp;p.mesh.material.uniforms.photo.value=texture;p.mesh.material.uniforms.opacity.value=this.wanted.get(field.id)?.opacity??0;texture=undefined;
   }finally{clearTimeout(timeout);if(url)URL.revokeObjectURL(url);texture?.dispose()}
  }
- stats(){return {totalFields:this.fields.length,libraryRevision:this.revision,examined:this.examined,indexNodes:this.visited,visible:[...this.plates.values()].filter(p=>p.mesh.visible).length,cached:this.plates.size,pending:this.jobs.size,textureBytes:this.usage(),reservedBytes:this.reserved(),budgetBytes:this.baseProfile.textureBudget,...this.tiles.stats(),maxLevel:this.profile.maxLevel,concurrency:this.profile.concurrency}}
+ stats(){return {totalFields:this.fields.length,libraryRevision:this.revision,opticalWanted:[...this.wanted.keys()],opticalVisible:[...this.plates].filter(([,p])=>p.mesh.visible).map(([id])=>id),opticalError:this.lastError,examined:this.examined,indexNodes:this.visited,visible:[...this.plates.values()].filter(p=>p.mesh.visible).length,cached:this.plates.size,pending:this.jobs.size,textureBytes:this.usage(),reservedBytes:this.reserved(),budgetBytes:this.baseProfile.textureBudget,...this.tiles.stats(),maxLevel:this.profile.maxLevel,concurrency:this.profile.concurrency}}
  releaseCached(){this.tiles.clear();this.wanted.clear();this.group.visible=false;for(const job of this.jobs.values())job.controller.abort();for(const [id,p] of this.plates)this.remove(id,p);if(this.retryTimer)clearTimeout(this.retryTimer);this.retryTimer=undefined}
  dispose(){this.disposed=true;this.tiles.dispose();if(this.retryTimer)clearTimeout(this.retryTimer);for(const job of this.jobs.values())job.controller.abort();this.jobs.clear();this.wanted.clear();for(const [id,p] of this.plates)this.remove(id,p);this.group.clear()}
 }

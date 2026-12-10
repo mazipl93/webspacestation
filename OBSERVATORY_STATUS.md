@@ -73,3 +73,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.9: startup visibility/teardown fixes, retryable planet map errors, standalone engine laboratory and integration checks. Added npm run observatory:check / observatory:lab. Real compilation, browser and leak measurements still pending; no production changes.
 
 - Alpha.9.1: private forwarded-port catalogue authentication fix and more precise lab diagnostics; retest required. No production changes.
+
+- Alpha.9.2: user confirmed core lab + context restoration. Optical test previously inconclusive; added dedicated visible M42 and tile checks, source decode and diagnostics. Actual IR not tested. No production changes.

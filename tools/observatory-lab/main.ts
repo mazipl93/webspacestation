@@ -1,10 +1,11 @@
 import {createBrowserPlatform,createCatalogueLoader,createObservatoryEngine,planetariumAt,EMPTY_CATALOGUE,cameraPose,type ObservatoryEngine,type CameraPose} from "../../lib/planetarium/engine";
-import {OPTICAL_FIELDS} from "../../lib/planetarium/optical-geometry";
+import {OPTICAL_FIELDS,type OpticalField} from "../../lib/planetarium/optical-geometry";
+import type {LibraryField} from "../../lib/planetarium/engine/library";
 import {catalogueDirection,horizonBasis,horizontalAngles} from "../../lib/planetarium/star-transform";
 const host=document.getElementById("sky")!,status=document.getElementById("status")!,report=document.getElementById("report")!;
 const run=document.getElementById("run") as HTMLButtonElement,context=document.getElementById("context") as HTMLButtonElement,stop=document.getElementById("stop") as HTMLButtonElement;
 const platform=createBrowserPlatform(),loader=createCatalogueLoader(platform);
-let engine:ObservatoryEngine|null=null,ctl:AbortController|null=null,busy=false;
+let engine:ObservatoryEngine|null=null,ctl:AbortController|null=null,busy=false;let fields:readonly OpticalField[]=OPTICAL_FIELDS;let libraryFields:readonly LibraryField[]=[];
 const lines:string[]=[];
 const log=(line:string)=>{lines.push(line);report.textContent=lines.join("\n")};
 const state=(value:string,message:string)=>{document.body.dataset.testStatus=value;status.textContent=message};
@@ -21,7 +22,7 @@ async function boot(){
  const scene=createObservatoryEngine(host,{assetStatus:(_l,_t,d,f)=>{done=d;failed=f}},platform);engine=scene;
  scene.setGround(false);scene.setAtmosphere(false);scene.setBortle(1);scene.setSky(date,loc,sky.sunAlt,sky.objects,null,sky.sunAz,sky.discs,sky.satellites);
  log("ETAP · pobieranie podstawowego katalogu gwiazd");const base=await loader.base(ctl.signal);log("OK · katalog podstawowy: "+base.length+" gwiazd");scene.setStars(base);log("ETAP · pobieranie katalogów uzupełniających");const supplement=await loader.supplemental(base,ctl.signal);scene.setStars(supplement.rows);if(supplement.manifest)scene.setStarManifest(supplement.manifest);
- log("ETAP · manifest fotografii");try{scene.setOpticalLibrary(await loader.optical(ctl.signal))}catch(e){log("UWAGA · "+String(e)+"; używam katalogu wbudowanego")}
+ log("ETAP · manifest fotografii");fields=OPTICAL_FIELDS;libraryFields=[];try{const lib=await loader.optical(ctl.signal);scene.setOpticalLibrary(lib);fields=libraryFields=lib.fields;log("OK · manifest: "+fields.length+" pól, "+libraryFields.filter(f=>f.tiled).length+" z piramidą, "+libraryFields.filter(f=>f.calibration!=="approximate").length+" WCS")}catch(e){log("UWAGA · "+String(e)+"; używam katalogu wbudowanego")}
  log("ETAP · oczekiwanie na panoramę i krajobraz");await waitFor(()=>done,"panorama i krajobraz",30000);
  check(scene.prepareFirstFrame(),"Pierwsza klatka WebGL");
  check(host.querySelectorAll("canvas").length===1,"Dokładnie jeden canvas");
@@ -30,18 +31,37 @@ async function boot(){
  if(!supplement.manifest)log("UWAGA · pełny JSON zamiast strumieniowania");
  return scene;
 }
+async function verifyOptical(sc:ObservatoryEngine){
+ const field=fields.find(f=>f.id==="m42")??fields[0];
+ if(!field){log("UWAGA · pusty katalog fotografii");return false}
+ const key="optical/"+field.id+"/512.webp",root="optical/"+field.id+"/";
+ log("ETAP · osobny test fotografii "+field.id.toUpperCase());
+ try{
+  const r=await platform.fetch(platform.assetUrl(key),{signal:AbortSignal.timeout(15000),credentials:"same-origin"});
+  if(!r.ok)throw Error(key+": HTTP "+r.status);
+  const blob=await r.blob();const bitmap=await createImageBitmap(blob);log("OK · plik "+key+" "+bitmap.width+" × "+bitmap.height+" px");bitmap.close();
+  const receipt=await platform.fetch(platform.assetUrl(root+"source.json"),{signal:AbortSignal.timeout(15000)});
+  if(!receipt.ok)throw Error("source.json: HTTP "+receipt.status);
+  const meta=await receipt.json(),declared=libraryFields.find(f=>f.id===field.id);
+  if(declared&&meta.sha256!==declared.sha256)throw Error("SHA-256 manifestu i source.json różnią się");
+  sc.setImageMode(false,true);sc.setGround(false);sc.setAtmosphere(false);sc.setPose(center(field.ra,field.dec,.08));
+  await waitFor(()=>sc.engineStats().opticalVisible.includes(field.id),"widoczna fotografia "+field.id,40000);
+  log("OK · aktywna fotografia "+field.id);
+  await waitFor(()=>sc.engineStats().detailVisible.some(k=>k.startsWith(root)),"widoczne kafelki "+field.id,40000);
+  log("OK · aktywne kafelki: "+sc.engineStats().detailVisible.length);return true;
+ }catch(e){const s=sc.engineStats();log("UWAGA · "+String(e));log("DIAG · pola żądane: "+s.opticalWanted.join(", ")+"; pola aktywne: "+s.opticalVisible.join(", ")+"; kafelki żądane: "+s.detailWanted);if(s.opticalError)log("DIAG · zdjęcie: "+s.opticalError);if(s.detailError)log("DIAG · kafelek: "+s.detailError);return false}
+}
 function limits(s:ReturnType<ObservatoryEngine["engineStats"]>){
  return s.textureBytes+s.reservedBytes<=s.budgetBytes&&s.detailBytes<=s.detailBudgetBytes&&s.irTiles<=s.irMaxTiles&&s.streamRows<=s.streamMaxRows;
 }
 run.onclick=async()=>{
  if(busy)return;busy=true;run.disabled=true;cleanup();lines.length=0;report.textContent="";state("running","Test w toku");
  try{
-  const sc=await boot();let peak=0,maxGeometries=0;
+  const sc=await boot();const opticalPassed=await verifyOptical(sc);let peak=0,maxGeometries=0;
   // Real fields, zoom in/out repeatedly; no IR network requests in baseline.
-  for(let pass=0;pass<2;pass++)for(const f of OPTICAL_FIELDS){for(const fov of [20,.4,.06]){sc.setPose(center(f.ra,f.dec,fov));await sleep(110);const s=sc.engineStats();if(!limits(s))throw Error("Przekroczony limit puli zasobów");peak=Math.max(peak,s.estimatedTotalBytes);maxGeometries=Math.max(maxGeometries,s.gpuGeometries)}}
+  for(let pass=0;pass<2;pass++)for(const f of fields.slice(0,20)){for(const fov of [20,.4,.06]){sc.setPose(center(f.ra,f.dec,fov));await sleep(110);const s=sc.engineStats();if(!limits(s))throw Error("Przekroczony limit puli zasobów");peak=Math.max(peak,s.estimatedTotalBytes);maxGeometries=Math.max(maxGeometries,s.gpuGeometries)}}
   check(true,"Limity pul podczas obrotu i zoomu");
-  sc.setPose(center(OPTICAL_FIELDS[0].ra,OPTICAL_FIELDS[0].dec,.08));
-  await waitFor(()=>sc.engineStats().pending===0&&sc.engineStats().detailPending===0&&sc.engineStats().streamPending===0,"wyciszenie kolejki",30000);
+  if(fields.length){sc.setPose(center(fields[0].ra,fields[0].dec,.08));await sleep(250);await waitFor(()=>sc.engineStats().pending===0&&sc.engineStats().detailPending===0&&sc.engineStats().streamPending===0,"wyciszenie kolejki",30000)}
   const a=sc.engineStats();log("Szczyt modelu pamięci: "+Math.round(peak/1048576)+" MiB; geometrie: "+maxGeometries);
   log("Stan końcowy: "+a.visible+" pól optycznych, "+a.detailTiles+" kafelków, "+a.streamRows+" gwiazd strumieniowanych");
   if(a.visible===0)log("UWAGA · brak gotowej fotografii; sprawdź przygotowanie plików");
@@ -51,7 +71,7 @@ run.onclick=async()=>{
   sc.setActive(true);await sleep(120);check(sc.engineStats().active&&sc.prepareFirstFrame(),"Wznowienie silnika");
   sc.dispose();sc.dispose();engine=null;check(host.querySelectorAll("canvas").length===0,"Idempotentny dispose bez pozostawionego canvasu");
   await boot();check(host.querySelectorAll("canvas").length===1,"Ponowne utworzenie sceny");
-  state("passed","Test podstawowy zaliczony — sprawdź uwagi");context.disabled=stop.disabled=false;
+  state(opticalPassed?"passed":"partial",opticalPassed?"Test podstawowy i fotografie zaliczone":"Test podstawowy zaliczony — fotografie wymagają sprawdzenia");context.disabled=stop.disabled=false;
  }catch(e){log("BŁĄD · "+String(e));state("failed","Test niezaliczony");cleanup()}
  finally{busy=false;run.disabled=false}
 };
