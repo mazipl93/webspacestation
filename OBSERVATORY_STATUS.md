@@ -61,3 +61,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.3: source-verified local 512px tiles with gutters at 2K/4K, preview fallback, WCS-preserving detail overlay/masking, angular tile culling, bounded memory/requests, diagnostics and tests authored. Need generate files and validate in Codespaces; no production changes.
 
 - Engine alpha.4: runtime external optical catalogue with schema validation, receipt hash binding and bundled fallback, deterministic release preparation and strict staging, local/remote SHA-256 verification; no R2 upload or execution in Codespaces. Next shared GPU budgeting and performance instrumentation.
+
+- Engine alpha.5: coordinated device resource envelopes, single primary panorama with serial fallback, lazy bounded planet maps, framebuffer adaptive scale and active-frame/CPU diagnostics. Estimated accounting, not measured VRAM; star streaming and full stress tests pending. No production deploy.
