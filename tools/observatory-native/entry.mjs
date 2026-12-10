@@ -20,4 +20,7 @@ if(Capacitor.isNativePlatform()){
   }
  };
 }
-void import("../observatory-mobile/main.ts").catch(error=>{document.getElementById("notice").textContent="Błąd uruchomienia: "+String(error)});
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/oswald";
+void import("../observatory-mobile/shared.tsx").catch(error=>{const el=document.getElementById("notice");if(el)el.textContent="Błąd uruchomienia: "+String(error)});

@@ -1,0 +1,4 @@
+import path from "node:path";
+import {copyFile,mkdir} from "node:fs/promises";
+export function sharedUiOptions(repo){return {jsx:"automatic",loader:{".module.css":"local-css",".woff2":"file"},assetNames:"fonts/[name]-[hash]",define:{"process.env.NEXT_PUBLIC_OBSERVATORY_ASSET_BASE":"undefined","process.env.NEXT_PUBLIC_OBSERVATORY_IR_BASE":"undefined","process.env.NODE_ENV":JSON.stringify("production")},plugins:[{name:"standalone-next-adapters",setup(build){build.onResolve({filter:/^next\/(link|image)$/},a=>({path:path.join(repo,"tools/observatory-mobile/compat-"+a.path.split("/")[1]+".tsx")}));}}]}}
+export async function copySharedUi(repo,target){await mkdir(path.join(target,"brand"),{recursive:true});await copyFile(path.join(repo,"public/brand/wss-logo.png"),path.join(target,"brand/wss-logo.png"));await copyFile(path.join(repo,"tools/observatory-mobile/shared.html"),path.join(target,"index.html"))}

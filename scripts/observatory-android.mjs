@@ -3,6 +3,7 @@ import {createRequire} from "node:module";
 import {spawnSync} from "node:child_process";
 import {readFile,writeFile,copyFile,mkdir,rm,rename,stat,access} from "node:fs/promises";
 import {createHash} from "node:crypto";
+import {sharedUiOptions,copySharedUi} from "./observatory-shared-ui.mjs";
 import path from "node:path";
 const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace");
 const apk=process.argv.includes("--apk"),packOnly=process.argv.includes("--pack-only");
@@ -33,14 +34,15 @@ if(!packOnly){
  // Lock dependencies in the isolated workspace; root lockfile stays untouched.
  if(current===desired&&await exists(path.join(workspace,"package-lock.json")))run(npm,["ci","--no-audit","--no-fund"],workspace);else run(npm,["install","--no-audit","--no-fund"],workspace);
 }
-await build({entryPoints:[path.join(repo,packOnly?"tools/observatory-mobile/main.ts":"tools/observatory-native/entry.mjs")],bundle:true,platform:"browser",format:"esm",target:"es2020",outfile:path.join(temp,"main.js"),tsconfig:path.join(repo,"tsconfig.json"),nodePaths:[path.join(workspace,"node_modules")],logLevel:"info"});
-for(const name of ["index.html","style.css"])await copyFile(path.join(repo,"tools/observatory-mobile",name),path.join(temp,name));
+await build({entryPoints:[path.join(repo,packOnly?"tools/observatory-mobile/shared.tsx":"tools/observatory-native/entry.mjs")],bundle:true,platform:"browser",format:"esm",target:"es2020",outfile:path.join(temp,"main.js"),tsconfig:path.join(repo,"tsconfig.json"),nodePaths:[path.join(workspace,"node_modules")],...sharedUiOptions(repo),logLevel:"info"});
+await copySharedUi(repo,temp);
 await rm(target,{recursive:true,force:true});await rename(temp,target);
 console.log("[WSS Android] Local assets:",release.files.length,"files,",Math.round(release.totalBytes/1048576),"MiB,",release.release);
 if(packOnly){console.log("Web package prepared; no Android runtime or APK built:",target);process.exit(0)}
 const cap=path.join(workspace,"node_modules/@capacitor/cli/bin/capacitor");
 const android=path.join(workspace,"android");
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 2").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.12.1"');await writeFile(gradle,gradleText);
 const mf=path.join(android,"app/src/main/AndroidManifest.xml");
 let xml=await readFile(mf,"utf8");
 for(const permission of ["android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}

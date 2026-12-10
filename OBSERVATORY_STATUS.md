@@ -83,3 +83,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Alpha.11: independent touch-first mobile browser shell, port 3002, shared engine, GPS on demand/manual location, search, time, settings and picking, touch tests. Native wrappers/offline/real-device validation remain pending. No production changes.
 
 - Alpha.12: standalone browser mobile confirmed by user. Isolated Capacitor 8 Android project generator, verified local asset packaging, native location and lifecycle bridge, optional Gradle debug APK command. No APK actually built yet; requires SDK/JDK and real Android verification. No production changes.
+
+- ALPHA.12 user reported APK installed and working. ALPHA.12.1 switches standalone and Android to shared real Planetarium3D React UI/CSS, logo/startup, local fonts, native GPS and lifecycle; increments Android versionCode 2. Build and device review pending. In-app release updater remains next task; no public update endpoint. No production deployment.
