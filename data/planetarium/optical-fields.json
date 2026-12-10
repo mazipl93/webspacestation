@@ -1,0 +1,58 @@
+[
+  {
+    "id": "m42",
+    "asset": "eso1103a",
+    "name": "M42 · Mgławica Oriona",
+    "ra": 83.82216666666667,
+    "dec": -5.390986111111111,
+    "width": 0.5915,
+    "height": 0.5683333333333334,
+    "northRight": 0,
+    "credit": "ESO/Igor Chekalin",
+    "source": "https://www.eso.org/public/images/eso1103a/",
+    "download": "https://cdn.eso.org/images/publicationjpg/eso1103a.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "m1",
+    "asset": "potw1523a",
+    "name": "M1 · Mgławica Kraba",
+    "ra": 83.62566666666666,
+    "dec": 22.028613888888888,
+    "width": 0.5543333333333333,
+    "height": 0.5398333333333334,
+    "northRight": 0,
+    "credit": "ESO / Manu Mejias",
+    "source": "https://www.eso.org/public/images/potw1523a/",
+    "download": "https://cdn.eso.org/images/publicationjpg/potw1523a.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "m8",
+    "asset": "eso1403a",
+    "name": "M8 · Mgławica Laguna",
+    "ra": 270.904125,
+    "dec": -24.386936111111112,
+    "width": 0.9686666666666667,
+    "height": 0.6623333333333333,
+    "northRight": 0.1,
+    "credit": "ESO/VPHAS+ team",
+    "source": "https://www.eso.org/public/images/eso1403a/",
+    "download": "https://cdn.eso.org/images/publicationjpg/eso1403a.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "m20",
+    "asset": "eso0930b",
+    "name": "M20 · Mgławica Trójlistna Koniczyna",
+    "ra": 270.5398333333334,
+    "dec": -22.929819444444444,
+    "width": 0.30050000000000004,
+    "height": 0.4048333333333333,
+    "northRight": 0.1,
+    "credit": "ESO",
+    "source": "https://www.eso.org/public/images/eso0930b/",
+    "download": "https://cdn.eso.org/images/publicationjpg/eso0930b.jpg",
+    "license": "CC BY 4.0"
+  }
+]

@@ -42,9 +42,10 @@
     "gsc:priority-urls": "tsx scripts/gsc-priority-urls.ts",
     "gsc:ping-sitemap": "tsx scripts/gsc-priority-urls.ts --ping",
     "test:platform": "node --import tsx --test lib/atlas/observation-config.test.ts lib/ui/color-mode.test.ts lib/aurora/solar-activity.test.ts lib/ops/observation-weather.test.ts lib/ops/iss-track-projection.test.ts lib/seo/sitemap-builders.test.ts lib/astronomy/sky-engine.test.ts lib/planetarium/geometry.test.ts lib/planetarium/star-transform.test.ts lib/planetarium/sky-appearance.test.ts lib/planetarium/clock.test.ts lib/planetarium/bodies.test.ts lib/planetarium/jupiter-moons.test.ts lib/planetarium/star-catalogue.test.ts lib/planetarium/constellations.test.ts lib/planetarium/messier.test.ts lib/planetarium/catalogue-star.test.ts lib/planetarium/object-info.test.ts lib/planetarium/survey.test.ts lib/planetarium/hips-geometry.test.ts",
-    "prebuild": "node scripts/prepare-planetarium-photos.mjs && node scripts/prepare-hyg-metadata.mjs && node scripts/prepare-visual-survey.mjs",
+    "prebuild": "node scripts/prepare-planetarium-photos.mjs && node scripts/prepare-hyg-metadata.mjs && node scripts/prepare-visual-survey.mjs && npm run planetarium:optical",
     "planetarium:photos": "node scripts/prepare-planetarium-photos.mjs",
-    "planetarium:survey": "node scripts/prepare-visual-survey.mjs"
+    "planetarium:survey": "node scripts/prepare-visual-survey.mjs",
+    "planetarium:optical": "node scripts/prepare-wss-optical.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

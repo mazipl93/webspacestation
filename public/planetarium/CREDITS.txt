@@ -40,3 +40,9 @@ Native HiPS tile layout: IVOA HiPS standard, https://www.ivoa.net/documents/HiPS
 1.13 supplementary HYG catalogue from the same pinned v41 CSV and CC BY-SA 4.0: retain valid 8 < V <= 12, RA degrees/Dec rounded to five decimal places, measured B-V or null, matching identifier metadata; actual count logged during generation. No simulated stars. 
 
 2.0 beta optical: Pan-STARRS1 DR1 color i/r/g HiPS (CDS), https://alasky.cds.unistra.fr/Pan-STARRS/DR1/color-i-r-g ; PS1 attribution and full acknowledgement https://outerspace.stsci.edu/spaces/PANSTARRS/overview ; data-use grant https://registry.opendata.aws/mast-panstarrs/ . Chambers et al. 2016, arXiv:1612.05560. Approx. 3/4 sky, not a visual-eyepiece simulation. CDS tile-specific terms and service availability need verification before commercial publication. No DSS2 use. Aladin UI no longer linked from main instrument.
+
+Local optical WSS pilot (CC BY 4.0; https://www.eso.org/public/copyright/). Resized WebP and feathered additive display; publisher centre, field and orientation, approximate tangent plane. Full credits:
+M42 · Mgławica Oriona: ESO/Igor Chekalin — https://www.eso.org/public/images/eso1103a/
+M1 · Mgławica Kraba: ESO / Manu Mejias — https://www.eso.org/public/images/potw1523a/
+M8 · Mgławica Laguna: ESO/VPHAS+ team — https://www.eso.org/public/images/eso1403a/
+M20 · Mgławica Trójlistna Koniczyna: ESO — https://www.eso.org/public/images/eso0930b/
