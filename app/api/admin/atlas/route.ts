@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { revalidatePath, revalidateTag } from "next/cache";
+import {ATLAS_HOME_TAG,ATLAS_LIST_TAG,atlasEntryTag} from "@/lib/cache/tags";
 import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle, canPublishArticle } from "@/lib/auth/permissions";
 import { createAtlasDrafts, reviseAtlasEntry } from "@/lib/atlas/server";
@@ -32,7 +33,11 @@ export async function POST(request: Request) {
       restoreNumber: body.restoreNumber, mayPublish, canEditOthers: mayPublish,
     });
     if (operation === "PUBLISH") {
-      revalidateTag("atlas-home");
+      revalidateTag(ATLAS_HOME_TAG);
+      revalidateTag(ATLAS_LIST_TAG);
+      revalidateTag(atlasEntryTag(saved.slug));
+      revalidatePath("/atlas/[category]/[slug]", "page");
+      revalidatePath("/atlas-kosmosu/[group]", "page");
       revalidatePath("/");
       revalidatePath("/atlas");
     }

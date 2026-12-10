@@ -20,3 +20,8 @@ export function articleTag(slug: string): string {
 export function categoryTag(categorySlug: string): string {
   return `category:${categorySlug}`;
 }
+
+/** Atlas public data only. Drafts must never use these caches. */
+export const ATLAS_LIST_TAG="atlas-list";
+export const ATLAS_HOME_TAG="atlas-home";
+export function atlasEntryTag(slug:string):string{return "atlas-entry:"+slug;}

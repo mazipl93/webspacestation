@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { prisma } from "@/lib/prisma";
+import {publishedAtlasEntry} from "@/lib/atlas/public-cache";
 import AtlasPhoto from "@/components/atlas/AtlasPhoto";
 import AtlasScale from "@/components/atlas/AtlasScale";
 import AtlasObservation from "@/components/atlas/AtlasObservation";
@@ -16,17 +16,14 @@ import {atlasHeroImage} from "@/lib/atlas/hero-image";
 import { atlasChapters } from "@/lib/atlas/chapters";
 import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import css from "@/components/atlas/AtlasExperience.module.css";
-import { ATLAS_CATEGORIES, parseAtlasDraft } from "@/lib/atlas/editorial";
+import { ATLAS_CATEGORIES } from "@/lib/atlas/editorial";
 
 export const dynamic = "force-dynamic";
 type Props = {params: Promise<{category:string; slug:string}>};
 
-const getPublished = cache(async (category: string, slug: string) => {
-  const entry = await prisma.atlasEntry.findUnique({ where: { slug }, select: {
-    category:true, publishedRevision: { select:{content:true,createdAt:true,measurements:true} },
-  }}).catch(() => null);
-  if (!entry?.publishedRevision || entry.category !== category) return null;
-  return { draft: parseAtlasDraft(entry.publishedRevision.content), revision: entry.publishedRevision };
+const getPublished = cache(async (category:string,slug:string)=>{
+ const entry=await publishedAtlasEntry(slug);
+ return entry?.category===category?entry:null;
 });
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
@@ -54,6 +51,6 @@ export default async function AtlasObjectPage({params}: Props) {
  {sky&&<AtlasObservation target={sky} name={draft.name}/>}
  {moving&&<AtlasMovingObservation target={moving} name={draft.name}/>}
  {trackIss&&<section id="obserwacja" className={css.section}><p className={css.kicker}>Orbita okołoziemska</p><h2>Śledź ISS na żywo</h2><p className={css.paragraph}>Stacja szybko przemieszcza się po niebie. Zamiast statycznej mapy gwiazd użyj dedykowanego narzędzia śledzenia orbity.</p><Link className={css.explore} href="/sledziss">Otwórz tracker ISS <ArrowUpRight size={18}/></Link></section>}
- <section id="zrodla" className={css.section}><p className={css.kicker}>Dokumentacja</p><h2>Źródła naukowe</h2><ul className={css.sources}>{draft.sources.map((s,i)=><li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={16}/></a></li>)}</ul><p className={css.muted}>Aktualizacja: {revision.createdAt.toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</p><Link className={css.explore} href="/atlas">Odkrywaj kolejne obiekty <ArrowUpRight size={18}/></Link></section>
+ <section id="zrodla" className={css.section}><p className={css.kicker}>Dokumentacja</p><h2>Źródła naukowe</h2><ul className={css.sources}>{draft.sources.map((s,i)=><li key={i}><a href={s.url} target="_blank" rel="noreferrer">{s.label}<ArrowUpRight size={16}/></a></li>)}</ul><p className={css.muted}>Aktualizacja: {new Date(revision.createdAt).toLocaleDateString("pl-PL",{timeZone:"Europe/Warsaw"})}</p><Link className={css.explore} href="/atlas">Odkrywaj kolejne obiekty <ArrowUpRight size={18}/></Link></section>
  </main><Footer/></>;
 }
