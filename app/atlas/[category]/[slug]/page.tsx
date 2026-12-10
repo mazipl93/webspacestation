@@ -12,6 +12,7 @@ import AtlasMovingObservation from "@/components/atlas/AtlasMovingObservation";
 
 import {effectiveObservation,effectiveCrop} from "@/lib/atlas/observation-defaults";
 import type {CSSProperties} from "react";
+import {atlasHeroImage} from "@/lib/atlas/hero-image";
 import { atlasChapters } from "@/lib/atlas/chapters";
 import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import css from "@/components/atlas/AtlasExperience.module.css";
@@ -38,7 +39,7 @@ export default async function AtlasObjectPage({params}: Props) {
  const {category,slug}=await params;const found=await getPublished(category,slug);if(!found)notFound();
  const {draft,revision}=found;const chapters=atlasChapters(draft);const config=effectiveObservation(draft);const sky=config.kind==="fixed"?{...config,slug}:null;const moving=config.kind==="moving"?{...config,slug}:null;const trackIss=config.kind==="iss";const crop=effectiveCrop(draft);
  const photos=[...(draft.image?[{...draft.image,title:draft.name}]:[]),...chapters.flatMap(c=>c.image?[{...c.image,title:c.title}]:[])];
- const wideM31=slug==="m31"&&draft.image?{...draft.image,url:"https://cdn.esahubble.org/archives/images/screen/heic1112f.jpg",credit:"ESA/Hubble & Digitized Sky Survey 2. Acknowledgment: Davide De Martin (ESA/Hubble)",caption:"Szerokokątne zdjęcie całej Galaktyki Andromedy z naziemnego przeglądu DSS2.",sourceUrl:"https://esahubble.org/images/heic1112f/",license:"CC BY 4.0 (ESA/Hubble)",title:draft.name}:null;
+ const cover=atlasHeroImage(slug,draft.image);const wideM31=cover&&cover.url!==draft.image?.url?{...cover,title:draft.name}:null;
  const hero=wideM31??photos[0];const heroPhotos=wideM31?[wideM31,...photos]:photos;
  const metrics=revision.measurements.filter(row=>row.value!==null);const radius=metrics.find(row=>row.parameter==="Promień średni"&&row.unit==="km")?.value;
  return <><Navbar/><main className={css.experience}>

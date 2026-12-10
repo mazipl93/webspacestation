@@ -8,6 +8,7 @@ import { ATLAS_CATEGORIES, ATLAS_LEVELS, ATLAS_REGIONS, type AtlasDraft, type At
 
 import { atlasRegion } from "@/lib/atlas/regions";
 import {effectiveObservation,effectiveCrop} from "@/lib/atlas/observation-defaults";
+import {atlasHeroPreviewUrl} from "@/lib/atlas/hero-image";
 import {ObservationFields,HeroCropFields} from "./AtlasObservationFields";
 import type {AtlasObservationConfig,HeroCrop} from "@/lib/atlas/observation-config";
 
@@ -112,7 +113,7 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
             <label className={labelClass}>Strona źródłowa<input className={inputClass} type="url" name="imageSource" defaultValue={initial?.image?.sourceUrl}/></label>
           </div>
           <label className={labelClass}>Podpis zdjęcia<textarea className={inputClass} name="imageCaption" rows={2} defaultValue={initial?.image?.caption}/></label>
-          <HeroCropFields value={heroCrop} url={imageUrl} onChange={v=>{setHeroCrop(v);setCropTouched(true)}}/>
+          <HeroCropFields value={heroCrop} url={atlasHeroPreviewUrl(initial?.slug??"",imageUrl)} onChange={v=>{setHeroCrop(v);setCropTouched(true)}}/>
         </section>
         <section className="space-y-3">
           <h2 className="text-xl font-semibold">Rozdziały i ilustracje</h2>
