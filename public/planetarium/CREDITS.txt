@@ -55,3 +55,5 @@ M78 · Mgławica refleksyjna: ESO/Igor Chekalin — https://www.eso.org/public/i
 M83 · Południowy Wiatraczek: ESO — https://www.eso.org/public/images/eso0825a/
 M104 · Galaktyka Sombrero: ESO/IDA/Danish 1.5 m/R. Gendler and J.-E. Ovaldsen — https://www.eso.org/public/images/sombrero/
 Calibration: pyavm (MIT), Astropy (BSD), optional Astrometry.net local solve-field; these are preparation tools, no runtime external app. AVM metadata is not independent plate solving.
+
+Engine 3.0 alpha.6/7 HYG spatial pages and fixed-point binary encoding are adaptations of the same HYG v41 data; CC BY-SA 4.0 applies to the data, with exact numeric round-trip or JSON fallback. OpenNGC spatial indexing uses the existing CC BY-SA 4.0 snapshot. No new Gaia catalogue data imported.

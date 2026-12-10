@@ -65,3 +65,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.5: coordinated device resource envelopes, single primary panorama with serial fallback, lazy bounded planet maps, framebuffer adaptive scale and active-frame/CPU diagnostics. Estimated accounting, not measured VRAM; star streaming and full stress tests pending. No production deploy.
 
 - Engine alpha.6: spatial HYG deep star page generator, versioned manifest, bounded cache/queue, shared shader and per-page GPU buffers, visibility/magnitude queries, picking and release staging. Existing ~118k catalogue only; new millions not imported. Tests authored, pending Codespaces execution.
+
+- Engine alpha.7: lossless fixed-point binary HYG pages with JSON fallback and schema 1 compatibility; OpenNGC cone discovery in Help; Gaia native source-record adapter only, no import. Tests written, execution and actual binary generation pending. Next platform separation and validation.
