@@ -30,13 +30,13 @@ export function fluxClass(flux:number):string{
 }
 export function parseFlares(input:unknown):Flare[]|null{
  const data=valid(input,r=>{const time=utcTime(r.max_time),classType=str(r.max_class)||str(r.class_type);return time&&/^[ABCMX]\d+(?:\.\d+)?$/i.test(classType)?{time,classType:classType.toUpperCase(),region:id(r.active_region_num)||null}:null});
- return data?.sort((a,b)=>b.time.localeCompare(a.time)).slice(0,12)??null;
+ return data?[...new Map(data.map(f=>[f.time+":"+f.classType,f])).values()].sort((a,b)=>b.time.localeCompare(a.time)).slice(0,12):null;
 }
 export function parseRegions(input:unknown):Region[]|null{
  const data=valid(input,r=>{
-  const region=id(r.region),date=str(r.last_date).slice(0,10);
+  const region=id(r.region),date=(str(r.observed_date)||str(r.last_date)).slice(0,10);
   if(!/^\d+$/.test(region)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!utcTime(date+"T00:00:00"))return null;
-  return {id:region,date,magClass:str(r.mag_class)||null,spots:nonnegative(r.num_spots),area:nonnegative(r.area),location:str(r.location)||null};
+  return {id:region,date,magClass:str(r.mag_class)||null,spots:nonnegative(r.number_spots??r.num_spots),area:nonnegative(r.area),location:str(r.location)||null};
  });
  if(!data)return null;
  const latest=data.reduce((a,r)=>r.date>a?r.date:a,"");
