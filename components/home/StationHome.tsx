@@ -9,6 +9,7 @@ import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
 import EveningSky from "./EveningSky";
+import {OBSERVATION_CITIES as cities,type ObservationCity as City,type ObservationWeather} from "@/lib/ops/observation-weather";
 import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
 
@@ -19,8 +20,6 @@ const instruments = [
   { title: "Zorza polarna", detail: "Sprawdź aktywność", href: "/zorza", photo: "/images/ops-pads/aurora.jpg", Icon: Radio },
   { title: "Starty rakiet", detail: "Zobacz harmonogram", href: "/starty", photo: "/images/ops-pads/cape-slc-40.png", Icon: Rocket },
 ];
-const cities = { "Gdańsk": [54.35,18.65], "Warszawa": [52.23,21.01], "Kraków": [50.06,19.94], "Wrocław": [51.11,17.04], "Poznań": [52.41,16.93], "Białystok": [53.13,23.17] };
-type City = keyof typeof cities;
 
 function SkyPlanner() {
   const [city,setCity] = useState<City>("Gdańsk");
@@ -30,17 +29,10 @@ function SkyPlanner() {
     setBusy(true);
     setReport("");
     try {
-      const [lat,lon] = cities[city];
-      const url = new URL("https://api.open-meteo.com/v1/forecast");
-      url.search = new URLSearchParams({ latitude:String(lat), longitude:String(lon), daily:"sunset", hourly:"cloud_cover", timezone:"Europe/Warsaw", forecast_days:"1" }).toString();
-      const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      const sunset = data.daily?.sunset?.[0];
-      if (typeof sunset !== "string") throw new Error();
-      const hour = data.hourly.time.indexOf(sunset.slice(0,10) + "T21:00");
-      const clouds = data.hourly.cloud_cover[hour];
-      setReport("Zachód Słońca " + sunset.slice(11,16) + (typeof clouds === "number" ? " · Zachmurzenie o 21:00: " + clouds + "%" : "") + " · Open-Meteo");
+      const response=await fetch("/api/ops/observation-weather?"+new URLSearchParams({city}),{signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error();
+      const data=await response.json() as ObservationWeather;
+      setReport("Zachód Słońca "+data.sunset+(data.eveningCloud!==null?" · Zachmurzenie o 21:00: "+data.eveningCloud+"%":" · Brak prognozy zachmurzenia")+" · "+data.day+" · Open-Meteo");
     } catch { setReport("Prognoza chwilowo niedostępna. Spróbuj ponownie."); }
     finally { setBusy(false); }
   }

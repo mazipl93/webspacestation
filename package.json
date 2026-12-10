@@ -40,7 +40,8 @@
     "publish:scheduled": "tsx scripts/publish-scheduled.ts",
     "publish:scheduled:watch": "tsx scripts/publish-scheduled-watch.ts",
     "gsc:priority-urls": "tsx scripts/gsc-priority-urls.ts",
-    "gsc:ping-sitemap": "tsx scripts/gsc-priority-urls.ts --ping"
+    "gsc:ping-sitemap": "tsx scripts/gsc-priority-urls.ts --ping",
+    "test:platform": "node --import tsx --test lib/atlas/observation-config.test.ts lib/ui/color-mode.test.ts lib/aurora/solar-activity.test.ts lib/ops/observation-weather.test.ts lib/ops/iss-track-projection.test.ts lib/seo/sitemap-builders.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

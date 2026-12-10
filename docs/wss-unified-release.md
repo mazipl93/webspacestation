@@ -38,3 +38,6 @@ Verified live NOAA payload schemas from isolated sandbox: all four feeds returne
 
 ## Homepage deduplication
 Removed hidden legacy HomepageOpsStrip from homepage render tree and import. New instrument links and SkyPlanner remain. A single editorial section features newest article once, then a deduplicated chronological list with filters and show-more; no second feed. Legacy module kept pending dependency audit. No hidden 3D teaser is mounted on homepage.
+
+## Batched performance update
+StationHome now reads only the existing bounded article pool, not legacy CMS hero/week-topic queries. ISS page and API share a 15-second server cache; new 2D clients request only ground-track arrays, while the old default API shape remains for compatibility. Homepage and aurora share one allowlisted city-weather endpoint, cached 10 minutes, with unknown measurements as null and source date. Gaia/Horizons distinguish database failure (503) from unknown/disabled targets (404), both no-store. Added test:platform entrypoint for targeted regression tests. No DB migration, dependency deletion or production changes. Cross-instance JPL rate limiting, full browser audits and CMS migration remain pending.

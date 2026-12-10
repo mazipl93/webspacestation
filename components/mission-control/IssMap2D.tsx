@@ -2,11 +2,11 @@
 import {useEffect,useRef,useState} from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import type {IssLiveTrack} from "@/lib/ops/iss-orbit-geo";
+import type {IssTrack2D} from "@/lib/ops/iss-orbit-geo";
 import type {OpsMapPin} from "@/lib/ops/types";
 import css from "./IssDesk.module.css";
 type Observer={lat:number;lon:number;name:string};
-export default function IssMap2D({track,observer,pins}:{track:IssLiveTrack|null;observer:Observer;pins:OpsMapPin[]}){
+export default function IssMap2D({track,observer,pins}:{track:IssTrack2D|null;observer:Observer;pins:OpsMapPin[]}){
  const host=useRef<HTMLDivElement>(null),shell=useRef<HTMLDivElement>(null),map=useRef<L.Map|null>(null),orbit=useRef<L.LayerGroup|null>(null),sites=useRef<L.LayerGroup|null>(null),followRef=useRef(true);
  const [ready,setReady]=useState(false),[follow,setFollow]=useState(true),[showSites,setShowSites]=useState(false),[showRange,setShowRange]=useState(true),[expanded,setExpanded]=useState(false);
  const iss=track?.iss;

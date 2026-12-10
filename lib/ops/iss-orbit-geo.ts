@@ -133,3 +133,7 @@ export function finalizeOrbitSegments(
   const raw = segments.length > 0 ? segments : [wrapped];
   return filterRenderableOrbitSegments(raw);
 }
+
+/** Minimal public payload for Leaflet; preserve the legacy full-track contract separately. */
+export type IssTrack2D=Pick<IssLiveTrack,"iss"|"orbitPast"|"orbitFuture">;
+export function projectIssTrack2D(track:IssLiveTrack):IssTrack2D{return {iss:track.iss,orbitPast:track.orbitPast,orbitFuture:track.orbitFuture}}

@@ -5,7 +5,7 @@ import Footer from "@/components/layout/Footer";
 import StationHome from "@/components/home/StationHome";
 import { getHomepageAtlasObjects } from "@/lib/atlas/homepage";
 import type { NewsArticle } from "@/types";
-import { loadHomepageContent } from "@/lib/home/homepage-content";
+import { loadStationHomepageArticles } from "@/lib/home/homepage-content";
 import { getSiteUrl } from "@/lib/site-url";
 import { getPageKeywords } from "@/lib/seo/page-og-registry";
 import { getPageOgImageForPath } from "@/lib/seo/site-og";
@@ -57,7 +57,7 @@ function card({ title, slug, image, category, publishedAt }: NewsArticle) {
 export default async function HomePage() {
   // Preview is an editorial test environment: read published Atlas entries at request time.
   if (process.env.VERCEL_ENV === "preview") await connection();
-  const [{ allPublished }, atlasObjects] = await Promise.all([loadHomepageContent(), getHomepageAtlasObjects()]);
+  const [allPublished, atlasObjects] = await Promise.all([loadStationHomepageArticles(), getHomepageAtlasObjects()]);
   return (
     <>
       <Navbar home />

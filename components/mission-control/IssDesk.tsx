@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {ArrowUpRight,LocateFixed,RefreshCw} from "lucide-react";
-import type {IssLiveTrack} from "@/lib/ops/iss-orbit-geo";
+import type {IssTrack2D} from "@/lib/ops/iss-orbit-geo";
 import type {OpsMapPin} from "@/lib/ops/types";
 import type {IssPolandPass} from "@/lib/ops/iss-poland-passes.types";
 import {formatPassWindow,formatPassDuration,formatPassSummary,formatPassPeak} from "@/lib/ops/format-iss-pass";
@@ -14,15 +14,15 @@ type Location={name:string;lat:number;lon:number};
 type PassPayload={passes:IssPolandPass[];computedAt:string;source?:string;tleAt?:string};
 const number=(n:number|undefined,d=0)=>n!==undefined&&Number.isFinite(n)?n.toLocaleString("pl-PL",{maximumFractionDigits:d}):"—";
 const time=(s:number)=>new Intl.DateTimeFormat("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit",second:"2-digit",day:"numeric",month:"short"}).format(new Date(s*1000));
-function useTrack(initial:IssLiveTrack|null,enabled:boolean){
+function useTrack(initial:IssTrack2D|null,enabled:boolean){
  const [track,setTrack]=useState(initial),[failed,setFailed]=useState(false);
  useEffect(()=>{if(!enabled)return;let disposed=false;let active:AbortController|null=null;let timer:ReturnType<typeof setTimeout>;
- async function refresh(){if(disposed||document.hidden||active)return;clearTimeout(timer);const ctl=new AbortController();active=ctl;const timeout=setTimeout(()=>ctl.abort(),12000);try{const res=await fetch("/api/ops/iss-track",{signal:ctl.signal});if(!res.ok)throw Error();const v=await res.json() as IssLiveTrack;if(!v.iss||!Number.isFinite(v.iss.timestamp)||!Array.isArray(v.orbitPast)||!Array.isArray(v.orbitFuture))throw Error();if(!disposed){setTrack(v);setFailed(false)}}catch{if(!disposed)setFailed(true)}finally{clearTimeout(timeout);active=null;if(!disposed&&!document.hidden)timer=setTimeout(refresh,20000)}}
+ async function refresh(){if(disposed||document.hidden||active)return;clearTimeout(timer);const ctl=new AbortController();active=ctl;const timeout=setTimeout(()=>ctl.abort(),12000);try{const res=await fetch("/api/ops/iss-track?view=2d",{signal:ctl.signal});if(!res.ok)throw Error();const v=await res.json() as IssTrack2D;if(!v.iss||!Number.isFinite(v.iss.timestamp)||!Array.isArray(v.orbitPast)||!Array.isArray(v.orbitFuture))throw Error();if(!disposed){setTrack(v);setFailed(false)}}catch{if(!disposed&&!document.hidden)setFailed(true)}finally{clearTimeout(timeout);active=null;if(!disposed&&!document.hidden)timer=setTimeout(refresh,20000)}}
  const visibility=()=>{clearTimeout(timer);if(!document.hidden)void refresh();else active?.abort()};
  void refresh();document.addEventListener("visibilitychange",visibility);return()=>{disposed=true;clearTimeout(timer);active?.abort();document.removeEventListener("visibilitychange",visibility)}
  },[enabled]);return {track,failed};
 }
-export default function IssDesk({initialTrack,pins}:{initialTrack:IssLiveTrack|null;pins:OpsMapPin[]}){
+export default function IssDesk({initialTrack,pins}:{initialTrack:IssTrack2D|null;pins:OpsMapPin[]}){
  const [location,setLocation]=useState<Location>(cities[0]),[payload,setPayload]=useState<PassPayload|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(""),[gpsError,setGpsError]=useState(""),[refresh,setRefresh]=useState(0),[lat,setLat]=useState(""),[lon,setLon]=useState("");
  const {track,failed}=useTrack(initialTrack,true);
  useEffect(()=>{const ctl=new AbortController();setPayload(null);setBusy(true);setError("");const timeout=setTimeout(()=>ctl.abort(),20000);const q=new URLSearchParams({limit:"10"});if(location.name!==cities[0].name){q.set("lat",location.lat.toFixed(2));q.set("lon",location.lon.toFixed(2))}

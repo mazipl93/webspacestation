@@ -109,3 +109,10 @@ export async function loadHomepageContent(): Promise<HomepageContent> {
     ),
   };
 }
+
+/** The new StationHome needs only the chronological editorial pool. Legacy derived sections remain available to their own consumers. */
+export async function loadStationHomepageArticles():Promise<NewsArticle[]> {
+ const published=await getHomepageArticles(HOMEPAGE_POOL_LIMIT);
+ if(process.env.VERCEL_ENV==="preview"&&!process.env.DATABASE_URL&&published.length===0)return (await import("./preview-articles")).default;
+ return published;
+}

@@ -3,8 +3,9 @@ import {publishedObservation} from "@/lib/atlas/observation-server";
 export const runtime="nodejs";
 export const maxDuration=20;
 export async function GET(request:Request){
- const target=await publishedObservation(new URL(request.url).searchParams.get("slug")??"").catch(()=>null);
- if(target?.kind!=="moving")return NextResponse.json({error:"Unknown target"},{status:404});
+ let target:Awaited<ReturnType<typeof publishedObservation>>;
+ try{target=await publishedObservation(new URL(request.url).searchParams.get("slug")??"")}catch{return NextResponse.json({error:"Atlas temporarily unavailable"},{status:503,headers:{"Cache-Control":"no-store"}})}
+ if(target?.kind!=="moving")return NextResponse.json({error:"Unknown target"},{status:404,headers:{"Cache-Control":"no-store"}});
  // One sample per 5-minute UTC bucket. Coordinates are astrometric ICRF, Earth centre.
  const epoch=new Date(Math.floor(Date.now()/300000)*300000);
  const stamp=epoch.toISOString().slice(0,16).replace("T"," ");
