@@ -49,3 +49,23 @@ async function land(){
 }
 const results=await Promise.allSettled([sky(),land()]);
 for(const r of results)if(r.status==="rejected"){console.warn("[planetarium] new visual asset unavailable:",r.reason.message);if(process.env.WSS_REQUIRE_VISUALS==="1")process.exitCode=1}
+
+// Additional planetary maps from the official Solar System Scope CC BY 4.0 download page.
+// Venus uses the cloud-top map, not the invisible radar surface. These are illustrative
+// static maps, not current observations. Validate format/dimensions before storing.
+const bodyDir=path.resolve("public/planetarium/textures");
+await mkdir(bodyDir,{recursive:true});
+const bodyMaps={mercury:"2k_mercury.jpg",venus:"2k_venus_atmosphere.jpg",uranus:"2k_uranus.jpg",neptune:"2k_neptune.jpg",sun:"2k_sun.jpg"};
+await Promise.allSettled(Object.entries(bodyMaps).map(async ([name,file])=>{
+ try{
+  const response=await fetch("https://www.solarsystemscope.com/textures/download/"+file,{signal:AbortSignal.timeout(45000)});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  const bytes=Buffer.from(await response.arrayBuffer());
+  if(bytes.length>8000000)throw Error("Unexpected image size");
+  const info=await sharp(bytes).metadata();
+  if(info.format!=="jpeg"||info.width!==2048||info.height!==1024)throw Error("Unexpected image dimensions");
+  const destination=path.join(bodyDir,name+".jpg");
+  await writeFile(destination+".tmp",bytes);await rename(destination+".tmp",destination);
+  console.log("[planetarium] planet map "+name+" "+bytes.length+" bytes");
+ }catch(error){console.warn("[planetarium] planet map unavailable: "+name+": "+error.message);if(process.env.WSS_REQUIRE_VISUALS==="1")process.exitCode=1}
+}));
