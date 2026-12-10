@@ -63,3 +63,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - Engine alpha.4: runtime external optical catalogue with schema validation, receipt hash binding and bundled fallback, deterministic release preparation and strict staging, local/remote SHA-256 verification; no R2 upload or execution in Codespaces. Next shared GPU budgeting and performance instrumentation.
 
 - Engine alpha.5: coordinated device resource envelopes, single primary panorama with serial fallback, lazy bounded planet maps, framebuffer adaptive scale and active-frame/CPU diagnostics. Estimated accounting, not measured VRAM; star streaming and full stress tests pending. No production deploy.
+
+- Engine alpha.6: spatial HYG deep star page generator, versioned manifest, bounded cache/queue, shared shader and per-page GPU buffers, visibility/magnitude queries, picking and release staging. Existing ~118k catalogue only; new millions not imported. Tests authored, pending Codespaces execution.

@@ -31,6 +31,7 @@ for(const f of source){
  }catch(e){problems.push(f.id+": "+e.message)}
 }
 for(const dir of ["sky","textures"]){try{for(const entry of await readdir(path.join(root,dir),{withFileTypes:true}))if(entry.isFile()&&/\.(webp|jpg|jpeg|png)$/i.test(entry.name))keys.add(dir+"/"+entry.name)}catch(e){problems.push(dir+": "+e.message)}}
+try{const m=await json("stars/index.json");if(m.schema!==1||! /^[a-f0-9]{64}$/.test(m.revision)||!Array.isArray(m.pages)||!m.pages.length)throw Error("Invalid star manifest");const pages=[];let count=0;for(const p of m.pages){if(!Number.isInteger(p.band)||p.band<0||p.band>17||!Number.isInteger(p.sector)||p.sector<0||p.sector>35||!Number.isInteger(p.part)||p.part<0||!Number.isInteger(p.count)||p.count<1||p.count>2048||! /^[a-f0-9]{64}$/.test(p.sha256))throw Error("Invalid star page");const key="stars/"+m.revision+"/"+p.band+"-"+p.sector+"-"+p.part+".json";if(sha(await readFile(path.join(root,key)))!==p.sha256)throw Error("Star page digest "+key);pages.push(key);count+=p.count}if(count!==m.count||new Set(pages).size!==pages.length)throw Error("Invalid star totals");keys.add("stars/index.json");for(const key of pages)keys.add(key)}catch(e){if(strict)problems.push("Star streaming: "+e.message)}
 for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
 for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
