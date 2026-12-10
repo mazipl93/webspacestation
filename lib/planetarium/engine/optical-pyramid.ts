@@ -28,12 +28,14 @@ export function meshDirection(field:OpticalField,cal:PlateCalibration|null,u:num
  const raw=[0,1,2].map(k=>p.reduce((sum,[vec,w])=>sum+vec[k]*w,0));const n=Math.hypot(...raw);return raw.map(x=>x/n) as Vec3;
 }
 const angle=(a:Vec3,b:Vec3)=>Math.acos(Math.max(-1,Math.min(1,a.reduce((s,n,i)=>s+n*b[i],0))));
-export function visibleTiles(field:OpticalField,cal:PlateCalibration|null,level:PyramidLevel,forward:Vec3,cone:number){
+export function tileBounds(field:OpticalField,cal:PlateCalibration|null,level:PyramidLevel){
  return tileRects(level).map(rect=>{
   const center=meshDirection(field,cal,(rect.u0+rect.u1)/2,(rect.v0+rect.v1)/2);
   // Sample boundary and interior grid conservatively; the photo mesh is piecewise planar.
   let radius=0;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)radius=Math.max(radius,angle(center,meshDirection(field,cal,rect.u0+(rect.u1-rect.u0)*i/4,rect.v0+(rect.v1-rect.v0)*j/4)));
-  return {rect,distance:angle(center,forward),radius:radius*1.08+1e-6};
- }).filter(t=>t.distance<=cone+t.radius).sort((a,b)=>a.distance-b.distance);
+  return {rect,center,radius:radius*1.08+1e-6};
+ });
 }
+export function queryTileBounds(bounds:ReturnType<typeof tileBounds>,forward:Vec3,cone:number){return bounds.map(t=>({rect:t.rect,radius:t.radius,distance:angle(t.center,forward)})).filter(t=>t.distance<=cone+t.radius).sort((a,b)=>a.distance-b.distance)}
+export function visibleTiles(field:OpticalField,cal:PlateCalibration|null,level:PyramidLevel,forward:Vec3,cone:number){return queryTileBounds(tileBounds(field,cal,level),forward,cone)}
 export function tileAssetKey(id:string,p:Pyramid,level:PyramidLevel,rect:TileRect){return "optical/"+id+"/tiles/"+p.sha256.slice(0,16)+"/"+level.size+"/"+rect.x+"-"+rect.y+".webp"}
