@@ -3,8 +3,9 @@ import {direction,RAD,wrap} from "./geometry";
 import type {Vec3} from "./star-transform";
 
 export type SurveyTarget={name:string;ra:number;dec:number;fov:number;href?:string};
-export type SurveyId="2mass"|"wise";
+export type SurveyId="2mass"|"wise"|"optical";
 export const SURVEYS={
+ optical:{name:"Pan-STARRS1 DR1 · optyczny i/r/g",url:"https://alasky.cds.unistra.fr/Pan-STARRS/DR1/color-i-r-g",resolution:"Zależna od poziomu HiPS i pokrycia",credit:"PS1 Surveys / University of Hawaiʻi / MAST-STScI; HiPS: CDS"},
  "2mass":{name:"2MASS · bliska podczerwień",url:"https://irsa.ipac.caltech.edu/data/hips/CDS/2MASS/Color",resolution:"0,805″/piksel (skala najwyższego poziomu)",credit:"2MASS / UMass / IPAC-Caltech / NASA / NSF; HiPS: CDS"},
  wise:{name:"AllWISE · podczerwień",url:"https://skies.esac.esa.int/AllWISEColor",resolution:"1,61″/piksel (skala najwyższego poziomu)",credit:"WISE / UCLA / JPL-Caltech / NASA; HiPS: CDS, mirror ESA"}
 } as const;
@@ -23,4 +24,10 @@ export function searchNgc(rows:NgcEntry[],q:string):NgcEntry[]{
  const n=q.toUpperCase().replace(/\s/g,"").replace(/^(NGC|IC)0+(?=\d)/,"$1");if(n.length<3)return [];
  const exact=rows.filter(r=>r.id.replace(/\s/g,"").toUpperCase()===n);
  return exact.length?exact.slice(0,20):rows.filter(r=>r.id.replace(/\s/g,"").toUpperCase().startsWith(n)||r.name.toUpperCase().includes(q.toUpperCase())).slice(0,20);
+}
+
+/** Keep simulation mode independent of archived IR. Optical zoom is optional and night-only. */
+export function activeSurvey(ir:boolean,optical:boolean,fov:number,sunAlt:number,atmosphere:boolean,dec:number):SurveyId|null{
+ if(ir)return "2mass";
+ return optical&&fov<=8&&(!atmosphere||sunAlt<=-12)&&dec>=-29?"optical":null;
 }

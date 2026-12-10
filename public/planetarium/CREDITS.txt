@@ -38,3 +38,5 @@ OpenNGC local snapshot: source blob dd6ee59f1520e1afa30658297429cb2e7e095ede, 12
 Native HiPS tile layout: IVOA HiPS standard, https://www.ivoa.net/documents/HiPS/20170519/ ; HEALPix geometry, Górski et al. 2005, doi:10.1086/427976. Survey data and provenance as above. Native rendering is experimental until orientation, tile coverage and CORS are browser-tested.
 
 1.13 supplementary HYG catalogue from the same pinned v41 CSV and CC BY-SA 4.0: retain valid 8 < V <= 12, RA degrees/Dec rounded to five decimal places, measured B-V or null, matching identifier metadata; actual count logged during generation. No simulated stars. 
+
+2.0 beta optical: Pan-STARRS1 DR1 color i/r/g HiPS (CDS), https://alasky.cds.unistra.fr/Pan-STARRS/DR1/color-i-r-g ; PS1 attribution and full acknowledgement https://outerspace.stsci.edu/spaces/PANSTARRS/overview ; data-use grant https://registry.opendata.aws/mast-panstarrs/ . Chambers et al. 2016, arXiv:1612.05560. Approx. 3/4 sky, not a visual-eyepiece simulation. CDS tile-specific terms and service availability need verification before commercial publication. No DSS2 use. Aladin UI no longer linked from main instrument.

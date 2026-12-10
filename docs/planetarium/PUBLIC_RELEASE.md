@@ -9,3 +9,6 @@ Working branch: experiment/observatory-2. Do not merge to main or bypass the pro
 5. Public release: prefer the existing production /planetarium route after code review or an isolated observatory-only deployment on a dedicated hostname. Keep CMS and all previews protected; never disable authentication project-wide just to share a planetarium link. Audit public API response data and rate limits. Test as a logged-out user. Confirm custom domain DNS and ownership before configuring.
 6. No paid plan upgrade or billing change without owner's explicit authorization. Vercel quota is a deployment constraint, not a reason to silently change providers.
 7. Record final commit, tested devices, preview URL and explicit production approval.
+
+## Codespaces beta sharing
+GitHub port visibility can be changed to Public, but this exposes every route on the forwarded service. Keep the existing port 3000 private until a clean build and security review. Do not publish a development server containing production credentials. Prefer a separately deployed public planetarium route with protected CMS, or an isolated secret-free preview. See https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace . Codespaces stops when idle and public visibility is not permanent hosting.

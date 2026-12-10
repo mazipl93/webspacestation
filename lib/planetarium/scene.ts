@@ -2,7 +2,7 @@ import * as THREE from "three";
 import {starColor} from "./catalogue-star";
 import {BodyRenderer} from "./body-render";
 import {HipsLayer} from "./hips-layer";
-import type {SurveyId} from "./survey";
+import {activeSurvey} from "./survey";
 import type {BodyDisc} from "./bodies";
 import {horizonBasis,catalogueDirection,type Vec3} from "./star-transform";
 import {DEFAULT_BRIGHTNESS,clampBrightness,galacticDirections,DEFAULT_BORTLE,pollutionStrength,lunarGlow,environmentalMagnitude} from "./sky-appearance";
@@ -136,7 +136,7 @@ void main(){vec2 p=(gl_PointCoord-.5)*vSize;
 export class SkyScene{
  readonly renderer:THREE.WebGLRenderer;readonly camera=new THREE.PerspectiveCamera(65,1,.1,1200);readonly scene=new THREE.Scene();
  private sky:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>;
- private hips:HipsLayer;
+ private hips:HipsLayer;private infrared=false;private opticalDetail=true;
  private stars:THREE.Points<THREE.BufferGeometry,THREE.ShaderMaterial>|null=null;private rows:StarRow[]=[];
  private track=new THREE.Group();private grid=new THREE.Group();private horizon:THREE.Line|null=null;private photo:THREE.CubeTexture|null=null;private detailPhoto:THREE.Texture|null=null;private landPhoto:THREE.Texture|null=null;private nasaPhoto:THREE.Texture|null=null;private maskedPhoto:THREE.Texture|null=null;private maskedGround:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>|null=null;private landMask:ImageData|null=null;private terrainMode:"natural"|"flat"="natural";private figures=new THREE.Group();private figuresOn=true;private groundVisible=true;private atmosphere=true;private pollution=pollutionStrength(DEFAULT_BORTLE);private moonGlow=0;private satellites:GalileanMoon[]=[];private path:SkyPathSample[]=[];private bodies:BodyRenderer;private discs:BodyDisc[]=[];private brightness=DEFAULT_BRIGHTNESS;private milkyWayOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private resize:ResizeObserver;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
  constructor(host:HTMLElement,projected:(p:ScreenPoint[])=>void,photoStatus?:(loaded:boolean)=>void,landStatus?:(loaded:boolean)=>void,detailStatus?:(loaded:boolean)=>void,assetStatus?:(loaded:number,total:number,done:boolean,failed:number)=>void){
@@ -169,7 +169,7 @@ export class SkyScene{
  private terrainOccludes(alt:number,az:number){if(!this.groundVisible||this.terrainMode!=="natural"||!this.landMask)return false;const m=this.landMask,u=((.5+az/360)%1+1)%1,v=Math.max(0,Math.min(.999999,.5-alt/180));return m.data[(Math.floor(v*m.height)*m.width+Math.floor(u*m.width))*4+3]>=128}
  prepareFirstFrame(){if(this.disposed)return false;this.render();this.renderer.getContext().flush();return !this.renderer.getContext().isContextLost();}
  private invalidate(){if(this.disposed||this.frame)return;this.frame=requestAnimationFrame(()=>{this.frame=0;this.render()})}
- private render(){this.camera.updateMatrixWorld();const archiveTiles=this.basis?this.hips.update(this.camera,this.basis,this.height*this.renderer.getPixelRatio()):0;if(this.stars)this.stars.visible=!this.hips.active||archiveTiles===0;this.renderer.render(this.scene,this.camera);const points:ScreenPoint[]=[];const forward=new THREE.Vector3();this.camera.getWorldDirection(forward);
+ private render(){this.camera.updateMatrixWorld();const dir=this.camera.getWorldDirection(new THREE.Vector3());const dec=this.basis?Math.asin(Math.max(-1,Math.min(1,dir.dot(new THREE.Vector3(...this.basis[2])))))*180/Math.PI:0;this.hips.setSource(activeSurvey(this.infrared,this.opticalDetail,this.pose.fov,this.sky.material.uniforms.sunAlt.value,this.atmosphere,dec));const archiveTiles=this.basis?this.hips.update(this.camera,this.basis,this.height*this.renderer.getPixelRatio()):0;if(this.stars)this.stars.visible=!this.infrared||archiveTiles===0;this.renderer.render(this.scene,this.camera);const points:ScreenPoint[]=[];const forward=new THREE.Vector3();this.camera.getWorldDirection(forward);
   const project=(id:string,name:string,kind:ScreenPoint["kind"],alt:number,az:number,mag?:number)=>{if(kind!=="compass"&&this.terrainOccludes(alt,az))return;const v=new THREE.Vector3(...direction(alt,az));if(v.dot(forward)<=0)return;v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||v.z>1)return;points.push({id,name,kind,x:(v.x+1)*this.width/2,y:(1-v.y)*this.height/2,selected:id===this.selected,mag,diameter:this.discs.find(d=>d.id===id)?.diameter??this.satellites.find(m=>m.id===id)?.diameter,below:alt<0,satellite:GALILEAN_IDS.has(id),occulted:this.satellites.find(m=>m.id===id)?.occulted})};
   for(const p of this.objects)if((!p.messier||p.id===this.selected||((!this.atmosphere||this.sky.material.uniforms.sunAlt.value< -6)&&(this.pose.fov<=25||((p.mag??99)<=6&&this.pose.fov<=70))))&&canShowAltitude(p.alt,this.groundVisible)&&(!GALILEAN_IDS.has(p.id)||((this.pose.fov<=2||p.id===this.selected)&&!this.satellites.find(m=>m.id===p.id)?.occulted)))project(p.id,p.name,p.kind,p.alt,p.az,p.mag);
   for(const [name,az] of [["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]] as const)project("direction-"+name,name,"compass",0,az);
@@ -241,7 +241,7 @@ export class SkyScene{
  private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis&&(!this.atmosphere||this.sky.material.uniforms.sunAlt.value<=-6);if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
  setFigures(on:boolean){this.figuresOn=on;this.updateFigures();this.invalidate()}
  setBrightness(v:number){this.brightness=clampBrightness(v);this.sky.material.uniforms.exposure.value=this.brightness;if(this.stars)this.stars.material.uniforms.exposure.value=this.brightness;this.invalidate()}
- setHips(source:SurveyId|null){this.hips.setSource(source);this.invalidate()}
+ setImageMode(infrared:boolean,opticalDetail:boolean){this.infrared=infrared;this.opticalDetail=opticalDetail;this.invalidate()}
  setMilkyWay(on:boolean){this.milkyWayOn=on;this.sky.material.uniforms.milkyWay.value=this.milkyWayOn?1:0;this.invalidate()}
  setGround(visible:boolean){this.groundVisible=visible;this.hips.setGround(visible);if(this.maskedGround)this.maskedGround.visible=visible&&this.terrainMode==="natural";if(this.horizon)this.horizon.visible=!visible||this.grid.visible;this.sky.material.uniforms.groundVisible.value=visible?1:0;if(this.stars)this.stars.material.uniforms.groundVisible.value=visible?1:0;const line=this.figures.children[0] as THREE.LineSegments<THREE.BufferGeometry,THREE.ShaderMaterial>;line.material.uniforms.groundVisible.value=visible?1:0;this.bodies.set(this.discs,visible);this.setPath(this.path);this.invalidate()}
  setAtmosphere(on:boolean){this.atmosphere=on;this.sky.material.uniforms.atmosphere.value=on?1:0;if(this.stars)this.stars.material.uniforms.atmosphere.value=on?1:0;this.updateStarLimit();this.updateFigures();this.invalidate()}
