@@ -27,3 +27,7 @@ See docs/planetarium/README.md for history and scientific limitations.
 
 - 1.3 READY, a445df8, https://wss-l4l4wn4ck-mazipl93s-projects.vercel.app/planetarium; Vercel verified 41,487/41,487 HYG metadata matches.
 - 1.6: object panel with catalogue IDs, search HIP/HD/HR/HYG, coordinates, distance when available, approximate rise/set, stable star tracking, scrollable panel. Build, visual and tests pending. DSO cards remain partial.
+
+- 1.6.2: READY, b968e55, https://wss-3h2ts6rx7-mazipl93s-projects.vercel.app/planetarium. User verified photographic terrain and improved sky; seam at south still visible.
+- 1.7: wrapped longitude texture gradients, additional Solar System Scope 2K maps, finer planet meshes, 0.001° telescope FOV. Build and visual confirmation pending.
+- 1.8/1.9: resource-counted startup with existing WSS mark, waits for complete catalogue/Atlas response/texture manager and first rendered frame; explicit degraded mode and retry. New WSS instrument UI using existing Oswald/Geist fonts. Build, visual/mobile and full platform test acceptance pending. Gaia 8K is finite survey resolution, not unlimited photographic zoom; 4 existing Messier photo cards only. No production changes.
