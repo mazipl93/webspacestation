@@ -8,7 +8,7 @@ import { ArrowDown, ArrowRight, ChevronRight, ScanLine, Radio, Rocket, Satellite
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
-import SkySection from "./SkySection";
+import EveningSky from "./EveningSky";
 import orbit from "./OrbitHome.module.css";
 import css from "./StationHome.module.css";
 
@@ -153,7 +153,7 @@ export default function StationHome({ articles, atlasObjects }: { articles: Stor
         </div>
         <nav className={orbit.quickLinks} aria-label="Sekcje strony"><a href="#niebo">Niebo nad Polską</a><Link href={ATLAS_PATH}>Atlas kosmosu</Link><a href="#centrum">Centrum operacyjne</a><a href="#redakcja">Artykuły</a></nav>
       </div>
-      <SkySection/>
+      <EveningSky/>
       <section id="redakcja" className={`${css.section} ${css.unifiedNews} ${orbit.anchor}`} aria-label="Artykuły i najnowsze publikacje">
         <div className={css.head}><h2>Z redakcji</h2><Link href="/aktualnosci">Archiwum <ArrowRight size={15}/></Link></div>
         <div className={css.editorialFeed}>

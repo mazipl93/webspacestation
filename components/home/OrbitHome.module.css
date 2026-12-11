@@ -491,6 +491,29 @@
   text-underline-offset: 2px;
 }
 
+.skyObservatoryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--wss-rule);
+  border-radius: var(--wss-control-radius);
+  background: #14202bd9;
+  color: inherit;
+  font-size: 13px;
+}
+
+.skyObservatoryLink:hover {
+  background: #263648;
+}
+
+.skyObservatoryLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 @media(max-width:760px) {
   .skyBackground::after {
     background: linear-gradient(180deg, #121c28df, #121c28b0 39%, #121c2826 75%, #121c285c);
