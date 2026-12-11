@@ -25,6 +25,7 @@
     "VERCEL_ENV": "preview"
   },
   "observability": {
-    "enabled": false
+    "enabled": true,
+    "head_sampling_rate": 1
   }
 }
