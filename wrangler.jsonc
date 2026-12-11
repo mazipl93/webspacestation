@@ -1,5 +1,5 @@
 {
-  "name": "webspacestation-free-staging",
+  "name": "webspacestation",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": [
@@ -15,6 +15,12 @@
   "vars": {
     "WSS_CF_STAGING": "1",
     "VERCEL_ENV": "preview"
+  },
+  "previews": {
+    "vars": {
+      "WSS_CF_STAGING": "1",
+      "VERCEL_ENV": "preview"
+    }
   },
   "observability": {
     "enabled": false

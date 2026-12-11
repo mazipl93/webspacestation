@@ -35,3 +35,7 @@ Sources: https://developers.cloudflare.com/workers/platform/limits/ ; https://op
 ## Domain cutover and rollback
 
 After the staging checks pass, record the exact web DNS records, proxy status and TTL plus the previous Vercel deployment and the last verified Cloudflare Worker version. Verify the previous host can actually serve the portal before counting on it for rollback. The current Vercel response is HTTP 402, so restoring its DNS alone would currently restore the outage. Keep the verified Cloudflare version available for application rollback. Test production canonical URLs, robots headers, sitemap, TLS, redirects and Supabase Auth callback on the proposed configuration. Obtain the owner's DNS approval, change only web records, then repeat the checks. If errors require rollback, restore the verified Worker version or restore the saved web records only after confirming the old host works. No data migration is needed for either path.
+
+## Connected Workers Builds preview
+
+The existing GitHub integration under Worker `webspacestation` tracks `migration/cloudflare-free` as its own preview. The branch build command is `WSS_CF_STAGING=1 VERCEL_ENV=preview NEXT_TELEMETRY_DISABLED=1 npm run build:cloudflare`. Its upload command is `npx wrangler preview --ignore-base-config`. Use the branch preview, because `wrangler deploy` targets the existing Worker's production environment. Initial smoke testing uses the existing public-content fallback with no database URL, production secrets or additional service bindings.
