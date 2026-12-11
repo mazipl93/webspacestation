@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+import { getOpenAIKey } from "@/lib/ai/openai-key";
 
 const SYSTEM_PROMPT =
   "Jesteś asystentem portalu astronomicznego. Przetłumacz ten alert NOAA Space Weather na zrozumiały po polsku komunikat dla pasjonatów astronomii. Zachowaj liczby i wskaźniki. Odpowiedz zwięźle, max 2 zdania.";
 
 export async function POST(req: NextRequest) {
+  const apiKey = process.env.WSS_CF_STAGING === "1" ? null : getOpenAIKey();
+  if (!apiKey) {
+    return NextResponse.json({ translation: "" }, { status: 503 });
+  }
+
   try {
     const { text, type } = (await req.json()) as { text: string; type?: string };
 
@@ -16,6 +20,7 @@ export async function POST(req: NextRequest) {
 
     const trimmed = text.slice(0, 1200);
 
+    const openai = new OpenAI({ apiKey });
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       messages: [
