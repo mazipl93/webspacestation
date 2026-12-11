@@ -87,3 +87,5 @@ See docs/planetarium/README.md for history and scientific limitations.
 - ALPHA.12 user reported APK installed and working. ALPHA.12.1 switches standalone and Android to shared real Planetarium3D React UI/CSS, logo/startup, local fonts, native GPS and lifecycle; increments Android versionCode 2. Build and device review pending. In-app release updater remains next task; no public update endpoint. No production deployment.
 
 - ALPHA.13: native-first navigation, hierarchical settings, direct object actions, search suggestions, current-time startup, full-screen control removed only from standalone; Android versionCode 3. M31 photographic field queued for next library expansion. New UI needs device validation. No production deployment.
+
+- Alpha.13.1: remove developer-facing labels/diagnostic UI and sparkle icon, main UI long-dash cleanup, second-resolution time sheet, DST checks, panel entrance animations, reduced motion; Android versionCode 4. User-facing release audit remains required; lab/tests kept internal. Build/device verification pending.
