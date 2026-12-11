@@ -13,8 +13,12 @@
     "binding": "ASSETS"
   },
   "hyperdrive": [
-    { "binding": "HYPERDRIVE", "id": "2811dceb613b48e6908d98de77e8fbad" }
-  ],
+  {
+    "binding": "HYPERDRIVE",
+    "id": "2811dceb613b48e6908d98de77e8fbad",
+    "remote": true
+  }
+],
   "vars": {
     "WSS_CF_STAGING": "1",
     "VERCEL_ENV": "preview"
