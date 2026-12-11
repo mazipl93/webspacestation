@@ -12,7 +12,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import AccountMenu from "@/components/auth/AccountMenu";
 import LogoutButton from "@/components/auth/LogoutButton";
 import WssLogo from "@/components/brand/WssLogo";
-import ColorModeButton from "./ColorModeButton";
 import Avatar from "@/components/profile/Avatar";
 import NotificationsPopover from "@/components/notifications/NotificationsPopover";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -292,7 +291,6 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
             {NAV_PRIMARY_LINKS.map(link => <Link key={link.href} aria-current={isActive(link.href) ? "page" : undefined} href={link.href} className="text-sm font-semibold text-[var(--wss-text)] hover:underline underline-offset-4">{link.label}</Link>)}
           </nav>
           <div className="ml-auto flex items-center gap-1">
-            <ColorModeButton />
             <div className="relative">
               <button
                 aria-label="Szukaj"

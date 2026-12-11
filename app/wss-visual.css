@@ -1,4 +1,5 @@
 :root {
+  color-scheme: only light;
   --wss-orbit: #101a24;
   --wss-orbit-deep: #101720;
   --wss-sky-edge: #192431;
@@ -18,6 +19,27 @@
   --wss-control-radius: 6px;
   --wss-division-space: clamp(20px, 2.4vw, 36px);
   --wss-display: var(--font-wss-control-loaded), system-ui, sans-serif;
+}
+
+.wss-listing {
+  --wss-editorial: #f8f7f3;
+  --wss-text: #20282e;
+  --wss-muted: #505b62;
+  --wss-rule: #c7c9c5;
+  --wss-accent: #375c70;
+  --color-text-primary: var(--wss-text);
+  --color-text-secondary: #394750;
+  --color-text-tertiary: var(--wss-muted);
+  --color-text-muted: var(--wss-muted);
+  --color-panel-fg: var(--wss-text);
+  --color-panel-fg-muted: var(--wss-muted);
+  --color-accent-cyan: #185675;
+  --color-space-card: #fffdf8;
+  --color-space-surface: #efede8;
+  --hairline: #26343d22;
+  --hairline-faint: #26343d18;
+  --glass-fill: #23353d0c;
+  --glass-fill-hover: #23353d19;
 }
 
 .wss-discover {

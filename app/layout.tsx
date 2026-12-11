@@ -22,8 +22,6 @@ import {
 } from "@/lib/seo/site-title";
 import "./globals.css";
 import "./wss-visual.css";
-import "./color-mode.css";
-import { COLOR_MODE_BOOTSTRAP } from "@/lib/ui/color-mode";
 import { HERO_IMAGE_PRECONNECT_ORIGINS } from "@/lib/home/hero-lcp";
 
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
@@ -108,8 +106,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [{media:"(prefers-color-scheme: light)",color:"#f5f3ee"},{media:"(prefers-color-scheme: dark)",color:"#060810"}],
-  colorScheme: "light dark",
+  themeColor: "#060810",
+  colorScheme: "only light",
   width: "device-width",
   initialScale: 1,
 };
@@ -130,10 +128,10 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable} ${WssBrandOswald.variable}`}
       data-portal-theme="slate-soft"
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{__html:COLOR_MODE_BOOTSTRAP}} />
+        {/* Remove the preference left by previous releases. */}
+        <script dangerouslySetInnerHTML={{ __html: 'try{localStorage.removeItem("wss-color-mode")}catch{}' }} />
         {HERO_IMAGE_PRECONNECT_ORIGINS.map((origin) => (
           <link
             key={origin}
