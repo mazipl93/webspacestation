@@ -30,12 +30,12 @@ export default async function DashboardPage() {
   if (!user || !canAccessCms(user.role)) redirect("/");
   const lists = await Promise.all(queues.map(queue => getQueue(queue.status)));
   return <div className="space-y-7">
-    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
+    <header className="cms-page-header flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
       <div><p className="mb-1 text-sm text-text-secondary">Redakcja WSS</p><h1 className="text-3xl font-semibold text-text-primary">Biurko redakcyjne</h1></div>
       {canCreateArticle(user.role) && <Link href="/admin/articles/new" className="rounded-lg bg-accent-blue px-5 py-3 text-sm font-semibold text-white">Nowy artykuł</Link>}
     </header>
-    <div className="grid gap-4 xl:grid-cols-3">{queues.map((queue, i) => <section key={queue.status} className="flex flex-col rounded-xl border border-hairline bg-space-surface p-5">
-      <h2 className="mb-4 text-xl font-semibold text-text-primary">{queue.title}</h2>
+    <div className="cms-queue-grid grid gap-4 xl:grid-cols-3">{queues.map((queue, i) => <section key={queue.status} className="cms-queue flex flex-col rounded-xl border border-hairline bg-space-surface p-5">
+      <div className="cms-queue-heading"><h2 className="text-xl font-semibold text-text-primary">{queue.title}</h2><span className="cms-queue-count" title="Liczba pozycji w podglądzie">{lists[i].length}{lists[i].length === 5 ? "+" : ""}</span></div>
       {lists[i].length ? <ul className="mb-5 divide-y divide-hairline">{lists[i].map(article => <li key={article.id}>
         <Link href={`/admin/articles/${article.id}/edit`} className="block py-3 hover:underline"><strong className="block break-words text-sm text-text-primary">{article.title}</strong>
         <span className="mt-1 block text-xs text-text-secondary">{article.category.name} · {formatter.format(queue.status === "SCHEDULED" && article.publishAt ? article.publishAt : article.updatedAt)}</span></Link>

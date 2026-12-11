@@ -9,6 +9,7 @@ import {
   Newspaper,
   FolderTree,
   Globe2,
+  Images,
   PlusCircle,
   ExternalLink,
   LogOut,
@@ -37,6 +38,7 @@ const NAV = [
   { href: "/admin/dashboard", label: "Biurko redakcyjne", icon: LayoutDashboard },
   { href: "/admin/articles", label: "Artykuły", icon: Newspaper },
   { href: "/admin/atlas", label: "Atlas", icon: Globe2 },
+  { href: "/admin/media", label: "Biblioteka mediów", icon: Images },
   { href: "/admin/categories", label: "Kategorie", icon: FolderTree },
   { href: "/admin/users", label: "Użytkownicy", icon: Users, adminOnly: true },
 ] as const;
@@ -72,8 +74,9 @@ function SidebarNavLink({
       href={href}
       onClick={onNavigate}
       title={collapsed ? label : undefined}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "group relative flex items-center rounded-[0.6rem] text-meta font-medium transition-colors duration-200",
+        "cms-nav-link group relative flex items-center rounded-[0.6rem] text-meta font-medium transition-colors duration-200",
         collapsed ? "justify-center px-2 py-2.5" : "gap-3 px-3 py-2",
         active
           ? "bg-white/8 text-text-primary"
@@ -127,7 +130,7 @@ export default function AdminSidebar({
     <aside
       className={cn(
         "cms-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh shrink-0 flex-col border-r border-hairline bg-space-surface shadow-[8px_0_28px_rgba(0,0,0,0.45)] transition-[width,transform] duration-300 ease-out lg:shadow-none",
-        showCollapsed ? "w-[4.5rem]" : "w-64",
+        showCollapsed ? "w-[4.5rem]" : "w-64 max-w-[88vw]",
         mobileOpen ? "translate-x-0" : "-translate-x-full",
         "lg:sticky lg:top-0 lg:translate-x-0"
       )}

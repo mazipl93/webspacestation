@@ -46,7 +46,7 @@ export default function EditorTopBar({
         : null;
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-hairline bg-space-surface/95 px-4 backdrop-blur lg:px-5">
+    <header className="cms-editor-toolbar flex min-h-14 shrink-0 items-center gap-2 border-b border-hairline bg-space-surface/95 px-3 py-2 backdrop-blur lg:px-5">
       <Link
         href="/admin/articles"
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-hairline text-text-tertiary transition-colors hover:text-text-primary"

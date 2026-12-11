@@ -80,7 +80,7 @@ export default function AtlasEditor({ initial, id, version, status, mayPublish, 
     void save(operation ?? "DRAFT", draft);
   }
 
-  return <section className="mx-auto max-w-4xl space-y-5">
+  return <section className="cms-atlas-editor mx-auto max-w-5xl space-y-5">
     <Link href="/admin/atlas" className="text-sm underline">Wróć do Atlasu</Link>
     <h1 className="text-3xl font-semibold">{initial ? initial.name : "Nowy obiekt Atlasu"}</h1>
     <form onSubmit={submit} className="space-y-5">

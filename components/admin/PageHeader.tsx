@@ -12,7 +12,7 @@ export default function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+    <header className="cms-page-header mb-7 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {overline ? (
           <p className="overline mb-2 text-text-tertiary">{overline}</p>

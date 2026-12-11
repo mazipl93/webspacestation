@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { Menu, ExternalLink } from "lucide-react";
+import Link from "next/link";
+import "./newsroom.css";
 import type { UserRole } from "@/lib/auth/permissions";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import ScheduledPublishPoller from "@/components/admin/ScheduledPublishPoller";
@@ -29,6 +31,7 @@ export default function AdminShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const pathname = usePathname();
+  const sectionName = pathname?.startsWith("/admin/articles") ? "Artykuły" : pathname?.startsWith("/admin/atlas") ? "Atlas kosmosu" : pathname?.startsWith("/admin/categories") ? "Kategorie" : pathname?.startsWith("/admin/users") ? "Użytkownicy" : pathname?.startsWith("/admin/media") ? "Biblioteka mediów" : "Biurko redakcyjne";
   const isArticleEditor =
     pathname === "/admin/articles/new" ||
     /^\/admin\/articles\/[^/]+\/edit$/.test(pathname ?? "");
@@ -96,30 +99,27 @@ export default function AdminShell({
         onCloseMobile={closeMobile}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
-        <div className="cms-mobile-topbar sticky top-0 z-30 flex items-center gap-3 border-b border-hairline bg-space-surface px-4 py-3 lg:hidden">
+      <main className="cms-workspace flex min-w-0 flex-1 flex-col">
+        <div className="cms-mobile-topbar sticky top-0 z-30 flex items-center gap-3 border-b border-hairline bg-space-surface px-4 py-3 lg:px-8">
           <button
             type="button"
             aria-label="Otwórz menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
-            className="grid h-9 w-9 place-items-center rounded-[0.55rem] border border-hairline text-text-secondary transition-colors hover:text-text-primary"
+            className="grid h-11 w-11 place-items-center rounded-[0.55rem] border border-hairline text-text-secondary transition-colors hover:text-text-primary lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-meta font-semibold text-text-primary">
-            WSS Newsroom
-          </span>
+          <div className="min-w-0 flex-1"><span className="cms-top-kicker">WSS / REDAKCJA</span><strong className="block truncate text-sm font-semibold text-text-primary">{sectionName}</strong></div>
+          <Link href="/" target="_blank" rel="noopener noreferrer" className="cms-portal-link" aria-label="Otwórz portal w nowej karcie"><ExternalLink size={16}/><span className="hidden sm:inline">Portal</span></Link>
         </div>
 
         <div
           className={cn(
-            "mx-auto w-full flex-1 transition-[max-width] duration-300 ease-out",
+            "cms-content mx-auto w-full min-w-0 flex-1",
             isArticleEditor
-              ? "max-w-none p-0"
-              : "px-6 py-8 md:px-10 md:py-10",
-            !isArticleEditor &&
-              (collapsed ? "max-w-none xl:max-w-[1600px]" : "max-w-5xl")
+              ? "cms-editor-page max-w-none p-0"
+              : "cms-page px-4 py-5 sm:px-6 lg:px-8 lg:py-9 max-w-[1680px]"
           )}
         >
           {children}

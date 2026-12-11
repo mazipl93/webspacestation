@@ -39,8 +39,8 @@ export default function ArchiveArticlesTable({
   }
 
   return (
-    <div className="card-surface overflow-hidden">
-      <table className="w-full border-collapse text-left">
+    <div className="cms-table-wrap card-surface">
+      <table className="cms-archive-table w-full border-collapse text-left">
         <thead>
           <tr className="border-b border-hairline text-text-tertiary">
             <th className="w-12 px-4 py-3">
