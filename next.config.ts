@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     // Prevent preview deployments from competing with the production domain.
-    return process.env.VERCEL_ENV === "preview" ? [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}] : [];
+    return process.env.WSS_CF_STAGING === "1" || process.env.VERCEL_ENV === "preview" ? [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}] : [];
   },
   async redirects() {
     return [
@@ -84,6 +84,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Free Workers staging: use existing source images, not a metered image service.
+    unoptimized: true,
     // Default imageSizes tops out at 384 — too small for retina card/thumb slots.
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384, 640, 828, 1080],
     remotePatterns: [
