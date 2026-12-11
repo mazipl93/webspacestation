@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
   echo "This bootstrap is for x86_64 Linux Codespaces. Use Android Studio on other platforms." >&2; exit 1
 fi
+node -e 'if(Number(process.versions.node.split(".")[0])<24){console.error("Use Node.js 24 LTS (e.g. nvm install 24 && nvm use 24) before running this bootstrap");process.exit(1)}'
 if ! command -v javac >/dev/null || ! javac -version 2>&1 | grep -q '^javac 21\.'; then
   echo "Installing JDK 21, curl and unzip in this Codespace..."
   sudo apt-get update
@@ -30,7 +31,7 @@ fi
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 echo "Read and accept the Android SDK licenses if you agree."
 "$sdk" --sdk_root="$ANDROID_HOME" --licenses
-"$sdk" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+"$sdk" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37"
 java -version
 npm run observatory:android:apk
-echo "APK is ready at tools/observatory-native/workspace/android/app/build/outputs/apk/debug/app-debug.apk"
+echo "APK is ready at tools/observatory-native/workspace-cap9/android/app/build/outputs/apk/debug/app-debug.apk"

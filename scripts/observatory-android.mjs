@@ -5,14 +5,14 @@ import {readFile,writeFile,copyFile,mkdir,rm,rename,stat,access} from "node:fs/p
 import {createHash} from "node:crypto";
 import {sharedUiOptions,copySharedUi} from "./observatory-shared-ui.mjs";
 import path from "node:path";
-const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace");
+const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace-cap9");
 const apk=process.argv.includes("--apk"),packOnly=process.argv.includes("--pack-only");
-if(Number(process.versions.node.split(".")[0])<22)throw Error("Node.js 22+ is required");
+if(Number(process.versions.node.split(".")[0])<(packOnly?22:24))throw Error(packOnly?"Node.js 22+ is required":"Capacitor 9 requires Node.js 24+");
 const exists=async p=>{try{await access(p);return true}catch{return false}};
 const win=process.platform==="win32",npm=win?"npm.cmd":"npm";
 function run(cmd,args,cwd=repo){const result=spawnSync(cmd,args,{cwd,stdio:"inherit",shell:win&&cmd.endsWith(".cmd")||win&&cmd.endsWith(".bat")});if(result.error)throw result.error;if(result.status!==0)throw Error(cmd+" exited "+result.status)}
 function javaCheck(){const r=spawnSync("java",["-version"],{encoding:"utf8"});if(r.status!==0)throw Error("JDK unavailable; use Android Studio's JDK or set JAVA_HOME/PATH");console.log(r.stderr||r.stdout)}
-if(apk){javaCheck();const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;if(!sdk||!await exists(path.join(sdk,"platforms/android-36/android.jar")))throw Error("Android SDK platform 36 is required. Install with Android Studio or sdkmanager, set ANDROID_HOME and accept SDK licenses. Run observatory:android first to prepare project.")}
+if(apk){javaCheck();const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;if(!sdk||!await exists(path.join(sdk,"platforms/android-37/android.jar")))throw Error("Android SDK platform 37 is required. Install with Android Studio or sdkmanager, set ANDROID_HOME and accept SDK licenses. Run observatory:android first to prepare project.")}
 await mkdir(workspace,{recursive:true});
 const packageFile=path.join(workspace,"package.json");
 const desired=await readFile(path.join(template,"package.template.json"),"utf8");
@@ -41,8 +41,12 @@ console.log("[WSS Android] Local assets:",release.files.length,"files,",Math.rou
 if(packOnly){console.log("Web package prepared; no Android runtime or APK built:",target);process.exit(0)}
 const cap=path.join(workspace,"node_modules/@capacitor/cli/bin/capacitor");
 const android=path.join(workspace,"android");
+// Never migrate or delete the previous Capacitor 8 workspace in place.
+if(await exists(android)){const vars=await readFile(path.join(android,"variables.gradle"),"utf8");if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Unexpected native SDK configuration; inspect this separate workspace before rebuilding")};
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 4").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.13.1"');await writeFile(gradle,gradleText);
+const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
+if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 5").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.13.2-cap9"');await writeFile(gradle,gradleText);
 const mf=path.join(android,"app/src/main/AndroidManifest.xml");
 let xml=await readFile(mf,"utf8");
 for(const permission of ["android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
@@ -50,4 +54,4 @@ await writeFile(mf,xml);
 run(process.execPath,[cap,"sync","android"],workspace);
 console.log("[WSS Android] Project:",android);
 if(apk){run(win?path.join(android,"gradlew.bat"):path.join(android,"gradlew"),["assembleDebug"],android);const file=path.join(android,"app/build/outputs/apk/debug/app-debug.apk");const info=await stat(file);const digest=createHash("sha256").update(await readFile(file)).digest("hex");console.log("[WSS Android] DEBUG APK:",file,"bytes:",info.size,"SHA256:",digest)}
-else console.log("Prepared native project. Use npm run observatory:android:apk with Android SDK 36/JDK configured, or open the Android project in Android Studio.");
+else console.log("Prepared native project. Use npm run observatory:android:apk with Android SDK 37/JDK configured, or open the Android project in Android Studio.");
