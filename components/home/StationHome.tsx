@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ATLAS_CATEGORIES, type AtlasDraft } from "@/lib/atlas/editorial";
 import { ATLAS_PATH } from "@/lib/atlas/catalog";
-import { ArrowDown, ArrowRight, ChevronRight, ScanLine, Radio, Rocket, Satellite, Pause, Play } from "lucide-react";
+import { ArrowRight, ChevronRight, ScanLine, Radio, Rocket, Satellite, Pause, Play } from "lucide-react";
 import CoverImage from "@/components/article/CoverImage";
 import { getCategoryInfo } from "@/lib/categories";
 import type { NewsArticle } from "@/types";
@@ -136,7 +136,6 @@ export default function StationHome({ articles, atlasObjects }: { articles: Stor
 
   const active = instruments[instrument];
   const [category,setCategory] = useState("all");
-  const [limit,setLimit] = useState(6);
   const date = (value:string) => new Date(value).toLocaleDateString("pl-PL",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/Warsaw"});
   const sections = Array.from(new Set(latest.map(a=>a.category)));
   const filtered = latest.filter(a=>a.slug!==story?.slug&&(category === "all" || a.category === category));
@@ -166,9 +165,9 @@ export default function StationHome({ articles, atlasObjects }: { articles: Stor
             </Link>}
           <div className={css.editorialList}>
             <div className={css.paperDigestHeader}><h3>Pozostałe publikacje</h3></div>
-            <div className={css.filters}>{["all",...sections].map(key=><button type="button" key={key} aria-pressed={key===category} onClick={()=>{setCategory(key);setLimit(6);}}>{key==="all"?"Najnowsze":getCategoryInfo(key).label}</button>)}</div>
-            {filtered.length>0?<ul className={css.editorialRows}>{filtered.slice(0,limit).map(a=><li key={a.slug}><Link href={`/aktualnosci/${a.slug}`} className={orbit.recentLink}><div className={orbit.recentThumb}><CoverImage src={a.image} fill alt="" sizes="64px" loading="lazy" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link></li>)}</ul>:<p className={css.editorialEmpty}>{story?.category===category?"Najnowszy artykuł w tym dziale jest już wyróżniony obok.":"Brak pozostałych publikacji w tym dziale."}</p>}
-            {filtered.length>limit&&<button type="button" className={css.more} onClick={()=>setLimit(n=>n+6)}>Pokaż więcej artykułów <ArrowDown size={16}/></button>}
+            <div className={css.filters}>{["all",...sections].map(key=><button type="button" key={key} aria-pressed={key===category} onClick={()=>setCategory(key)}>{key==="all"?"Najnowsze":getCategoryInfo(key).label}</button>)}</div>
+            {filtered.length>0?<ul className={css.editorialRows}>{filtered.slice(0,4).map(a=><li key={a.slug}><Link href={`/aktualnosci/${a.slug}`} className={orbit.recentLink}><div className={orbit.recentThumb}><CoverImage src={a.image} fill alt="" sizes="64px" loading="lazy" fallbackCategory={a.category} fallbackSeed={a.slug} className={css.cover}/></div><div><small>{getCategoryInfo(a.category).label} · {date(a.publishedAt)}</small><h3>{a.title}</h3></div></Link></li>)}</ul>:<p className={css.editorialEmpty}>{story?.category===category?"Najnowszy artykuł w tym dziale jest już wyróżniony obok.":"Brak pozostałych publikacji w tym dziale."}</p>}
+            <Link href="/aktualnosci" className={css.editorialArchive}>Wszystkie artykuły <ArrowRight size={16}/></Link>
           </div>
         </div>
       </section>

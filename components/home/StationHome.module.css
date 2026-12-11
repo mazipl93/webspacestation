@@ -779,3 +779,71 @@
 /* Weather is now integrated with the sky planner above, no empty third console column. */
 .station .console{grid-template-columns:minmax(190px,.75fr) minmax(0,1.65fr)}
 @media(max-width:760px){.station .console{grid-template-columns:1fr}}
+
+/* Editorial home: keep the feature and digest aligned, without an expanding list. */
+.editorialFeed {
+  align-items: stretch;
+}
+.editorialFeed > a {
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border-radius: 0;
+}
+.editorialFeed > a > div:first-child {
+  min-width: 0;
+  min-height: clamp(240px, 26vw, 360px);
+  flex: 1 0 auto;
+}
+.editorialFeed > a > div:last-child {
+  width: 100%;
+}
+.editorialFeed > a h2,
+.editorialRows li h3 {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.editorialList {
+  display: flex;
+  flex-direction: column;
+}
+.editorialRows li {
+  padding: 0;
+  min-width: 0;
+}
+.editorialRows li a {
+  border-top: 0;
+  padding: 12px 0;
+  height: auto;
+}
+.editorialRows li a > div:last-child {
+  min-width: 0;
+}
+.editorialArchive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 15px 0 0;
+  border-top: 1px solid var(--wss-paper-rule);
+  color: var(--wss-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.editorialArchive:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .editorialFeed > a > div:first-child {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    flex: none;
+    width: 100%;
+  }
+  .editorialRows li a {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}
