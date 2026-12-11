@@ -1,6 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import { getCurrentUser as getSupabaseUser } from "@/lib/auth/session";
 import {
   resolveDisplayAvatarUrl,
@@ -32,7 +32,7 @@ export async function getCurrentUser(): Promise<AppUser | null> {
   if (!rawEmail) return null;
   const email = normalizeEmail(rawEmail);
 
-  const user = await prisma.user.findUnique({
+  const user = await cmsPrisma.user.findUnique({
     where: { email },
     select: { id: true, email: true, name: true, role: true, avatarUrl: true },
   });
@@ -70,14 +70,15 @@ export async function getAuthContext({ syncProfile = true } = {}): Promise<AuthC
   }
   const email = normalizeEmail(rawEmail);
 
-  let user = await prisma.user.findUnique({
+  let user = await cmsPrisma.user.findUnique({
     where: { email },
     select: { id: true, email: true, name: true, role: true, avatarUrl: true },
   });
 
-  if (user && syncProfile) {
+  // The staging editorial role only reads identity data; no profile mirroring here.
+  if (user && syncProfile && process.env.WSS_CF_STAGING !== "1") {
     await syncAppUserFromSupabase(user.id, supaUser).catch(() => undefined);
-    user = await prisma.user.findUnique({
+    user = await cmsPrisma.user.findUnique({
       where: { email },
       select: { id: true, email: true, name: true, role: true, avatarUrl: true },
     });

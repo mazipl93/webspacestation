@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import type { ArticleStatus, Prisma } from "@prisma/client";
 import { getAuthContext } from "@/lib/auth/user";
 import { canAccessCms, canCreateArticle } from "@/lib/auth/permissions";
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 
 const queues = [
   { title: "Do sprawdzenia", status: "REVIEW", filter: "review", empty: "Brak tekstów czekających na sprawdzenie." },
@@ -14,7 +14,7 @@ const queues = [
 async function getQueue(status: ArticleStatus) {
   const scheduled = status === "SCHEDULED";
   const where: Prisma.ArticleWhereInput = { status, contentOrigin: { not: "RSS" } };
-  return prisma.article.findMany({
+  return cmsPrisma.article.findMany({
     where,
     orderBy: scheduled ? { publishAt: "asc" } : { updatedAt: "desc" },
     take: 5,
