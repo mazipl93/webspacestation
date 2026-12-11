@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, Bell, ChevronDown, Menu, X, Loader2, CornerDownLeft, LogOut, User } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, X, Loader2, CornerDownLeft, LogOut, User, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SITE_CONTAINER } from "@/lib/site-layout";
 import { matchesArticle } from "@/lib/search";
@@ -291,6 +291,17 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
             {NAV_PRIMARY_LINKS.map(link => <Link key={link.href} aria-current={isActive(link.href) ? "page" : undefined} href={link.href} className="text-sm font-semibold text-[var(--wss-text)] hover:underline underline-offset-4">{link.label}</Link>)}
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <Link
+              href="/planetarium"
+              prefetch={false}
+              className="wss-observatory-launch"
+              aria-label="Otwórz WSS Observatory"
+              title="Otwórz WSS Observatory"
+            >
+              <span className="wss-observatory-launch-orbit" aria-hidden="true" />
+              <span className="wss-observatory-launch-label">WSS Observatory</span>
+              <ArrowUpRight className="hidden size-3.5 lg:block" aria-hidden="true" />
+            </Link>
             <div className="relative">
               <button
                 aria-label="Szukaj"
