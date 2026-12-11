@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Role } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, cmsPrisma } from "@/lib/prisma";
 import { avatarFromMetadata } from "@/lib/auth/session-user";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -22,13 +22,13 @@ export type BylineAuthorCandidate = {
 
 /** CMS team members eligible as article byline (excludes portal USER / engine). */
 export async function listBylineAuthorCandidates(): Promise<BylineAuthorCandidate[]> {
-  const rows = await prisma.user.findMany({
+  const rows = await cmsPrisma.user.findMany({
     where: { role: { in: BYLINE_ROLES } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
     select: { id: true, name: true, email: true, role: true, avatarUrl: true },
   });
 
-  const supabase = createAdminClient();
+  const supabase = process.env.WSS_CF_STAGING === "1" ? null : createAdminClient();
   const avatarByEmail = new Map<string, string>();
   const nameByEmail = new Map<string, string>();
 

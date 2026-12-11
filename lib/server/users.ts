@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Role, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, cmsPrisma } from "@/lib/prisma";
 
 const userSelect = {
   id: true,
@@ -26,7 +26,7 @@ export function isAssignableRole(value: string): value is Role {
 }
 
 export function listUsers(): Promise<UserRecord[]> {
-  return prisma.user.findMany({
+  return cmsPrisma.user.findMany({
     orderBy: { createdAt: "desc" },
     select: userSelect,
   });

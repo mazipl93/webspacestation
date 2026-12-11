@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import { getAuthContext } from "@/lib/auth/user";
 import { canAccessCms, canCreateArticle } from "@/lib/auth/permissions";
 import { ATLAS_CATEGORIES } from "@/lib/atlas/editorial";
@@ -11,7 +11,7 @@ export default async function AtlasAdminPage() {
   const { user, authenticated } = await getAuthContext();
   if (!authenticated) redirect("/login");
   if (!user || !canAccessCms(user.role)) redirect("/");
-  const entries = await prisma.atlasEntry.findMany({
+  const entries = await cmsPrisma.atlasEntry.findMany({
     orderBy: [{ status: "asc" }, { updatedAt: "desc" }], take: 100,
   }).catch(() => null);
   return <section className="space-y-5">

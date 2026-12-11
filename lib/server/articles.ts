@@ -3,7 +3,7 @@ import "server-only";
 import { after } from "next/server";
 import { unstable_cache } from "next/cache";
 import { revalidatePublicArticleCaches } from "@/lib/cache/revalidate-public-articles";
-import { prisma } from "@/lib/prisma";
+import { prisma, cmsPrisma } from "@/lib/prisma";
 import { ArticleContentOrigin, ArticleStatus, Prisma, Role } from "@prisma/client";
 import type {
   ArticleCreateInput,
@@ -963,7 +963,7 @@ export async function getArticlesForAdmin(
   }
   if (query.search) where.title = { contains: query.search, mode: "insensitive" };
   if (query.authorId) where.authorId = query.authorId;
-  return prisma.article.findMany({
+  return cmsPrisma.article.findMany({
     where,
     orderBy: [{ [query.sort ?? "updatedAt"]: query.direction ?? "desc" }, { id: "desc" }],
     take: query.take ?? 100,
@@ -982,7 +982,7 @@ export async function getArticlesForAdmin(
 export function getArticleById(
   id: string
 ): Promise<ArticleWithRelations | null> {
-  return prisma.article.findUnique({
+  return cmsPrisma.article.findUnique({
     where: { id },
     select: articleSelect,
   });
@@ -1001,12 +1001,12 @@ export interface ArticleStats {
 /** Aggregate counts for the dashboard (single groupBy — avoids pool exhaustion). */
 export async function getArticleStats(): Promise<ArticleStats> {
   const [statusGroups, categories] = await Promise.all([
-    prisma.article.groupBy({
+    cmsPrisma.article.groupBy({
       by: ["status"],
       where: { contentOrigin: { not: ArticleContentOrigin.RSS } },
       _count: { _all: true },
     }),
-    prisma.category.count(),
+    cmsPrisma.category.count(),
   ]);
 
   const countFor = (status: ArticleStatus) =>
