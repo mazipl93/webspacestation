@@ -3,3 +3,108 @@
 @media(max-width:850px){.toolbar{grid-template-columns:1fr 1fr}.timeControl{grid-column:1/-1}.columns{grid-template-columns:1fr}.list{max-height:440px}.map{max-height:390px}.heading>span{display:none}}@media(max-width:520px){.section{padding:14px 12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.equipment{align-items:flex-start}.equipment>div{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.equipment button{padding:7px 3px;font-size:11px}.mapWrap{padding:10px}.heading{margin-bottom:16px}.objectHead strong{font-size:15px}.bestTime strong{font-size:17px}.toolbar select{font-size:12px}.metrics small{font-size:10px}.loading{min-height:260px}}
 
 .openPlanetarium{display:inline-flex;align-items:center;gap:6px;min-height:44px;white-space:nowrap;font-size:12px;border:1px solid var(--sky-rule);padding:10px 12px;color:inherit}.openPlanetarium:hover{text-decoration:underline}.searchBox{display:grid;gap:7px;margin-bottom:12px;position:relative}.searchBox label{font-size:12px;color:var(--sky-muted)}.searchBox input{background:var(--sky-panel);color:inherit;min-height:44px;border:1px solid var(--sky-rule);padding:10px 12px;width:100%;border-radius:3px}.searchResults{display:grid;background:var(--sky-panel);border:1px solid var(--sky-rule);padding:4px;max-height:230px;overflow:auto}.searchResults button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;min-height:42px;text-align:left;border-bottom:1px solid var(--sky-rule)}.searchResults small,.searchResults p{font-size:11px;color:var(--sky-muted)}.path{background:#101b28;color:#f1f0eb;padding:14px;margin-top:12px;border:1px solid #91a8ba30;color-scheme:only dark}.path h3{font-size:14px;font-weight:650}.path svg{display:block;width:100%;height:auto;margin:8px 0}.path p,.path small{font-size:12px;line-height:1.55;color:#b8c5d2}.path button{color:#f1ca94;text-decoration:underline;text-underline-offset:3px;margin-left:4px;min-height:36px}@media(max-width:850px){.heading{flex-wrap:wrap}.openPlanetarium{white-space:normal}}
+
+.observatoryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.observatoryActions button,
+.homeSkyControls :is(button, select) {
+  min-height: 44px;
+  border: 1px solid var(--sky-rule);
+  background: var(--sky-panel);
+  color: inherit;
+  padding: 8px 12px;
+}
+
+.observatoryActions button[aria-expanded="true"] {
+  border-color: var(--sky-accent);
+}
+
+.homeObservatory {
+  margin-bottom: 18px;
+}
+
+.homeSkyViewport {
+  position: relative;
+  height: clamp(240px, 42vw, 460px);
+  overflow: hidden;
+  background: #080f19;
+  color: #fff;
+}
+
+.homeSkyCanvas,
+.homeSkyLabels {
+  position: absolute;
+  inset: 0;
+}
+
+.homeSkyCanvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.homeSkyCanvas:active {
+  cursor: grabbing;
+}
+
+.homeSkyCanvas:focus-visible {
+  outline: 2px solid #e0bb88;
+  outline-offset: -3px;
+}
+
+.homeSkyLabels {
+  pointer-events: none;
+}
+
+.homeSkyLabels span {
+  position: absolute;
+  transform: translate(-50%, 6px);
+  font-size: 11px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
+}
+
+.homeSkyControls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.homeSkyControls label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.homeSkyControls label:nth-child(2) {
+  flex: 1 1 175px;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+}
+
+.homeSkyControls input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 36px;
+  accent-color: var(--sky-accent);
+}
+
+.homeSkyControls button {
+  min-width: 44px;
+}
+
+.homeSkyCredits {
+  color: var(--sky-muted);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+.homeSkyCredits a {
+  text-decoration: underline;
+}
