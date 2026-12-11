@@ -18,6 +18,7 @@ import {
   categoryTag,
 } from "@/lib/cache/tags";
 import { categorySlugsForDepartmentFeed } from "@/lib/categories";
+import { CMS_ARTICLE_WHERE } from "@/lib/server/cms-article-visibility";
 import { PUBLISHED_ARTICLE_WHERE } from "@/lib/server/published-only";
 import type { NewsSitemapEntry } from "@/lib/seo/sitemap-builders";
 import { newsSitemapCutoff } from "@/lib/seo/sitemap-builders";
@@ -952,7 +953,7 @@ export interface AdminArticleQuery {
 export async function getArticlesForAdmin(
   query: AdminArticleQuery = {}
 ): Promise<ArticleAdminListItem[]> {
-  const where: Prisma.ArticleWhereInput = { contentOrigin: { not: ArticleContentOrigin.RSS } };
+  const where: Prisma.ArticleWhereInput = { ...CMS_ARTICLE_WHERE };
   if (query.status && query.status !== "ALL") {
     where.status = query.status;
   } else {
@@ -1003,7 +1004,7 @@ export async function getArticleStats(): Promise<ArticleStats> {
   const [statusGroups, categories] = await Promise.all([
     cmsPrisma.article.groupBy({
       by: ["status"],
-      where: { contentOrigin: { not: ArticleContentOrigin.RSS } },
+      where: CMS_ARTICLE_WHERE,
       _count: { _all: true },
     }),
     cmsPrisma.category.count(),

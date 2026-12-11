@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
@@ -153,17 +154,9 @@ export default function AdminSidebar({
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2 px-4 py-4">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="grid h-8 w-8 shrink-0 place-items-center rounded-[0.55rem] bg-accent-blue text-white">
-                <span className="text-meta font-bold">W</span>
-              </div>
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-title-sm font-semibold leading-none">
-                  WSS
-                </span>
-                <span className="text-overline text-text-tertiary">Newsroom CMS</span>
-              </div>
-            </div>
+            <Link href="/admin/dashboard" onClick={onNavigate} aria-label="Web Space Station, biurko redakcyjne">
+              <Image src="/brand/wss-logo-transparent.png" alt="" width={111} height={48} className="cms-brand-logo" />
+            </Link>
             <button
               type="button"
               onClick={onCloseMobile}
