@@ -13,7 +13,7 @@ import {
   getPublishedArticlesPage as dbGetPublishedArticlesPage,
   getRankedPublishedArticles,
   type ArticleListItem,
-  type ArticleWithRelations,
+  type PublicArticle,
   type PaginatedArticleList,
   type PublishedReadOptions,
 } from "@/lib/server/articles";
@@ -49,7 +49,7 @@ import type { NewsArticle, NewsCategory } from "@/types";
 
 // Map a DB article (with relations) onto the NewsArticle shape the public UI
 // expects. `featured` (CMS „Ważne”) → badge „Ważne”; `weekTopic` → „W centrum uwagi”.
-export function toNewsArticle(a: ArticleWithRelations | ArticleListItem): NewsArticle {
+export function toNewsArticle(a: PublicArticle | ArticleListItem): NewsArticle {
   const when = resolvePublicPublishTime({
     status: a.status,
     publishedAt: a.publishedAt,
@@ -116,7 +116,8 @@ export function toNewsArticle(a: ArticleWithRelations | ArticleListItem): NewsAr
   };
 }
 
-const previewEdition = process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
+const previewEdition = process.env.WSS_CF_STAGING !== "1" &&
+  process.env.VERCEL_ENV === "preview" && !process.env.DATABASE_URL;
 async function previewPage(page: number, pageSize: number, category?: string): Promise<PaginatedNewsArticles> {
   const { default: edition } = await import("@/lib/home/preview-articles");
   const pool = category ? edition.filter(a => a.category === category) : edition;

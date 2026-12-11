@@ -10,7 +10,8 @@ export type PublicArticleByline = {
 };
 
 export function resolvePublicArticleByline(
-  article: Pick<ArticleWithRelations, "authorByline" | "bylineUser">
+  article: Pick<ArticleWithRelations, "authorByline"> &
+    Partial<Pick<ArticleWithRelations, "bylineUser">>
 ): PublicArticleByline | undefined {
   if (article.bylineUser) {
     return {

@@ -196,6 +196,22 @@ const articleAdminListSelect = {
   },
 } satisfies Prisma.ArticleSelect;
 
+const stagingReadOnly = process.env.WSS_CF_STAGING === "1";
+const publicAuthorSelect = stagingReadOnly
+  ? { bylineUser: false as const, author: false as const, bylineUserId: false as const }
+  : { bylineUser: articleSelect.bylineUser, author: articleSelect.author, bylineUserId: true as const };
+
+const publicArticleSelect = {
+  ...articleSelect,
+  ...publicAuthorSelect,
+  ...(stagingReadOnly && {
+    facebookPostId: false,
+    facebookPostedAt: false,
+    instagramPostId: false,
+    instagramPostedAt: false,
+  }),
+} satisfies Prisma.ArticleSelect;
+
 /** List/feed reads — bez `content` (setki KB na artykuł; homepage ładuje całą pulę). */
 const articleListSelect = {
   id: true,
@@ -207,8 +223,6 @@ const articleListSelect = {
   coverImage: true,
   coverImageCredit: true,
   authorByline: true,
-  bylineUserId: true,
-  bylineUser: articleSelect.bylineUser,
   status: true,
   featured: true,
   heroPosition: true,
@@ -226,16 +240,22 @@ const articleListSelect = {
   contentOrigin: true,
   contentKind: true,
   category: articleSelect.category,
-  author: articleSelect.author,
+  ...publicAuthorSelect,
 } satisfies Prisma.ArticleSelect;
 
 export type ArticleWithRelations = Prisma.ArticleGetPayload<{
   select: typeof articleSelect;
 }>;
 
-export type ArticleListItem = Prisma.ArticleGetPayload<{
+type PublicAuthorFields = Partial<Pick<ArticleWithRelations, "author" | "bylineUser" | "bylineUserId">>;
+
+export type PublicArticle = Omit<ArticleWithRelations, keyof PublicAuthorFields |
+  "facebookPostId" | "facebookPostedAt" | "instagramPostId" | "instagramPostedAt"
+> & PublicAuthorFields;
+
+export type ArticleListItem = Omit<Prisma.ArticleGetPayload<{
   select: typeof articleListSelect;
-}>;
+}>, keyof PublicAuthorFields> & PublicAuthorFields;
 
 /** Kształt zwracany przez getArticlesForAdmin() — bez pola content. */
 export type ArticleAdminListItem = Prisma.ArticleGetPayload<{
@@ -574,14 +594,14 @@ export async function getRecentPublishedArticles(
 /** A single published article by slug, or null if not found / not published. */
 export async function getPublishedArticleBySlug(
   slug: string
-): Promise<ArticleWithRelations | null> {
+): Promise<PublicArticle | null> {
   await maybeTickScheduledPublish();
   return cachePublishedArticles(
-    async (): Promise<ArticleWithRelations | null> => {
+    async (): Promise<PublicArticle | null> => {
       try {
         return await prisma.article.findFirst({
           where: { slug, ...PUBLISHED_ARTICLE_WHERE },
-          select: articleSelect,
+          select: publicArticleSelect,
         });
       } catch (error) {
         console.error("[getPublishedArticleBySlug]", error);
@@ -1429,6 +1449,7 @@ const scheduledPublishTick = unstable_cache(
 );
 
 export async function maybeTickScheduledPublish(): Promise<SchedulePublishRunResult | null> {
+  if (stagingReadOnly) return null;
   try {
     return await scheduledPublishTick();
   } catch (error) {
