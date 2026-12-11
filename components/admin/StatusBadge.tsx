@@ -25,6 +25,7 @@ export default function StatusBadge({ status }: { status: ArticleStatus }) {
   const meta = STATUS_META[status];
   return (
     <span
+      data-cms-status={status}
       className={cn(
         "inline-flex items-center rounded-badge border px-2 py-0.5 text-overline font-semibold",
         meta.className

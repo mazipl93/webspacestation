@@ -197,6 +197,7 @@ export default function ArticlesListPage() {
   const handleReject = async (article: AdminArticle) => {
     if (!window.confirm(`Odrzucić „${article.title}” (archiwum)?`)) return;
     setBusyId(article.id);
+    setError(null);
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));
@@ -233,6 +234,7 @@ export default function ArticlesListPage() {
   const handleArchive = async (article: AdminArticle) => {
     if (!window.confirm(`Zarchiwizować „${article.title}”?`)) return;
     setBusyId(article.id);
+    setError(null);
     try {
       await adminApi.archiveArticle(article.id);
       setArticles((prev) => prev.filter((a) => a.id !== article.id));

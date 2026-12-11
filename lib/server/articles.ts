@@ -1495,7 +1495,7 @@ export async function permanentlyDeleteArchivedArticles(
 ): Promise<{ deleted: number; ids: string[]; slugs: string[]; categorySlugs: string[] }> {
   if (ids.length === 0) return { deleted: 0, ids: [], slugs: [], categorySlugs: [] };
 
-  const rows = await prisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string }>>`
+  const rows = await cmsPrisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string }>>`
     DELETE FROM articles AS article
     USING categories AS category
     WHERE article.id IN (${Prisma.join(ids)})
@@ -1515,13 +1515,13 @@ export async function permanentlyDeleteArchivedArticles(
 export async function archiveArticle(
   id: string
 ): Promise<ArticleWithRelations | null> {
-  const existing = await prisma.article.findUnique({
+  const existing = await cmsPrisma.article.findUnique({
     where: { id },
     select: { id: true },
   });
   if (!existing) return null;
 
-  return prisma.article.update({
+  return cmsPrisma.article.update({
     where: { id },
     data: { status: ArticleStatus.ARCHIVED, publishedAt: null },
     select: articleSelect,

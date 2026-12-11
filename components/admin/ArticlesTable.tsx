@@ -301,16 +301,18 @@ export default function ArticlesTable({
                         >
                           <CheckCircle className="h-4 w-4" />
                         </button>
-                        <button
-                          type="button"
-                          disabled={busyId === a.id}
-                          onClick={() => onReject(a)}
-                          className="grid h-8 w-8 place-items-center rounded-[0.5rem] text-text-tertiary transition-colors hover:bg-accent-live/10 hover:text-accent-live disabled:opacity-40"
-                          aria-label="Odrzuć"
-                          title="Odrzuć (archiwum)"
-                        >
-                          <XCircle className="h-4 w-4" />
-                        </button>
+                        {canDelete ? (
+                          <button
+                            type="button"
+                            disabled={busyId === a.id}
+                            onClick={() => onReject(a)}
+                            className="grid h-8 w-8 place-items-center rounded-[0.5rem] text-text-tertiary transition-colors hover:bg-accent-live/10 hover:text-accent-live disabled:opacity-40"
+                            aria-label="Odrzuć"
+                            title="Odrzuć (archiwum)"
+                          >
+                            <XCircle className="h-4 w-4" />
+                          </button>
+                        ) : null}
                       </>
                     ) : null}
                     <Link

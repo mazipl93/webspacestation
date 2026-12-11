@@ -105,12 +105,13 @@ export default function AdminShell({
             type="button"
             aria-label="Otwórz menu"
             aria-expanded={mobileOpen}
+            aria-controls="cms-sidebar"
             onClick={() => setMobileOpen(true)}
             className="grid h-11 w-11 place-items-center rounded-[0.55rem] border border-hairline text-text-secondary transition-colors hover:text-text-primary lg:hidden"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="min-w-0 flex-1"><span className="cms-top-kicker">WSS / REDAKCJA</span><strong className="block truncate text-sm font-semibold text-text-primary">{sectionName}</strong></div>
+          <div className="min-w-0 flex-1"><span className="cms-top-kicker">Panel redakcyjny</span><strong className="block truncate text-sm font-semibold text-text-primary">{sectionName}</strong></div>
           <Link href="/" target="_blank" rel="noopener noreferrer" className="cms-portal-link" aria-label="Otwórz portal w nowej karcie"><ExternalLink size={16}/><span className="hidden sm:inline">Portal</span></Link>
         </div>
 
@@ -118,7 +119,7 @@ export default function AdminShell({
           className={cn(
             "cms-content mx-auto w-full min-w-0 flex-1",
             isArticleEditor
-              ? "cms-editor-page max-w-none p-0"
+              ? "cms-editor-page cms-editor-palette max-w-none p-0"
               : "cms-page px-4 py-5 sm:px-6 lg:px-8 lg:py-9 max-w-[1680px]"
           )}
         >

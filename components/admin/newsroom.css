@@ -153,3 +153,143 @@ html .cms-shell {
   .cms-login-brand .cms-brand-logo { width: 128px; }
   .cms-login-panel { max-width: 480px; justify-self: center; }
 }
+
+/* The editorial desk uses the same paper and ink as the portal. */
+html .cms-shell {
+  --cms-bg: #f0ede6;
+  --cms-surface: #fffdf8;
+  --cms-border: #d8d1c5;
+  background: var(--cms-bg) !important;
+  color-scheme: light;
+}
+.cms-shell .cms-workspace, .cms-login-panel {
+  --color-space-bg: #f0ede6;
+  --color-space-surface: #fffdf8;
+  --color-space-card: #fffdf8;
+  --color-space-elevated: #eae5da;
+  --color-space-muted: #e0d9cd;
+  --color-text-primary: #162430;
+  --color-text-secondary: #364653;
+  --color-text-tertiary: #495966;
+  --color-text-muted: #56636d;
+  --color-accent-blue: #2b5069;
+  --color-accent-blue-hover: #1d415a;
+  --color-accent-cyan: #23536a;
+  --hairline: #d8d1c5;
+  --hairline-strong: #a99f8d;
+  --hairline-faint: #e6dfd3;
+  --glass-fill: #ede7db;
+  color: var(--color-text-primary);
+}
+.cms-shell .cms-sidebar {
+  --hairline: #344452;
+  background: #101f2a !important;
+  border-color: #344452;
+  color-scheme: dark;
+}
+.cms-shell .cms-sidebar .cms-nav-label {
+  margin: 0 0 4px;
+  padding-inline: 9px;
+  color: #b6bdc2;
+  font-size: .73rem;
+  font-weight: 650;
+}
+.cms-nav-group { display: grid; gap: 3px; margin-bottom: 20px; }
+.cms-shell .cms-nav-link { border-radius: 4px; }
+.cms-shell .cms-nav-link[aria-current="page"] { background: #263c4b; }
+.cms-shell .cms-nav-link[aria-current="page"] svg { color: #f0cca0; }
+.cms-compact-brand { display: grid; place-items: center; min-height: 38px; }
+.cms-create-link { min-height: 44px; border-radius: 4px; background: #e8c89f; color: #182b36; }
+.cms-create-link:hover { background: #f5dab5; color: #182b36; }
+html .cms-shell .cms-mobile-topbar {
+  background: #fffdf8f5 !important;
+  border-color: var(--cms-border);
+}
+.cms-top-kicker { color: #52616a; letter-spacing: .06em; text-transform: uppercase; }
+.cms-portal-link:hover { background: #efe9dd; }
+.cms-shell .cms-page-header { border-color: #c9c0b1; }
+.cms-shell .cms-page-header h1 {
+  font: 600 clamp(2rem, 3.5vw, 2.85rem)/1.12 var(--wss-display);
+  color: var(--color-text-primary);
+  letter-spacing: 0;
+}
+.cms-shell .cms-workspace :is(a,button,input,textarea,select):focus-visible {
+  outline-color: #32718b;
+}
+.cms-shell .cms-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,select),
+.cms-login-panel :is(input,textarea) {
+  border-color: #bcb3a4;
+  color: #162430;
+  background: #fffdf8;
+}
+.cms-shell .cms-table-wrap thead { background: #eae4d7; }
+.cms-shell .cms-table-wrap th { color: #374752; }
+.cms-shell .cms-table-wrap tbody tr:hover { background: #f5f0e5; }
+.cms-editorial-hero {
+  align-content: center;
+  min-height: clamp(196px, 30vw, 330px);
+  border: 0;
+  background-image: linear-gradient(90deg, #10212ef5, #10212e55), var(--wss-atlas-panorama);
+}
+.cms-hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 8px 13px;
+  background: #f3e5cc;
+  color: #182b36;
+  font-weight: 650;
+}
+.cms-hero-action:hover { background: #fff3dc; color: #182b36; }
+.cms-action-grid { gap: 10px; }
+.cms-action-tile {
+  min-height: 72px;
+  border-color: #d8d1c5;
+  background: #fffdf8;
+}
+.cms-action-tile:hover { background: #f9f0e0; }
+.cms-action-tile svg:first-child { color: #76552d; }
+.cms-shell .cms-queue { border-top-color: #9c7345; }
+.cms-shell .cms-queue-count { background: #eae4d7; color: #354654; }
+.cms-shell .cms-queue-heading svg { color: #76552d; }
+.cms-shell .cms-queue > a { color: #23536a; }
+.cms-shell .cms-queue > a:hover { text-decoration: underline; }
+.cms-shell .cms-editor-palette {
+  --color-space-bg: #101b25;
+  --color-space-surface: #182733;
+  --color-space-card: #1b2b38;
+  --color-space-elevated: #253747;
+  --color-space-muted: #344b5a;
+  --color-text-primary: #fff7ec;
+  --color-text-secondary: #d4dde2;
+  --color-text-tertiary: #c0cbd2;
+  --color-text-muted: #a6b4bd;
+  --color-accent-blue: #345b76;
+  --color-accent-blue-hover: #47728e;
+  --color-accent-cyan: #e8c89f;
+  --hairline: #3c5262;
+  --hairline-strong: #536978;
+  --hairline-faint: #2c4353;
+  --glass-fill: #253747;
+  color-scheme: dark;
+  color: var(--color-text-primary);
+  background: var(--color-space-bg);
+}
+.cms-login { background: #f0ede6; }
+.cms-login-panel button[type="submit"] { background: #2b5069; color: #fffdf8; }
+.cms-login-panel button[type="submit"]:hover { background: #1d415a; }
+.cms-login-back { color: #23536a; }
+@media (max-width: 700px) {
+  .cms-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cms-action-tile { gap: 8px; padding: 11px; }
+  .cms-action-tile svg:last-child { display: none; }
+}
+.cms-page [data-cms-status="PUBLISHED"] { color: #1d5b3e; background: #e4eee4; border-color: #9eb9a3; }
+.cms-page [data-cms-status="REVIEW"] { color: #6a470f; background: #f5ead4; border-color: #d3b88a; }
+.cms-page [data-cms-status="SCHEDULED"] { color: #23536a; background: #e5eef0; border-color: #a4bdc8; }
+.cms-page .cms-articles-table button[aria-label="Opublikuj"] { color: #1d5b3e; }
+@media (max-width: 1023px) {
+  .cms-sidebar[data-mobile-open="false"] { visibility: hidden; }
+}

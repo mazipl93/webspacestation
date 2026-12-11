@@ -4,7 +4,7 @@ import { ArticleStatus, Prisma } from "@prisma/client";
 import { revalidatePublicArticleCaches } from "@/lib/cache/revalidate-public-articles";
 import { ARTICLES_TAG, articleTag, categoryTag } from "@/lib/cache/tags";
 import { revalidateTag } from "next/cache";
-import { prisma, cmsPrisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import {
   articleStateTransition,
   ArticleWorkflowError,
@@ -90,7 +90,7 @@ export async function bulkArchiveArticles(ids: string[]): Promise<BulkArticlesRe
   const list = uniqueIds(ids);
   if (list.length === 0) return { requested: 0, succeeded: 0, failed: [] };
 
-  const rows = await prisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string; previousStatus: ArticleStatus }>>`
+  const rows = await cmsPrisma.$queryRaw<Array<{ id: string; slug: string; categorySlug: string; previousStatus: ArticleStatus }>>`
     WITH candidates AS MATERIALIZED (
       SELECT id, status
       FROM articles
