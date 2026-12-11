@@ -1086,7 +1086,7 @@ export async function articleStateTransition(
   const { id, action, publishAt, publishStampAt } = input;
   const nextStatus = actionToStatus(action);
 
-  const existing = await prisma.article.findUnique({
+  const existing = await cmsPrisma.article.findUnique({
     where: { id },
     select: {
       status: true,
@@ -1156,7 +1156,7 @@ export async function articleStateTransition(
     }
   }
 
-  const article = await prisma.article.update({
+  const article = await cmsPrisma.article.update({
     where: { id },
     data,
     select: articleSelect,
@@ -1177,7 +1177,7 @@ export async function articleStateTransition(
         articleSlug: article.slug,
         categorySlug: article.category.slug,
       });
-      scheduleSocialAutoPostsOnFirstPublish(article);
+      if (process.env.WSS_CF_STAGING !== "1") scheduleSocialAutoPostsOnFirstPublish(article);
     }
   }
 
@@ -1186,7 +1186,7 @@ export async function articleStateTransition(
 
 /** First admin user id — temporary author fallback until auth exists. */
 async function getDefaultAuthorId(): Promise<string> {
-  const admin = await prisma.user.findFirst({
+  const admin = await cmsPrisma.user.findFirst({
     where: { role: Role.ADMIN },
     orderBy: { createdAt: "asc" },
     select: { id: true },
@@ -1210,7 +1210,7 @@ export async function createArticle(
 
   traceArticleWriteInput("create", { ...input, status: requestedStatus });
 
-  const category = await prisma.category.findUnique({
+  const category = await cmsPrisma.category.findUnique({
     where: { id: input.categoryId },
     select: { slug: true },
   });
@@ -1223,7 +1223,7 @@ export async function createArticle(
   );
   if (!kindCheck.ok) throw new ArticleWorkflowError(kindCheck.message);
 
-  const article = await prisma.article.create({
+  const article = await cmsPrisma.article.create({
     data: {
       slug: input.slug,
       title: input.title,
@@ -1291,7 +1291,7 @@ export async function updateArticle(
   id: string,
   input: ArticleUpdateInput
 ): Promise<ArticleWithRelations | null> {
-  const existing = await prisma.article.findUnique({
+  const existing = await cmsPrisma.article.findUnique({
     where: { id },
     select: {
       id: true,
@@ -1312,7 +1312,7 @@ export async function updateArticle(
   ) {
     const category =
       input.categoryId !== undefined && input.categoryId !== existing.categoryId
-        ? await prisma.category.findUnique({
+        ? await cmsPrisma.category.findUnique({
             where: { id: input.categoryId },
             select: { slug: true },
           })
@@ -1340,14 +1340,14 @@ export async function updateArticle(
         [2, 3],
         [1, 2],
       ] as const) {
-        await prisma.article.updateMany({
+        await cmsPrisma.article.updateMany({
           where: { heroPosition: from, id: { not: id } },
           data: { heroPosition: to },
         });
       }
     } else {
       // Dla pozycji 2–4: wyczyść konflikt (tryb ręczny)
-      await prisma.article.updateMany({
+      await cmsPrisma.article.updateMany({
         where: { heroPosition: input.heroPosition, id: { not: id } },
         data: { heroPosition: 0 },
       });
@@ -1359,7 +1359,7 @@ export async function updateArticle(
     input.weekTopicPosition >= 1 &&
     input.weekTopicPosition <= 4
   ) {
-    await prisma.article.updateMany({
+    await cmsPrisma.article.updateMany({
       where: { weekTopicPosition: input.weekTopicPosition, id: { not: id } },
       data: { weekTopicPosition: 0, weekTopic: false },
     });
@@ -1376,7 +1376,7 @@ export async function updateArticle(
     return getArticleById(id);
   }
 
-  const article = await prisma.article.update({
+  const article = await cmsPrisma.article.update({
     where: { id },
     data,
     select: articleSelect,
@@ -1399,7 +1399,9 @@ export async function updateArticle(
 export async function runScheduledPublish(
   now: Date = new Date()
 ): Promise<SchedulePublishRunResult> {
-  const due = await prisma.article.findMany({
+  if (process.env.WSS_CF_STAGING === "1") return summarizeSchedulePublishRun([]);
+
+  const due = await cmsPrisma.article.findMany({
     where: {
       status: ArticleStatus.SCHEDULED,
       publishAt: { lte: now },
@@ -1460,7 +1462,7 @@ export async function maybeTickScheduledPublish(): Promise<SchedulePublishRunRes
 
 /** Recompute score after manual publish (CMS moderation). */
 export async function refreshArticleRanking(articleId: string): Promise<void> {
-  const row = await prisma.article.findUnique({
+  const row = await cmsPrisma.article.findUnique({
     where: { id: articleId },
     select: {
       id: true,
@@ -1480,7 +1482,7 @@ export async function refreshArticleRanking(articleId: string): Promise<void> {
     source: row.source,
     publishedAt: row.publishedAt,
   });
-  await prisma.article.update({
+  await cmsPrisma.article.update({
     where: { id: articleId },
     data: { score },
   });

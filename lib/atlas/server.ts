@@ -1,6 +1,6 @@
 import "server-only";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import { assertReadyForAtlasReview, parseAtlasDraft, type AtlasDraft, type AtlasOperation } from "./editorial";
 
 export const atlasSearchText = (value: string) => value.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, " ").replace(/\b(m|ngc|ic|hd|hip)\s+(?=[0-9])/g, "$1").trim();
@@ -14,7 +14,7 @@ const revisionData = (draft: AtlasDraft, number: number, editorId: string, opera
 
 export function createAtlasDrafts(drafts: AtlasDraft[], editorId: string, operation: "DRAFT" | "REVIEW" = "DRAFT") {
   if (operation === "REVIEW") drafts.forEach(assertReadyForAtlasReview);
-  return prisma.$transaction(drafts.map(draft => prisma.atlasEntry.create({
+  return cmsPrisma.$transaction(drafts.map(draft => cmsPrisma.atlasEntry.create({
     data: {
       slug: draft.slug, catalogueKey: draft.catalogueKey, name: draft.name,
       category: draft.category, status: operation,
@@ -34,7 +34,7 @@ export async function reviseAtlasEntry(args: {
   input?: unknown;
   restoreNumber?: number;
 }) {
-  return prisma.$transaction(async tx => {
+  return cmsPrisma.$transaction(async tx => {
     const entry = await tx.atlasEntry.findUnique({ where: { id: args.id } });
     if (!entry || entry.version !== args.version) throw new Error("Karta została zmieniona. Odśwież formularz.");
     if (!args.canEditOthers) {
@@ -64,7 +64,7 @@ export async function reviseAtlasEntry(args: {
       where: { id: entry.id, version: entry.version },
       data: {
         version: nextVersion, name: draft.name, catalogueKey: draft.catalogueKey,
-        status: publishing ? "PUBLISHED" : args.operation === "REVIEW" ? "REVIEW" : "DRAFT",
+        status: publishing ? "REVIEW" : args.operation === "REVIEW" ? "REVIEW" : "DRAFT",
       },
     });
     if (updated.count !== 1) throw new Error("Karta została zmieniona. Odśwież formularz.");
@@ -72,7 +72,7 @@ export async function reviseAtlasEntry(args: {
     const revision = await tx.atlasRevision.create({
       data: { entryId: entry.id, ...revisionData(draft, nextVersion, args.editorId, args.operation) },
     });
-    if (publishing) await tx.atlasEntry.update({ where: { id: entry.id }, data: { publishedRevisionId: revision.id } });
+    if (publishing) await tx.atlasEntry.update({ where: { id: entry.id }, data: { publishedRevisionId: revision.id, status: "PUBLISHED" } });
     return { id: entry.id, slug: entry.slug, version: nextVersion };
   });
 }

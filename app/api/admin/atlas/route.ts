@@ -5,7 +5,7 @@ import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle, canPublishArticle } from "@/lib/auth/permissions";
 import { createAtlasDrafts, reviseAtlasEntry } from "@/lib/atlas/server";
 import { parseAtlasDraft } from "@/lib/atlas/editorial";
-import { jsonError } from "@/lib/server/http";
+import { forbidden, jsonError } from "@/lib/server/http";
 
 export async function POST(request: Request) {
   const guard = await requirePermission(canCreateArticle);
@@ -17,6 +17,9 @@ export async function POST(request: Request) {
     return jsonError(400, "INVALID_OPERATION", "Wybierz akcję.");
   }
 
+  const mayPublish = canPublishArticle(guard.user.role);
+  if (operation === "PUBLISH" && !mayPublish) return forbidden();
+
   try {
     if (!body.id) {
       if (operation !== "DRAFT" && operation !== "REVIEW") return jsonError(400, "INVALID_OPERATION", "Najpierw utwórz szkic.");
@@ -27,7 +30,6 @@ export async function POST(request: Request) {
         (operation === "RESTORE" && (!Number.isSafeInteger(body.restoreNumber) || body.restoreNumber < 1))) {
       return jsonError(400, "INVALID_VERSION", "Niepoprawna wersja karty.");
     }
-    const mayPublish = canPublishArticle(guard.user.role);
     const saved = await reviseAtlasEntry({
       id: body.id, version: body.version, operation, input: body.draft, editorId: guard.user.id,
       restoreNumber: body.restoreNumber, mayPublish, canEditOthers: mayPublish,
@@ -47,6 +49,11 @@ export async function POST(request: Request) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       return jsonError(error.code === "P2002" ? 409 : 503, "ATLAS_STORAGE",
         error.code === "P2002" ? "Identyfikator lub adres już istnieje." : "Baza Atlasu jest niedostępna.");
+    }
+    if (error instanceof Prisma.PrismaClientUnknownRequestError ||
+        error instanceof Prisma.PrismaClientInitializationError) {
+      console.error("[atlas write]", error);
+      return jsonError(503, "ATLAS_STORAGE", "Baza Atlasu jest niedostępna.");
     }
     return jsonError(422, "ATLAS_INVALID", error instanceof Error ? error.message : "Nie udało się zapisać.");
   }

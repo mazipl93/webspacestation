@@ -106,6 +106,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
 
     const existing = await getArticleById(id);
     if (!existing) return jsonError(404, "NOT_FOUND", "Article not found.");
+    if (
+      (existing.status === ArticleStatus.PUBLISHED || existing.status === ArticleStatus.SCHEDULED) &&
+      !canPublishArticle(guard.user.role)
+    ) {
+      return forbidden();
+    }
 
     const previousSlug =
       content.slug !== undefined && content.slug !== existing.slug

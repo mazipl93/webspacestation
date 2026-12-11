@@ -4,7 +4,7 @@ import { ArticleStatus, Prisma } from "@prisma/client";
 import { revalidatePublicArticleCaches } from "@/lib/cache/revalidate-public-articles";
 import { ARTICLES_TAG, articleTag, categoryTag } from "@/lib/cache/tags";
 import { revalidateTag } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma, cmsPrisma } from "@/lib/prisma";
 import {
   articleStateTransition,
   ArticleWorkflowError,
@@ -37,7 +37,7 @@ export async function bulkPublishArticles(ids: string[]): Promise<BulkArticlesRe
 
   for (const id of list) {
     try {
-      const row = await prisma.article.findUnique({
+      const row = await cmsPrisma.article.findUnique({
         where: { id },
         select: { status: true, slug: true, category: { select: { slug: true } } },
       });
