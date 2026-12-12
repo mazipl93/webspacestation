@@ -1,7 +1,26 @@
-import {NextResponse} from "next/server";
 import {getSkyCatalogue} from "@/lib/astronomy/catalogue-server";
+import {getCloudflareContext} from "@opennextjs/cloudflare";
+import fields from "@/data/planetarium/optical-fields.json";
+import hashes from "@/data/planetarium/plate-hashes.json";
 export const dynamic="force-dynamic";
-export async function GET(){
- try{return NextResponse.json(await getSkyCatalogue(),{headers:{"Cache-Control":"public, s-maxage=60, stale-while-revalidate=120"}})}
- catch{return NextResponse.json({error:"Atlas unavailable"},{status:503,headers:{"Cache-Control":"no-store"}})}
+async function digest(body:string){
+ const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(body));
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+}
+export async function GET(req:Request){
+ const headers=new Headers({"Access-Control-Allow-Origin":"*","Cache-Control":"public, max-age=60, s-maxage=300","Content-Type":"application/json"});
+ const url=new URL(req.url),base=url.origin+url.pathname;
+ const versionKey=base+"?version=1",versionOnly=url.searchParams.has("version");
+ const edge=(globalThis.caches as (CacheStorage & {default?:Cache})|undefined)?.default;
+ try{
+  const hit=await edge?.match(versionOnly?versionKey:base).catch(()=>undefined);
+  if(hit)return hit;
+  const catalogue=await getSkyCatalogue();
+  const plates=fields.map(f=>({...f,sha256:(hashes as Record<string,string>)[f.id],calibration:"avm",tiled:false}));
+  const body=JSON.stringify({...catalogue,plates:{schema:1,revision:await digest(JSON.stringify(plates)),fields:plates}});
+  const version=Response.json({version:await digest(body)},{headers});
+  const full=new Response(body,{headers});
+  if(edge)try{getCloudflareContext().ctx.waitUntil(Promise.all([edge.put(base,full.clone()),edge.put(versionKey,version.clone())]).catch(()=>{}))}catch{}
+  return versionOnly?version:full;
+ }catch{return Response.json({error:"Atlas unavailable"},{status:503,headers:{"Cache-Control":"no-store","Access-Control-Allow-Origin":"*"}})}
 }
