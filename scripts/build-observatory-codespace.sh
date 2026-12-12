@@ -31,7 +31,8 @@ fi
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 echo "Read and accept the Android SDK licenses if you agree."
 "$sdk" --sdk_root="$ANDROID_HOME" --licenses
-"$sdk" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+"$sdk" --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-37.0" \
+  "build-tools;36.0.0" "build-tools;37.0.0"
 java -version
 npm run observatory:android:apk
 echo "APK is ready at tools/observatory-native/workspace-cap9/android/app/build/outputs/apk/debug/app-debug.apk"
