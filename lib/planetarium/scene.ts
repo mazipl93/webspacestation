@@ -204,7 +204,7 @@ export class SkyScene{
   this.projected(ordered.filter(p=>{if(p.kind==="compass")return true;const w=Math.min(180,Math.max(40,p.name.length*6));if(p.selected){reserved.push({x:p.x,y:p.y,w});return true}if(reserved.some(q=>Math.abs(p.y-q.y)<19&&p.x<q.x+q.w+8&&q.x<p.x+w+8))return false;reserved.push({x:p.x,y:p.y,w});return true}));
   if(this.meter.record(frameStart,this.platform.now())){this.applyRenderRatio();this.invalidate()}
  }
- setPose(p:CameraPose){this.pose=p;this.sky.material.uniforms.panoramaFade.value=THREE.MathUtils.smoothstep(p.fov,4,22);this.camera.fov=p.fov;this.camera.lookAt(new THREE.Vector3(...direction(p.alt,p.az)));this.camera.updateProjectionMatrix();if(this.stars){this.stars.material.uniforms.zoom.value=65/p.fov;this.updateStarLimit()}this.invalidate()}
+ setPose(p:CameraPose){const zoomChanged=this.camera.fov!==p.fov;this.pose=p;this.sky.material.uniforms.panoramaFade.value=THREE.MathUtils.smoothstep(p.fov,4,22);this.camera.fov=p.fov;this.camera.lookAt(new THREE.Vector3(...direction(p.alt,p.az)));if(zoomChanged)this.camera.updateProjectionMatrix();if(zoomChanged&&this.stars){this.stars.material.uniforms.zoom.value=65/p.fov;this.updateStarLimit()}this.invalidate()}
  /** Picking uses the exact rendered catalogue geometry and current draw range, only on pointer release. */
  pickStar(x:number,y:number,radius=12):StarRow|null{
   if(!this.stars||!this.stars.visible||!this.basis||!this.rows.length||this.atmosphere&&this.sky.material.uniforms.sunAlt.value>=-3)return null;

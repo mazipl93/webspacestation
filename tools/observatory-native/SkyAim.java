@@ -23,7 +23,7 @@ public class SkyAim extends Plugin implements SensorEventListener {
         declination = new GeomagneticField(call.getDouble("lat",0d).floatValue(),
             call.getDouble("lon",0d).floatValue(),0,System.currentTimeMillis()).getDeclination();
         last = 0;
-        running = rotation != null && manager.registerListener(this,rotation,30000);
+        running = rotation != null && manager.registerListener(this,rotation,10000);
         if (running) call.resolve(); else call.reject("Rotation sensor unavailable");
     }
     private synchronized void halt() {
@@ -36,7 +36,7 @@ public class SkyAim extends Plugin implements SensorEventListener {
     @Override protected void handleOnDestroy() { halt(); }
     @Override public void onAccuracyChanged(Sensor sensor,int accuracy) {}
     @Override public synchronized void onSensorChanged(SensorEvent event) {
-        if (!running || event.timestamp-last<32000000L) return;
+        if (!running || event.timestamp-last<8000000L) return;
         last=event.timestamp;
         SensorManager.getRotationMatrixFromVector(matrix,event.values);
         // Back camera points along device -Z, independent of screen rotation.

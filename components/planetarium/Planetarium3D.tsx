@@ -103,6 +103,17 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
    if(!aiming)return;
    const bridge=nativeBridge();
    let closed=false,first=true,release:(()=>void)|undefined;
+   let frame=0,lastFrame=0,targetAz=0,targetAlt=0;
+   function sample(now:number){
+     frame=0;
+     if(closed||!platform.isActive())return;
+     const next=followAim(poseRef.current,targetAz,targetAlt,first,now-lastFrame);
+     first=false;
+     lastFrame=now;
+     if(next===poseRef.current)return;
+     move(next);
+     frame=platform.requestFrame(sample);
+   }
    const fail=()=>{
      if(closed)return;
      setAiming(false);
@@ -115,12 +126,12 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      if(closed||!Number.isFinite(az)||!Number.isFinite(alt))return;
      window.clearTimeout(timer);
      lastAz.current=az;
-     const next=followAim(poseRef.current,az+bias,alt,first);
-     if(next!==poseRef.current)move(next);
-     first=false;
+     targetAz=az+bias;
+     targetAlt=alt;
+     if(!frame)frame=platform.requestFrame(sample);
      setAimNote(weak?"Słaby sygnał. Zakreśl telefonem ósemkę.":"");
    }).then(fn=>{if(closed)fn();else release=fn}).catch(fail);
-   return ()=>{closed=true;window.clearTimeout(timer);remove();release?.()};
+   return ()=>{closed=true;platform.cancelFrame(frame);window.clearTimeout(timer);remove();release?.()};
  },[aiming,platform,loc,bias]);
  useEffect(()=>{if(mobilePanel||tracking)stopAim()},[mobilePanel,tracking]);
  const ngcIndex=useMemo(()=>ngcRows?new DeepSkyIndex(ngcRows):null,[ngcRows]);
@@ -262,9 +273,9 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
    })}
    {shelf==="favorites"&&!favorites.length&&<p>Otwórz kartę obiektu i dotknij zakładki, aby go tu zapisać.</p>}
    {shelf==="recent"&&(recent.length?<button type="button" onClick={()=>setRecent([])}>Wyczyść historię</button>:<p>Tu pojawią się ostatnio oglądane obiekty.</p>)}
- </> : <><p className={s.searchSuggestionTitle}>Na zdjęciach</p>
+ </> : <><p className={s.searchSuggestionTitle}>Na zdjęciach · {opticalFields.length}</p>
  <div className={s.photoStrip}>
-   {[...opticalFields].sort((a,b)=>Number(["m31","m51","m57"].includes(b.id))-Number(["m31","m51","m57"].includes(a.id))).map(field => {
+   {[...opticalFields].sort((a,b)=>Number(["m101","m76","m13","m81"].includes(b.id))-Number(["m101","m76","m13","m81"].includes(a.id))).map(field => {
      const object = sky?.objects.find(item => item.messier && field.id === "m" + item.messier);
      if (!object) return null;
      return <button key={field.id} type="button" onClick={()=>choose(object)} aria-label={field.name}>
