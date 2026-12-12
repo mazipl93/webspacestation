@@ -52,7 +52,15 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 7").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.15"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 8").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.16"');await writeFile(gradle,gradleText);
+const javaDir=path.join(android,"app/src/main/java/pl/webspacestation/observatory");
+await copyFile(path.join(template,"SkyAim.java"),path.join(javaDir,"SkyAim.java"));
+const activity=path.join(javaDir,"MainActivity.java");
+const source=await readFile(activity,"utf8");
+if(!source.includes("registerPlugin(SkyAim.class)")){
+  if(!source.includes("super.onCreate(savedInstanceState);"))throw Error("Unexpected activity");
+  await writeFile(activity,source.replace("super.onCreate(savedInstanceState);","registerPlugin(SkyAim.class);\n        super.onCreate(savedInstanceState);"));
+}
 const resources = path.join(android, "app/src/main/res");
 const branding = path.join(template, "branding");
 await copyFile(path.join(branding, "observatory.xml"), path.join(resources, "drawable/observatory.xml"));

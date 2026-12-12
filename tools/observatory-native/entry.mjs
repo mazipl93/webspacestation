@@ -1,9 +1,15 @@
-import {Capacitor} from "@capacitor/core";
+import {Capacitor,registerPlugin} from "@capacitor/core";
 import {App} from "@capacitor/app";
 import {Geolocation} from "@capacitor/geolocation";
 const platform=Capacitor.getPlatform();
 if(Capacitor.isNativePlatform()){
+ const aim=registerPlugin("SkyAim");
  globalThis.wssNative={
+  async watchSky(loc,callback){
+   const listener=await aim.addListener("pointing",callback);
+   try {await aim.start(loc)} catch(error){await listener.remove();throw error}
+   return ()=>{void aim.stop();void listener.remove()};
+  },
   platform,
   async getLocation(){
    let p=await Geolocation.checkPermissions();

@@ -1,6 +1,7 @@
 // Small platform contract; the native entry owns Capacitor imports.
 export interface NativeObservatoryBridge{
  readonly platform:"android"|"ios";
+ watchSky?(loc:{lat:number;lon:number},callback:(angle:{az:number;alt:number;weak:boolean})=>void):Promise<()=>void>;
  getLocation():Promise<{lat:number;lon:number}>;
  onActiveChange(callback:(active:boolean)=>void):Promise<()=>void>;
 }
