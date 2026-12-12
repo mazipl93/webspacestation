@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 const version = "3.0-alpha.18";
-const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.18/WSS-Observatory-3.0-alpha.18.apk";
+const apk = "/pobierz/wss-observatory.apk";
 const sha256 = "414c2f9026a325a23c603ed087107cd31768bc124929d2e012095d3e7a04a23d";
 
 export default function AppDownloadPage() {
