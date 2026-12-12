@@ -12,7 +12,13 @@ const exists=async p=>{try{await access(p);return true}catch{return false}};
 const win=process.platform==="win32",npm=win?"npm.cmd":"npm";
 function run(cmd,args,cwd=repo){const result=spawnSync(cmd,args,{cwd,stdio:"inherit",shell:win&&cmd.endsWith(".cmd")||win&&cmd.endsWith(".bat")});if(result.error)throw result.error;if(result.status!==0)throw Error(cmd+" exited "+result.status)}
 function javaCheck(){const r=spawnSync("java",["-version"],{encoding:"utf8"});if(r.status!==0)throw Error("JDK unavailable; use Android Studio's JDK or set JAVA_HOME/PATH");console.log(r.stderr||r.stdout)}
-if(apk){javaCheck();const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;if(!sdk||!await exists(path.join(sdk,"platforms/android-37/android.jar")))throw Error("Android SDK platform 37 is required. Install with Android Studio or sdkmanager, set ANDROID_HOME and accept SDK licenses. Run observatory:android first to prepare project.")}
+if(apk){
+  javaCheck();
+  const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;
+  const hasPlatform=sdk&&(await exists(path.join(sdk,"platforms/android-37.0/android.jar"))
+    ||await exists(path.join(sdk,"platforms/android-37/android.jar")));
+  if(!hasPlatform)throw Error("Android SDK platform 37 is required. Install platforms;android-37.0 with sdkmanager or Android Studio, set ANDROID_HOME and accept SDK licenses. Run observatory:android first to prepare project.");
+}
 await mkdir(workspace,{recursive:true});
 const packageFile=path.join(workspace,"package.json");
 const desired=await readFile(path.join(template,"package.template.json"),"utf8");
