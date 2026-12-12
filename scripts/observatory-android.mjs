@@ -52,7 +52,7 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 6").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.14"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 7").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.15"');await writeFile(gradle,gradleText);
 const resources = path.join(android, "app/src/main/res");
 const branding = path.join(template, "branding");
 await copyFile(path.join(branding, "observatory.xml"), path.join(resources, "drawable/observatory.xml"));

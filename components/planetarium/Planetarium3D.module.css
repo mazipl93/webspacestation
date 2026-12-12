@@ -266,3 +266,163 @@
 @media (prefers-reduced-motion:reduce) {
   .launchSky,.app[data-standalone=true] .startupMark,.app[data-standalone=true] .startupMark::before {animation:none}
 }
+
+/* Personal observing workspace */
+.app[data-standalone=true] {
+  --native-surface:#091321;
+  --native-group:#142235;
+  --native-line:#b8d7ff21;
+  --native-gold:#ffda9d;
+}
+.app[data-standalone=true] .header {background:linear-gradient(#050c18dd,transparent);border:none}
+.app[data-standalone=true] .status {
+  color:#e7edf7;
+  background:#061120c9;
+  border:1px solid var(--native-line);
+  border-radius:24px;
+  padding:0 12px;
+  font-variant-numeric:tabular-nums;
+}
+.app[data-standalone=true] .nativeQuick {
+  border-radius:26px;
+  background:#081424d9;
+  border:1px solid var(--native-line);
+  backdrop-filter:blur(16px);
+  padding:3px;
+  gap:1px;
+  max-height:calc(100dvh - var(--dock-height) - 125px);
+  overflow:auto;
+}
+.app[data-standalone=true] .nativeQuick button {
+  background:transparent;
+  border:none;
+  border-radius:50%;
+  backdrop-filter:none;
+}
+.app[data-standalone=true] .nativeQuick button[aria-pressed=true] {background:#f6cb9026}
+.bearing {
+  position:absolute;
+  bottom:calc(var(--dock-height) + 22px);
+  left:max(14px,env(safe-area-inset-left));
+  z-index:4;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  max-width:calc(100% - 96px);
+  padding:10px 13px;
+  color:#e1e9f4;
+  font:11px/1.35 var(--font-geist-mono),monospace;
+  border:1px solid var(--native-line);
+  border-radius:16px;
+  background:#071220dc;
+  pointer-events:none;
+}
+.bearing b {color:#ffd69c}
+.bearing button {pointer-events:auto;color:#ffd69c;min-height:36px}
+.app[data-standalone=true] .mobileDock {
+  box-shadow:0 -10px 42px #0003;
+  background:#081220f5;
+  padding-inline:max(6px,env(safe-area-inset-left));
+}
+.app[data-standalone=true] .mobileDock button {font-size:11px;letter-spacing:0}
+.app[data-standalone=true] .mobileDock button:is([aria-expanded=true],[aria-pressed=true]) {
+  box-shadow:none;
+  border-radius:16px;
+  background:#ffd59917;
+}
+.app[data-standalone=true] .nativeTime,
+.app[data-standalone=true] .photoOverlay>div,
+.app[data-standalone=true] .detail,
+.app[data-standalone=true] .results {
+  background:linear-gradient(155deg,#15273c,#0a1422 70%);
+  border:1px solid #d6e8ff26;
+  border-radius:21px;
+  box-shadow:0 16px 48px #02071066;
+}
+.app[data-standalone=true] .results {max-height:min(67dvh,580px);scrollbar-width:thin}
+.app[data-standalone=true] .results>button {padding:13px 16px;gap:4px;border-bottom:1px solid var(--native-line)}
+.app[data-standalone=true] .results>button strong {font-size:15px;font-weight:550}
+.app[data-standalone=true] .results>button small {font-size:12px;color:#b9c9dd}
+.app[data-standalone=true] .results>p {padding:15px 16px;line-height:1.55}
+.app[data-standalone=true] .shelves {
+  display:flex;
+  position:sticky;
+  top:0;
+  z-index:2;
+  gap:4px;
+  background:#101f31;
+  padding:8px;
+  border-bottom:1px solid var(--native-line);
+}
+.app[data-standalone=true] .shelves button {
+  flex:1;
+  padding:8px 2px;
+  text-align:center;
+  border:0;
+  place-content:center;
+  color:#c2d0e3;
+  font-size:13px;
+  font-weight:550;
+  border-radius:12px;
+}
+.app[data-standalone=true] .shelves button[aria-pressed=true] {background:#294058;color:#fff}
+.app[data-standalone=true] .photoStrip {padding:0 14px 6px;scroll-padding:14px;scrollbar-width:none}
+.app[data-standalone=true] .photoStrip button {flex-basis:112px;border-radius:14px}
+.app[data-standalone=true] .photoStrip img {height:126px}
+.app[data-standalone=true] .photoStrip span {font-size:14px;padding:24px 12px 10px}
+.app[data-standalone=true] .detail>div:first-child {background:#132438;z-index:3}
+.app[data-standalone=true] .detail .targetTools {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  position:relative;
+  margin:4px 0 12px;
+  min-height:44px;
+}
+.app[data-standalone=true] .targetTools button:first-child {
+  position:relative;
+  z-index:1;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:10px 14px;
+  min-height:44px;
+  border:1px solid #ffffff36;
+  background:#07111fd9;
+  color:#f0f6ff;
+  font-size:13px;
+  border-radius:24px;
+}
+.app[data-standalone=true] .targetTools button[aria-pressed=true] {color:var(--native-gold);border-color:#ffda9d70}
+.app[data-standalone=true] .targetTools:has(img) {min-height:clamp(88px,15dvh,154px);align-items:flex-end;padding:10px}
+.app[data-standalone=true] .targetTools button:has(img) {position:absolute;inset:0;width:100%;height:100%;border-radius:14px;overflow:hidden}
+.app[data-standalone=true] .targetTools img {width:100%;height:100%;object-fit:cover}
+.app[data-standalone=true] .detail h2 {font:600 23px/1.22 var(--font-geist-sans);letter-spacing:-.03em}
+.app[data-standalone=true] .detail dl {gap:8px}
+.app[data-standalone=true] .detail dl>div {background:#a2c6ec0b;padding:10px;border-radius:12px;min-width:0}
+.app[data-standalone=true] .detail dd {font-size:16px;color:#f6f9ff;overflow-wrap:anywhere}
+.app[data-standalone=true] .detail dt {color:#b4c8dd}
+.app[data-standalone=true] .objectQuick button,.app[data-standalone=true] .timeTransport button:not(.timePlay) {
+  border-radius:14px;
+  background:#233750;
+  border-color:#ffffff12;
+  color:#f0f5ff;
+}
+.app[data-standalone=true] .objectQuick button[aria-pressed=true] {background:#584531;color:#ffdfa8}
+.app[data-standalone=true] .nativeSettings {background:linear-gradient(150deg,#14283f,#08121f 63%)}
+.app[data-standalone=true] .settingsHeader {background:#091523aa;border-bottom:1px solid var(--native-line)}
+.app[data-standalone=true] .settingsGroup>div {border-radius:19px;background:#1a2c41ba;border-color:#accfff1c}
+.app[data-standalone=true] .settingsRow {min-height:70px}
+.app[data-standalone=true] .settingsRow small {color:#bdcbde;font-size:12px}
+.app[data-standalone=true] .settingsRow strong {font-size:15px}
+.app[data-standalone=true] .settingsIcon {color:#ffda9d;background:transparent}
+.app[data-standalone=true] .settingsIntro {font-size:16px;line-height:1.45;color:#d7e3f2}
+@media (max-width:700px) {
+  .app[data-standalone=true][data-mobile-panel=object] .detail {max-height:min(63dvh,580px)}
+}
+@media (max-height:500px) {
+  .app[data-standalone=true] .results {max-height:calc(100dvh - var(--dock-height) - 114px)}
+  .app[data-standalone=true] .nativeQuick {grid-template-columns:repeat(2,44px)}
+  .bearing {max-width:calc(100% - 140px)}
+}
