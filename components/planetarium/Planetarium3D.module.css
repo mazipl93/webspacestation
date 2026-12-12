@@ -497,3 +497,46 @@
  .app[data-standalone=true] .rose svg {height:36px}
  .app[data-standalone=true] .aim {top:12px;max-width:45%;font-size:12px}
 }
+
+/* Observatory: photographic atlas and instrument console */
+.app[data-standalone=true] {
+ --native-gold:#ffcf94;--native-line:#abc4e636;color-scheme:dark;
+}
+.app[data-standalone=true] :is(.nativeSettings,.nativeTime,.results,.detail,.photoOverlay>div,.hub){
+ background:radial-gradient(ellipse at 98% 0%,#203552 0,transparent 58%),#080f1c;
+ color:#f6f7fb;border:1px solid #879ed244;box-shadow:0 12px 64px #01061388;
+}
+.app[data-standalone=true] :is(.nativeSettings,.nativeTime,.results,.detail,.hub) {animation:rise18 .26s cubic-bezier(.15,.83,.3,1)}
+.app[data-standalone=true] :is(.detail,.nativeSettings,.nativeTime,.photoOverlay) h2,.hub nav button {
+ font:400 clamp(23px,6vw,34px)/1.1 Georgia,serif;letter-spacing:-.035em;color:#fffbf3;
+}
+.app[data-standalone=true] :is(.nativeQuick,.bearing,.mobileDock,.settingsHeader){background:#080f1cf2;border-color:#94b1e457}
+.app[data-standalone=true] .mobileDock{grid-template-columns:1fr 1.24fr 1fr .85fr 1.2fr;background:linear-gradient(180deg,#131f34f2,#060c17)}
+.app[data-standalone=true] .mobileDock button{font-weight:550;transition:background .2s,color .2s}
+.app[data-standalone=true] .nativeQuick{border:1px solid var(--native-line);border-radius:24px;overflow:hidden}
+.app[data-standalone=true] .nativeQuick button{color:#faf4e9}
+.app[data-standalone=true] .bearing{border-color:var(--native-gold);border-radius:0 18px 18px 0}
+.app[data-standalone=true] .rose svg{filter:drop-shadow(0 0 10px #809ed980)}
+.hub {position:absolute;z-index:24;display:flex;flex-direction:column;bottom:var(--dock-height);left:0;right:0;margin:auto;max-width:860px;height:min(78dvh,780px);max-height:calc(100dvh - var(--dock-height) - env(safe-area-inset-top));padding:0 16px;isolation:isolate;border-radius:20px 20px 0 0}
+.hub header,.hub label,.hub nav {display:flex;align-items:center;justify-content:space-between}
+.hub header {min-height:44px;color:#bbcee9;font:11px monospace;letter-spacing:.2em}
+.hub header button{font-size:26px;min-width:44px;min-height:44px}
+.hub nav{border-bottom:1px solid var(--native-line);gap:12px;justify-content:flex-start}
+.hub nav button{min-height:48px;color:#b1c2d8;font-size:clamp(20px,5.6vw,30px);padding:0 3px 6px}
+.hub nav button[aria-pressed=true]{color:var(--native-gold);box-shadow:inset 0 -2px}
+.hub label{min-height:54px;gap:6px;font-size:14px;color:#edf4ff}
+.hub input{accent-color:#ffc884;width:19px;height:19px;vertical-align:middle}
+.hub select{background:#1b2c45;color:white;padding:10px;border-radius:5px}
+.hubPage{overflow:auto;overscroll-behavior:contain;padding-bottom:24px;animation:rise18 .25s ease-out}
+.hubPage p{font-size:15px;line-height:1.55;color:#cbdbef;margin:18px 0}
+.hubPage>button{width:100%;text-align:left;color:var(--native-gold);padding:14px 0;border-block:1px solid var(--native-line)}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,47%),1fr));gap:7px}
+.frames button{position:relative;display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;aspect-ratio:4/5;padding:12px;isolation:isolate;overflow:hidden;border-radius:5px;color:white;text-align:left;background:#101b2c}
+.frames button:first-child{grid-column:1/-1;aspect-ratio:2.1;max-height:285px;width:100%}
+.frames button:after,.frames img{content:"";position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;transition:transform .65s ease}
+.frames button:after{background:linear-gradient(transparent 25%,#030714eb)}
+.frames button:is(:hover,:focus-visible) img{transform:scale(1.09)}
+.frames strong{font:400 clamp(17px,4vw,24px)/1.1 Georgia,serif;overflow-wrap:anywhere}
+.frames small{font:12px monospace;color:#ffe1b5;margin-bottom:7px}
+@keyframes rise18{from{transform:translateY(12px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.app[data-standalone=true] :is(.nativeSettings,.nativeTime,.results,.detail,.hub,.hubPage){animation:none}.frames img{transition:none}}

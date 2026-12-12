@@ -1,6 +1,7 @@
 package pl.webspacestation.observatory;
 
 import android.content.Context;
+import android.net.*;
 import android.hardware.*;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
@@ -29,6 +30,13 @@ public class SkyAim extends Plugin implements SensorEventListener {
     private synchronized void halt() {
         running=false;
         if (manager!=null) manager.unregisterListener(this);
+    }
+    @PluginMethod public void connection(PluginCall call) {
+        ConnectivityManager cm=(ConnectivityManager)getContext().getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkCapabilities caps=cm==null?null:cm.getNetworkCapabilities(cm.getActiveNetwork());
+        JSObject result=new JSObject();
+        result.put("wifi",caps!=null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI));
+        call.resolve(result);
     }
     @PluginMethod public void stop(PluginCall call) { halt(); call.resolve(); }
     @Override protected void handleOnPause() { paused=true; halt(); }

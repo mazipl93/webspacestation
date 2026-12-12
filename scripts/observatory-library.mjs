@@ -36,8 +36,10 @@ for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
 for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
 if(!fields.length){console.error("No prepared optical fields");process.exit(1)}
+if(process.argv.includes("--compact"))for(const f of fields)f.tiled=false;
 fields.sort((a,b)=>a.id.localeCompare(b.id,"en"));const library={schema:1,revision:sha(JSON.stringify(fields)),fields};
 await atomic("optical/library.json",library);keys.add("optical/library.json");
+if(process.argv.includes("--compact")){for(const key of keys)if(key.startsWith("optical/")&&(key.includes("/tiles/")||key.endsWith("/4096.webp")||key.endsWith("/2048.webp")))keys.delete(key)}
 const files=[];
 for(const key of [...keys].sort()){try{const s=await file(key);const h=createHash("sha256");for await(const chunk of createReadStream(path.join(root,key)))h.update(chunk);files.push({key,bytes:s.size,sha256:h.digest("hex")})}catch(e){problems.push(key+": "+e.message)}}
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}

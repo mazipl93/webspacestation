@@ -11,6 +11,7 @@ if(Capacitor.isNativePlatform()){
    return ()=>{void aim.stop();void listener.remove()};
   },
   platform,
+  async wifi(){return (await aim.connection()).wifi},
   async getLocation(){
    let p=await Geolocation.checkPermissions();
    if(p.coarseLocation!=="granted"&&p.location!=="granted")p=await Geolocation.requestPermissions({permissions:["coarseLocation"]});
