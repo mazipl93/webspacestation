@@ -138,5 +138,47 @@
     "source": "https://www.eso.org/public/images/sombrero/",
     "download": "https://cdn.eso.org/images/large/sombrero.jpg",
     "license": "CC BY 4.0"
+  },
+  {
+    "id": "m31",
+    "asset": "heic1502b",
+    "name": "M31 · Galaktyka Andromedy",
+    "ra": 10.7522650252,
+    "dec": 41.2608707142,
+    "width": 6.033333333333333,
+    "height": 3.902,
+    "northRight": -1.9,
+    "credit": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+    "source": "https://esahubble.org/images/heic1502b/",
+    "download": "https://cdn.esahubble.org/archives/images/publicationjpg/heic1502b.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "m51",
+    "asset": "heic0506a",
+    "name": "M51 · Galaktyka Wir",
+    "ra": 202.468074158,
+    "dec": 47.213174399,
+    "width": 0.15933333333333335,
+    "height": 0.11066666666666666,
+    "northRight": 91.9,
+    "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+    "source": "https://esahubble.org/images/heic0506a/",
+    "download": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0506a.jpg",
+    "license": "CC BY 4.0"
+  },
+  {
+    "id": "m57",
+    "asset": "heic1310a",
+    "name": "M57 · Mgławica Pierścień",
+    "ra": 283.396717725,
+    "dec": 33.028925174,
+    "width": 0.035,
+    "height": 0.035,
+    "northRight": -11.7,
+    "credit": "NASA, ESA, and C. Robert O’Dell (Vanderbilt University).",
+    "source": "https://esahubble.org/images/heic1310a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1310a.jpg",
+    "license": "CC BY 4.0"
   }
 ]

@@ -52,7 +52,23 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 5").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.13.2-cap9"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 6").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.14"');await writeFile(gradle,gradleText);
+const resources = path.join(android, "app/src/main/res");
+const branding = path.join(template, "branding");
+await copyFile(path.join(branding, "observatory.xml"), path.join(resources, "drawable/observatory.xml"));
+for (const name of ["ic_launcher", "ic_launcher_round"]) {
+  await copyFile(path.join(branding, "launcher.xml"), path.join(resources, "mipmap-anydpi-v26", name + ".xml"));
+}
+await writeFile(path.join(resources, "values/ic_launcher_background.xml"),
+  '<resources><color name="ic_launcher_background">#091324</color></resources>');
+const styles = path.join(resources, "values/styles.xml");
+const launchTheme = (await readFile(styles, "utf8")).replace(
+  '<item name="android:background">@drawable/splash</item>',
+  `<item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/observatory</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>`
+);
+await writeFile(styles, launchTheme);
 const mf=path.join(android,"app/src/main/AndroidManifest.xml");
 let xml=await readFile(mf,"utf8");
 for(const permission of ["android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}

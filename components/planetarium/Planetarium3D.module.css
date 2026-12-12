@@ -162,3 +162,107 @@
 .timeInputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.timeInputs label{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#adbbca;min-width:0}.timeInputs input{width:100%;min-width:0;min-height:44px;border:1px solid #ffffff20;background:#0c141e;border-radius:9px;padding:7px;color:#e8eef5;font-size:15px;font-variant-numeric:tabular-nums;color-scheme:dark}.timeError{font-size:12px;color:#f1b3a5;padding-top:8px}
 @media(max-height:500px) and (orientation:landscape){.nativeTime{left:auto;width:min(460px,68vw);right:10px}}
 @media(prefers-reduced-motion:reduce){.app[data-standalone=true] .nativeSettings,.app[data-standalone=true] .settingsScroll,.app[data-standalone=true][data-mobile-panel=object] .detail,.app[data-standalone=true] .nativeTime,.app[data-standalone=true] .help,.app[data-standalone=true] .appearance,.app[data-standalone=true][data-mobile-panel=search] .search,.app[data-standalone=true] .results,.app[data-standalone=true] .photoOverlay>div{animation:none}.app[data-standalone=true] button{transition:none!important}}
+
+/* Observatory: first light */
+.app[data-standalone=true] .startup {
+  isolation:isolate;
+  background:#030812;
+  overflow:auto;
+  padding: max(24px,env(safe-area-inset-top)) 24px calc(88px + env(safe-area-inset-bottom));
+}
+.launchSky {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.64;
+  z-index:-2;
+  animation:drift 18s ease-out both;
+}
+.app[data-standalone=true] .startup::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg,#050c1b33,#050b17aa 48%,#040914 100%);
+}
+.app[data-standalone=true] .startupContent {
+  text-align:center;
+  justify-items:center;
+  gap:12px;
+  width:min(340px,100%);
+}
+.app[data-standalone=true] .startupMark {
+  border:0;
+  background:transparent;
+  width:min(56vw,220px);
+  height:auto;
+  overflow:visible;
+  margin:30px 0;
+  animation:arrive .65s ease-out both;
+}
+.app[data-standalone=true] .startupMark img { animation:none; filter:drop-shadow(0 3px 14px #000b) }
+.app[data-standalone=true] .startupMark::after {
+  inset:-15% -22%;
+  height:auto;
+  border:1px solid #f5d6a64d;
+  border-radius:50%;
+  background:transparent;
+  box-shadow:none;
+  transform:rotate(0deg);
+  animation:none;
+}
+.app[data-standalone=true] .startupMark::before {
+  content:"";
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#fff3dc;
+  box-shadow:0 0 6px #fff,0 0 18px 4px #ffae5d;
+  offset-path:ellipse(72% 65% at 50% 50%);
+  transform-origin:center;
+  animation:orbitDot 3.8s linear infinite;
+}
+.app[data-standalone=true] .startup h1 {
+  font:500 clamp(20px,5vw,25px)/1.4 var(--font-geist-sans);
+  letter-spacing:.21em;
+  text-indent:.21em;
+  text-transform:uppercase;
+}
+.app[data-standalone=true] .startupProgress,.app[data-standalone=true] .startupMetrics {width:86%}
+.app[data-standalone=true] .startupProgress {height:2px}
+.app[data-standalone=true] .startupProgress i {background:linear-gradient(90deg,#ac8251,#ffe6bc)}
+.app[data-standalone=true] .startupBottom {font:10px/1.5 var(--font-geist-sans);letter-spacing:0;bottom:calc(16px + env(safe-area-inset-bottom))}
+.app[data-standalone=true] .mobileDock {
+  background:linear-gradient(180deg,#101d30ed,#070f1df7);
+  border-top:1px solid #b8d5fa29;
+  backdrop-filter:blur(16px);
+}
+.app[data-standalone=true] .mobileDock button:is([aria-expanded=true],[aria-pressed=true]){
+  color:#ffe1ad;
+  background:linear-gradient(#ffc4781f,transparent);
+  box-shadow:inset 0 2px #efc38b;
+}
+.app[data-standalone=true] .results,.app[data-standalone=true] .detail,.app[data-standalone=true] .nativeSettings {
+  background:linear-gradient(150deg,#142338,#09111f 65%);
+  border:1px solid #b7cfee26;
+}
+.app[data-standalone=true] .results {max-height: min(60dvh,520px)}
+.photoStrip {display:flex;gap:8px;overflow-x:auto;padding:0 10px 8px;scroll-snap-type:x proximity}
+.app .results .photoStrip button {flex:0 0 92px;position:relative;padding:0;overflow:hidden;border-radius:10px;scroll-snap-align:start}
+.photoStrip img {width:100%;height:100px;object-fit:cover}
+.photoStrip span {position:absolute;inset:auto 0 0;padding:16px 9px 7px;background:linear-gradient(transparent,#030810eb);font-size:13px;font-weight:600;color:white}
+@keyframes arrive {from {opacity:0;transform:scale(.92)} to {opacity:1;transform:scale(1)}}
+@keyframes orbitDot {from {offset-distance:58%} to {offset-distance:158%}}
+@keyframes drift {from {transform:scale(1.09)} to {transform:scale(1)}}
+@media (max-height:520px) {
+  .app[data-standalone=true] .startupMark {width:120px;margin:12px 0}
+  .app[data-standalone=true] .startupContent {gap:5px}
+  .app[data-standalone=true] .startup {padding-top:10px;padding-bottom:56px}
+  .app[data-standalone=true] .startupBottom {bottom:4px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .launchSky,.app[data-standalone=true] .startupMark,.app[data-standalone=true] .startupMark::before {animation:none}
+}
