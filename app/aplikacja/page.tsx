@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import AndroidDownload from "./AndroidDownload";
 
 export const metadata: Metadata = {
   title: "WSS Observatory – pobierz aplikację",
@@ -68,7 +69,7 @@ export default function AppDownloadPage() {
             <h2>Android</h2>
             <p>Bezpłatna wersja testowa. Instalator APK do pobrania bezpośrednio, poza Google Play.</p>
             <div className="meta">{version} · 48,4 MB · Android 8.0+ (minimum techniczne)</div>
-            <a className="button" href={apk}>Pobierz APK na Androida ↓</a>
+            <AndroidDownload href={apk} />
           </article>
           <article className="platform ios">
             <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M21 7c1.6-1.6 2.4-3.4 2.3-5.3-2 .2-4 1.3-5.2 2.8-1 1.2-2 3.1-1.7 4.9 1.8.1 3.5-.9 4.6-2.4ZM26.6 18c0-3.5 2.8-5.3 2.9-5.4-1.6-2.4-4.1-2.7-5-2.7-2.1-.2-4.1 1.3-5.2 1.3s-2.7-1.3-4.5-1.3c-2.3 0-4.4 1.4-5.6 3.5-2.4 4.2-.6 10.4 1.7 13.8 1.2 1.7 2.6 3.5 4.4 3.4 1.7-.1 2.4-1.1 4.5-1.1 2.1 0 2.7 1.1 4.6 1 1.9 0 3.1-1.7 4.2-3.4 1.3-1.9 1.8-3.8 1.9-3.9-.1 0-3.9-1.5-3.9-5.2Z" transform="translate(-3 0)"/></svg>
