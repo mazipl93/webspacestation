@@ -36,12 +36,12 @@ export function ObservatoryHub({fields,objects,choose,close,iss,star,toggle,sync
  <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
  <img alt="" loading="lazy" referrerPolicy="no-referrer" src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
  <label>Stacja ISS<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
- <label>Starlink · do 24 z ostatnich startów<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
+ <label>Starlink · do 24 obiektów<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.</p>
  {iss&&!sats.some(o=>o.id==="iss")&&<p>Brak aktualnej orbity ISS dla tej chwili.</p>}
  {star&&!sats.some(o=>o.id.startsWith("sat-"))&&<p>Brak aktualnych orbit Starlink dla tej chwili.</p>}
  {sats.map(o=><button key={o.id} onClick={()=>choose(o)}>{o.name} · {o.alt.toFixed(1)}°　↗</button>)}
- <p>Źródła orbit · CelesTrak i Where the ISS at</p></>:<>
+ <p>Źródła orbit · CelesTrak, Where the ISS at, SatNOGS, TLE API (Ivan Stanojević)</p></>:<>
  <p>{status}</p>
  <label>Pobieranie<select value={mode} onChange={e=>{const m=e.target.value as Mode;localStorage.setItem("wss-network",m);change(m);sync()}}><option value="auto">Automatyczne</option>{nativeBridge()&&<option value="wifi">Tylko Wi-Fi</option>}<option value="offline">Offline</option></select></label>
  <button onClick={sync}>Odśwież katalog i orbity</button>
