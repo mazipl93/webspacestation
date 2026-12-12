@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import AndroidDownload from "./AndroidDownload";
+import Link from "next/link";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "WSS Observatory – pobierz aplikację",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const version = "3.0-alpha.18";
-const apk = "/pobierz/wss-observatory.apk";
+const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.18/WSS-Observatory-3.0-alpha.18.apk";
 const sha256 = "414c2f9026a325a23c603ed087107cd31768bc124929d2e012095d3e7a04a23d";
 
 export default function AppDownloadPage() {
@@ -54,8 +55,8 @@ export default function AppDownloadPage() {
       `}</style>
       <div className="wrap">
         <header className="top">
-          <a className="brand" href="/"><img src="/brand/wss-logo.png" alt="" />WEB SPACE STATION</a>
-          <a className="back" href="/">← Portal WSS</a>
+          <Link className="brand" href="/"><Image src="/brand/wss-logo.png" alt="" width={44} height={44} unoptimized />WEB SPACE STATION</Link>
+          <Link className="back" href="/">← Portal WSS</Link>
         </header>
         <section className="hero">
           <div className="eyebrow">Mobilne obserwatorium · WSS</div>
@@ -69,12 +70,12 @@ export default function AppDownloadPage() {
             <h2>Android</h2>
             <p>Bezpłatna wersja testowa. Instalator APK do pobrania bezpośrednio, poza Google Play.</p>
             <div className="meta">{version} · 48,4 MB · Android 8.0+ (minimum techniczne)</div>
-            <AndroidDownload href={apk} />
+            <a className="button" href={apk}>Pobierz APK na Androida ↓</a>
           </article>
           <article className="platform ios">
             <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M21 7c1.6-1.6 2.4-3.4 2.3-5.3-2 .2-4 1.3-5.2 2.8-1 1.2-2 3.1-1.7 4.9 1.8.1 3.5-.9 4.6-2.4ZM26.6 18c0-3.5 2.8-5.3 2.9-5.4-1.6-2.4-4.1-2.7-5-2.7-2.1-.2-4.1 1.3-5.2 1.3s-2.7-1.3-4.5-1.3c-2.3 0-4.4 1.4-5.6 3.5-2.4 4.2-.6 10.4 1.7 13.8 1.2 1.7 2.6 3.5 4.4 3.4 1.7-.1 2.4-1.1 4.5-1.1 2.1 0 2.7 1.1 4.6 1 1.9 0 3.1-1.7 4.2-3.4 1.3-1.9 1.8-3.8 1.9-3.9-.1 0-3.9-1.5-3.9-5.2Z" transform="translate(-3 0)"/></svg>
             <h2>iOS</h2>
-            <p>Wersja dla iPhone'a jest w planach. Nie jest jeszcze dostępna do pobrania.</p>
+            <p>Wersja dla iPhone’a jest w planach. Nie jest jeszcze dostępna do pobrania.</p>
             <div className="meta">Data premiery nie została ustalona.</div>
             <button type="button" className="button" disabled>Wkrótce</button>
           </article>
@@ -97,12 +98,12 @@ export default function AppDownloadPage() {
           <section className="section">
             <h2>Pomóż nam rozwijać aplikację</h2>
             <p>Twoje uwagi są istotne. Jeżeli zauważysz błąd, opisz model telefonu, wersję Androida, wersję aplikacji i okoliczności jego wystąpienia. Nie przesyłaj danych osobowych ani dokładnej lokalizacji, jeśli nie są niezbędne.</p>
-            <p><a href="/kontakt">Zgłoś błąd lub sugestię →</a></p>
-            <p>Nie masz telefonu z Androidem? Wypróbuj <a href="/planetarium">obserwatorium w przeglądarce</a>.</p>
+            <p><Link href="/kontakt">Zgłoś błąd lub sugestię →</Link></p>
+            <p>Nie masz telefonu z Androidem? Wypróbuj <Link href="/planetarium">obserwatorium w przeglądarce</Link>.</p>
           </section>
         </div>
         <div className="checksum">SHA-256 pliku APK (kontrola integralności)<code>{sha256}</code></div>
-        <footer><span>© Web Space Station · WSS Observatory</span><a href="/polityka-prywatnosci">Polityka prywatności portalu</a></footer>
+        <footer><span>© Web Space Station · WSS Observatory</span><Link href="/polityka-prywatnosci">Polityka prywatności portalu</Link></footer>
       </div>
     </main>
   );
