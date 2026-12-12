@@ -75,7 +75,7 @@ export const OG_PAGE_REGISTRY: Record<string, OgPageEntry> = {
     id: "mapa",
     path: "/mapa",
     headline: "ISS tracker na żywo",
-    subtitle: "Gdzie jest ISS · orbita · mapa startów rakiet",
+    subtitle: "Pozycja i orbita ISS · widoczne przeloty nad Polską",
     alt: "ISS tracker na żywo, mapa pozycji Międzynarodowej Stacji Kosmicznej na orbicie",
     accent: "#ffb830",
     backgroundImage: "/og/home-cover.jpg",

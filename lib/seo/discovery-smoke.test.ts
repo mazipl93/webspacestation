@@ -8,19 +8,22 @@ import {
   SEO_SITEMAP_PATHS,
 } from "@/lib/seo/public-routes";
 import { buildSitemapIndexLocations } from "@/lib/seo/sitemap-builders";
+import { getInteractiveTool } from "@/lib/seo/interactive-tools";
+import { buildToolPageMetadata } from "@/lib/seo/tool-metadata";
 
 describe("discovery SEO smoke", () => {
-  it("sitemap index lists pages, articles, and news only", () => {
+  it("sitemap index lists pages, articles, news and Atlas", () => {
     const locations = buildSitemapIndexLocations();
-    assert.equal(locations.length, 3);
-    assert.match(locations[2]!, /\/sitemaps\/news\.xml$/);
+    assert.deepEqual(locations.map(url => new URL(url).pathname).sort(), [
+      "/sitemaps/articles.xml", "/sitemaps/atlas.xml", "/sitemaps/news.xml", "/sitemaps/pages.xml",
+    ]);
     for (const url of locations) {
       assert.doesNotMatch(url, /\/tag\//);
       assert.doesNotMatch(url, /\/feed/);
     }
   });
 
-  it("SEO_SITEMAP_PATHS excludes tags, feeds, rss, and legacy kalendarz", () => {
+  it("SEO_SITEMAP_PATHS excludes noindex pages and legacy redirects", () => {
     for (const path of SEO_SITEMAP_PATHS) {
       assert.doesNotMatch(path, /^\/tag\//);
       assert.doesNotMatch(path, /^\/feed/);
@@ -29,7 +32,9 @@ describe("discovery SEO smoke", () => {
     }
     assert.ok(SEO_SITEMAP_PATHS.includes("/starty"));
     assert.ok(SEO_SITEMAP_PATHS.includes("/aktualnosci"));
-    assert.ok(SEO_SITEMAP_PATHS.includes("/sledziss"));
+    assert.ok(SEO_SITEMAP_PATHS.includes("/mapa"));
+    assert.ok(!SEO_SITEMAP_PATHS.includes("/sledziss"));
+    assert.ok(!SEO_SITEMAP_PATHS.includes("/iss-tracker"));
   });
 
   it("robots disallows tag and feed paths", () => {
@@ -42,6 +47,22 @@ describe("discovery SEO smoke", () => {
     assert.ok(blocked.some((entry) => entry.includes("/tag/")));
     assert.ok(blocked.some((entry) => entry.includes("/feed/")));
     assert.ok(blocked.some((entry) => entry.includes("/search")));
+  });
+
+  it("uses the same canonical ISS URL on staging and production", () => {
+    const tool = getInteractiveTool("iss-tracker");
+    const canonical = buildToolPageMetadata(tool).alternates?.canonical;
+    assert.equal(new URL(String(canonical)).pathname, "/mapa");
+    const before = process.env.WSS_CF_STAGING;
+    try {
+      process.env.WSS_CF_STAGING = "1";
+      const metadata = buildToolPageMetadata(tool);
+      assert.equal(metadata.alternates?.canonical, canonical);
+      assert.deepEqual(metadata.robots, { index: false, follow: false });
+    } finally {
+      if (before === undefined) delete process.env.WSS_CF_STAGING;
+      else process.env.WSS_CF_STAGING = before;
+    }
   });
 
   it("utility paths are noindex candidates", () => {

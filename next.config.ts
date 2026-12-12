@@ -5,6 +5,21 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  webpack(config, { isServer, webpack }) {
+    if (!isServer) {
+      // The client uses SGP4 in JavaScript. Satellite.js also exports optional
+      // WASM runtimes which import Node worker modules even in a browser build.
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(
+        /^\.\/wasm\/index\.js$/,
+        (resource: { context: string; request: string }) => {
+          if (/[\\/]satellite\.js[\\/]dist$/.test(resource.context)) {
+            resource.request = "data:text/javascript,export {}";
+          }
+        },
+      ));
+    }
+    return config;
+  },
   async headers() {
     // Prevent preview deployments from competing with the production domain.
     return process.env.WSS_CF_STAGING === "1" || process.env.VERCEL_ENV === "preview" ? [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}] : [];

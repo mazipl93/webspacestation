@@ -162,21 +162,19 @@ export function buildWebApplicationJsonLd(tool: InteractiveToolSeo) {
     applicationCategory: "ScienceApplication",
     applicationSubCategory: "Space & Astronomy",
     operatingSystem: "Web",
-    browserRequirements: "Requires JavaScript. WebGL recommended.",
+    browserRequirements: "Requires JavaScript.",
     inLanguage: "pl-PL",
     isAccessibleForFree: true,
     keywords: tool.keywords.join(", "),
     featureList: tool.featureList,
-    audience: {
-      "@type": "Audience",
-      audienceType: "Space enthusiasts, amateur astronomers, ISS observers",
-    },
-    about: {
-      "@type": "Thing",
-      name: "International Space Station",
-      alternateName: "ISS",
-      identifier: "NORAD 25544",
-    },
+    ...(tool.id === "iss-tracker" ? {
+      about: {
+        "@type": "Thing",
+        name: "Międzynarodowa Stacja Kosmiczna",
+        alternateName: "ISS",
+        identifier: "NORAD 25544",
+      },
+    } : {}),
     ...(ogImage ? { image: ogImage } : {}),
     offers: {
       "@type": "Offer",
@@ -232,10 +230,6 @@ export function buildToolWebPageJsonLd(tool: InteractiveToolSeo) {
       "@id": `${siteUrl}/#website`,
       name: ORG_NAME,
       url: siteUrl,
-    },
-    about: {
-      "@type": "Thing",
-      name: "International Space Station tracking",
     },
     mainEntity: {
       "@id": `${url}#app`,

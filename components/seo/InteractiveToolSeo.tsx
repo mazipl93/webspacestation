@@ -14,7 +14,6 @@ type Props = {
 export function ToolPageJsonLd({ tool, breadcrumbLabel }: Props) {
   const data = buildInteractiveToolJsonLd(tool, [
     { name: "Strona główna", path: "/" },
-    { name: "Odkrywaj", path: "/starty" },
     { name: breadcrumbLabel ?? tool.headline, path: tool.path },
   ]);
 

@@ -31,12 +31,12 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
   "iss-tracker": {
     id: "iss-tracker",
     path: "/mapa",
-    title: "ISS tracker na żywo · gdzie jest stacja kosmiczna",
-    headline: "ISS tracker na żywo · mapa pozycji stacji i startów",
+    title: "ISS na żywo: mapa pozycji i przeloty nad Polską",
+    headline: "ISS na żywo: pozycja i widoczne przeloty",
     description:
-      "Śledź Międzynarodową Stację Kosmiczną na żywo: pozycja ISS na mapie, orbita, prędkość, wysokość i platformy startowe nadchodzących rakiet.",
+      "Zobacz, gdzie jest ISS. Mapa co sekundę oblicza pozycję stacji, pokazuje trasę i prędkość. Sprawdź najbliższe widoczne przeloty ISS nad Twoim miastem.",
     longDescription:
-      "Sprawdź, gdzie nad Ziemią leci ISS w tej chwili. Mapa pokazuje pozycję stacji na orbicie, trasę lotu i miejsca planowanych startów rakiet. Dane odświeżane na bieżąco, bez instalacji aplikacji.",
+      "Mapa pokazuje bieżącą pozycję ISS, przebytą i przewidywaną trasę oraz zasięg horyzontu stacji. Wybierz miasto lub podaj współrzędne, żeby poznać godzinę i kierunek widocznego przelotu. Prognozę podajemy w polskim czasie lokalnym.",
     keywords: [
       "ISS tracker",
       "śledzenie ISS",
@@ -52,7 +52,7 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
       "mapa startów rakiet",
     ],
     featureList: [
-      "Regularnie aktualizowana pozycja ISS wyliczana z TLE i SGP4",
+      "Pozycja ISS obliczana co sekundę w przeglądarce z danych orbitalnych",
       "Orbita i parametry lotu stacji",
       "Platformy startowe nadchodzących misji",
       "Integracja z harmonogramem startów WSS",
@@ -63,17 +63,17 @@ export const INTERACTIVE_TOOLS: Record<InteractiveToolId, InteractiveToolSeo> = 
       {
         question: "Jak śledzić ISS na żywo?",
         answer:
-          "Na mapie WSS zobaczysz aktualną pozycję Międzynarodowej Stacji Kosmicznej na Ziemi, wysokość, prędkość i trasę orbity. Dane są odświeżane automatycznie.",
+          "Otwórz mapę i włącz Śledź ISS, aby widok podążał za stacją. Przeglądarka przelicza jej pozycję co sekundę z elementów orbity TLE. To prognoza położenia oparta na modelu orbitalnym.",
       },
       {
         question: "Czy mogę zobaczyć ISS gołym okiem?",
         answer:
-          "Tak. ISS bywa widoczna o zmierzchu i świcie jako jasny punkt przelatujący po niebie. Tracker pomaga ustalić, nad którym regionem Ziemi stacja leci w danej chwili.",
+          "Tak. Szukaj jasnego punktu poruszającego się po niebie. W sekcji „Kiedy zobaczę ISS?” wybierz miejscowość i sprawdź czas, kierunek oraz najwyższe położenie stacji nad horyzontem.",
       },
       {
         question: "Czy mapa pokazuje też starty rakiet?",
         answer:
-          "Tak. Na tej samej mapie zaznaczone są platformy startowe i nadchodzące starty. Pełny harmonogram z odliczaniem znajdziesz w sekcji Starty rakiet.",
+          "Włącz warstwę Kosmodromy, aby zobaczyć platformy startowe. Godziny nadchodzących misji znajdziesz na stronie Starty rakiet.",
       },
     ],
     relatedToolIds: ["rocket-launches", "aurora-terminal"],

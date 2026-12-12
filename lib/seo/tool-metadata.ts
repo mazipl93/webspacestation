@@ -10,6 +10,7 @@ export function buildToolPageMetadata(tool: InteractiveToolSeo): Metadata {
   const og = getPageOgImageForPath(tool.path);
   const cleanTitle = sanitizeSeoTitle(tool.title);
   const pageTitle = formatPageTitle(cleanTitle);
+  const staging = process.env.WSS_CF_STAGING === "1" || process.env.VERCEL_ENV === "preview";
 
   return {
     title: cleanTitle,
@@ -17,7 +18,7 @@ export function buildToolPageMetadata(tool: InteractiveToolSeo): Metadata {
     keywords: tool.keywords,
     alternates: { canonical },
     category: "science",
-    robots: { index: true, follow: true },
+    robots: { index: !staging, follow: !staging },
     openGraph: {
       url: canonical,
       title: pageTitle,
