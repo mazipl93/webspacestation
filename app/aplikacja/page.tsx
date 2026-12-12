@@ -3,13 +3,13 @@ import Link from "next/link";
 import Image from "next/image";
 
 export const metadata: Metadata = {
-  title: "WSS Observatory – pobierz aplikację",
+  title: "WSS Observatory | Pobierz aplikację",
   description: "Bezpłatne planetarium WSS Observatory. Pobierz testową wersję alpha na Androida. Wersja iOS w przygotowaniu.",
 };
 
-const version = "3.0-alpha.18";
-const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.18/WSS-Observatory-3.0-alpha.18.apk";
-const sha256 = "414c2f9026a325a23c603ed087107cd31768bc124929d2e012095d3e7a04a23d";
+const version = "3.0-alpha.19";
+const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.19/WSS-Observatory-3.0-alpha.19.apk";
+const sha256 = "1ef0ecaabf4b35f382941335b58a67dbd93d0e1d049ef13fa3ccf38005c4daf5";
 
 export default function AppDownloadPage() {
   return (
@@ -62,14 +62,14 @@ export default function AppDownloadPage() {
           <div className="eyebrow">Mobilne obserwatorium · WSS</div>
           <h1>WSS <span>Observatory.</span></h1>
           <p className="intro">Odkrywaj nocne niebo z telefonu. Poznawaj gwiazdy, planety i obiekty głębokiego kosmosu, przeglądaj fotografie astronomiczne i sprawdzaj pozycje obiektów na interaktywnej mapie nieba.</p>
-          <div className="status">WCZESNY DOSTĘP / ALPHA 18</div>
+          <div className="status">WCZESNY DOSTĘP / ALPHA 19</div>
         </section>
         <section className="grid" aria-label="Wybierz platformę">
           <article className="platform">
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 19a11 11 0 0 1 22 0v5H5zM10 10 7 5m15 5 3-5"/><circle cx="11" cy="16" r="1" fill="currentColor"/><circle cx="21" cy="16" r="1" fill="currentColor"/></svg>
             <h2>Android</h2>
             <p>Bezpłatna wersja testowa. Instalator APK do pobrania bezpośrednio, poza Google Play.</p>
-            <div className="meta">{version} · 48,4 MB · Android 8.0+ (minimum techniczne)</div>
+            <div className="meta">{version} · 49,3 MB · Android 8.0+ (minimum techniczne)</div>
             <a className="button" href={apk}>Pobierz APK na Androida ↓</a>
           </article>
           <article className="platform ios">
