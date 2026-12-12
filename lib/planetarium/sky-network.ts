@@ -129,10 +129,11 @@ export async function skyFetch(input:RequestInfo|URL,init?:RequestInit){
  const match=/^\/planetarium\/optical\/([a-z0-9-]+)\/(2048|4096)\.webp$/.exec(path);
  if(match){
    const image=await photo(match[1],init?.signal??AbortSignal.timeout(20000));
-   if(match[2]==="4096")return new Response(image);
+   const limit=Number(match[2]);
    const bitmap=await createImageBitmap(image);
    try{
-     const scale=Math.min(1,2048/Math.max(bitmap.width,bitmap.height));
+     const scale=Math.min(1,limit/Math.max(bitmap.width,bitmap.height));
+     if(scale===1)return new Response(image);
      const canvas=new OffscreenCanvas(Math.round(bitmap.width*scale),Math.round(bitmap.height*scale));
      canvas.getContext("2d")!.drawImage(bitmap,0,0,canvas.width,canvas.height);
      return new Response(await canvas.convertToBlob({type:"image/jpeg",quality:.96}));
