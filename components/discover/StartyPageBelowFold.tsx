@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Map, Rocket, Sparkles, type LucideIcon } from "lucide-react";
+import { ChevronRight, Map, Rocket, Waves, type LucideIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import StartyLaunchNewsSection from "@/components/discover/StartyLaunchNewsSection";
 import {
@@ -27,14 +27,14 @@ const DISCOVER_LINKS = [
     href: "/zorza",
     label: "Terminal zorzy polarnej",
     description: "Indeks Kp, wiatr słoneczny i prognoza zorzy na żywo",
-    icon: Sparkles,
+    icon: Waves,
     accent: "#44ff88",
   },
 ] as const;
 
 const TOOL_ICONS: Partial<Record<InteractiveToolSeo["id"], LucideIcon>> = {
   "iss-tracker": Map,
-  "aurora-terminal": Sparkles,
+  "aurora-terminal": Waves,
   "rocket-launches": Rocket,
 };
 

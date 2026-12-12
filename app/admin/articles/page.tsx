@@ -428,9 +428,9 @@ export default function ArticlesListPage() {
           <p className="text-meta text-text-secondary">
             {dueScheduledCount}{" "}
             {dueScheduledCount === 1
-              ? "artykuł ma minąły termin"
-              : "artykułów ma minęty termin"}{" "}
-            — przy otwartym CMS publikacja następuje automatycznie (co ~30 s).
+              ? "artykuł ma miniony termin"
+              : "artykułów ma miniony termin"}.{" "}
+            CMS publikuje zaplanowane artykuły automatycznie, gdy panel jest otwarty.
             Możesz też użyć przycisku poniżej.
           </p>
           <Button
@@ -450,7 +450,7 @@ export default function ArticlesListPage() {
               ? `Zaznaczono: ${selectedCount} z ${articles.length}`
               : isArchiveView
                 ? `W archiwum: ${articles.length}`
-                : `Na liście: ${articles.length} — zaznacz kwadraciki przy artykułach`}
+                : `Na liście: ${articles.length}. Zaznacz artykuły, aby wykonać operację grupową.`}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {!isArchiveView && mayPublish ? (

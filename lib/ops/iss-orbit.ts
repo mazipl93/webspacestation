@@ -20,7 +20,14 @@ export type { IssLiveTrack, OrbitPoint, OrbitSegment } from "@/lib/ops/iss-orbit
 const TLE_URL =
   "https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE";
 
+const BACKUP_TLE_URL = "https://api.wheretheiss.at/v1/satellites/25544/tles?format=text";
 const TLE_CACHE_MS = 3_600_000;
+const MAX_TLE_AGE_DAYS = 7;
+
+function hasRecentEpoch(satrec: SatRec, now: number) {
+  const currentJulianDay = now / 86_400_000 + 2_440_587.5;
+  return Number.isFinite(satrec.jdsatepoch) && Math.abs(currentJulianDay - satrec.jdsatepoch) <= MAX_TLE_AGE_DAYS;
+}
 
 type SatRec = import("satellite.js").SatRec;
 type SatelliteModule = typeof import("satellite.js");
@@ -38,39 +45,28 @@ export async function loadIssSatrec(): Promise<{
   satellite: SatelliteModule;
 } | null> {
   const now = Date.now();
-  if (tleCache && now - tleCache.at < TLE_CACHE_MS) {
-    return { satrec: tleCache.satrec, satellite: tleCache.satellite };
+  if (tleCache && now - tleCache.at < TLE_CACHE_MS && hasRecentEpoch(tleCache.satrec, now)) {
+    return tleCache;
   }
 
-  try {
-    const isDev = process.env.NODE_ENV === "development";
-    const res = await fetchExternal(
-      TLE_URL,
-      { next: { revalidate: 3600 } },
-      isDev ? 6_000 : 12_000,
-    );
-    if (!res.ok) {
-      return tleCache
-        ? { satrec: tleCache.satrec, satellite: tleCache.satellite }
-        : null;
+  for (const url of [TLE_URL, BACKUP_TLE_URL]) {
+    try {
+      const response = await fetchExternal(url, { next: { revalidate: 3600 } }, 3500);
+      if (!response.ok) continue;
+      const lines = (await response.text()).split(/\r?\n/).map(line => line.trim());
+      const first = lines.find(line => line.startsWith("1 25544"));
+      const second = lines.find(line => line.startsWith("2 25544"));
+      if (!first || !second || first.length < 69 || second.length < 69) continue;
+      const satellite = await import("satellite.js");
+      const satrec = satellite.twoline2satrec(first, second);
+      if (satrec.error || !hasRecentEpoch(satrec, now)) continue;
+      tleCache = { satrec, satellite, at: now };
+      return tleCache;
+    } catch {
+      // The backup feed is tried before falling back to the last usable orbit.
     }
-
-    const lines = (await res.text())
-      .trim()
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
-    if (lines.length < 3) return null;
-
-    const satellite = await import("satellite.js");
-    const satrec = satellite.twoline2satrec(lines[1]!, lines[2]!);
-    tleCache = { satrec, satellite, at: now };
-    return { satrec, satellite };
-  } catch {
-    return tleCache
-      ? { satrec: tleCache.satrec, satellite: tleCache.satellite }
-      : null;
   }
+  return tleCache && hasRecentEpoch(tleCache.satrec, now) ? tleCache : null;
 }
 
 function propagatePoint(
@@ -105,8 +101,6 @@ function propagateIss(
 
   const gmst = satellite.gstime(time);
   const geo = satellite.eciToGeodetic(pv.position, gmst);
-  const point = propagatePoint(satrec, satellite, time, null);
-  if (!point) return null;
 
   let velocityKmh: number | undefined;
   if (pv.velocity && typeof pv.velocity !== "boolean") {
@@ -115,8 +109,8 @@ function propagateIss(
   }
 
   return {
-    latitude: point.lat,
-    longitude: unwrapLongitude(point.lon),
+    latitude: satellite.degreesLat(geo.latitude),
+    longitude: unwrapLongitude(satellite.degreesLong(geo.longitude)),
     timestamp: Math.floor(time.getTime() / 1000),
     altitudeKm:
       typeof geo.height === "number"

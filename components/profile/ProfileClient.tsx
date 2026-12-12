@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Heart, LayoutDashboard, LogOut, Settings, Sparkles } from "lucide-react";
+import { Bookmark, Heart, LayoutDashboard, LogOut, Settings, BookmarkPlus } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import LogoutButton from "@/components/auth/LogoutButton";
 import { useBookmarks } from "@/hooks/useBookmarks";
@@ -245,7 +245,7 @@ export default function ProfileClient() {
                 <AvatarUploader avatarSize={88} />
                 <div className="min-w-0 text-center sm:text-left">
                   <span className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-hairline px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-cyan">
-                    <Sparkles size={11} />
+                    <BookmarkPlus size={11} />
                     Konto
                   </span>
                   <h1 className="truncate text-[clamp(1.35rem,4vw,1.75rem)] font-extrabold tracking-[-0.03em] text-text-primary">

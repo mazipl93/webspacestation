@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 /** Editorial context block — CMS „Kontekst WSS” (RSS + manual articles). */
 export default function WssContextBox({ text }: { text: string }) {
@@ -10,7 +10,7 @@ export default function WssContextBox({ text }: { text: string }) {
       aria-label="Kontekst redakcyjny WSS"
     >
       <div className="mb-3 flex items-center gap-2">
-        <Sparkles size={16} className="text-accent-cyan" aria-hidden />
+        <BookOpen size={16} className="text-accent-cyan" aria-hidden />
         <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent-cyan">
           Kontekst WSS
         </p>

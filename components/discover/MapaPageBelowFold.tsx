@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Rocket, Sparkles, type LucideIcon } from "lucide-react";
+import { ChevronRight, Rocket, Waves, type LucideIcon } from "lucide-react";
 import {
   InteractiveToolsCrossLinks,
   ToolSeoContent,
@@ -13,7 +13,7 @@ type Props = {
 
 const TOOL_ICONS: Partial<Record<InteractiveToolSeo["id"], LucideIcon>> = {
   "rocket-launches": Rocket,
-  "aurora-terminal": Sparkles,
+  "aurora-terminal": Waves,
 };
 
 export default function MapaPageBelowFold({ tool, related }: Props) {

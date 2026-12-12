@@ -1,0 +1,774 @@
+{
+  "objects": [
+    {
+      "name": "Eris",
+      "slug": "eris",
+      "catalogueKey": "mpc:136199",
+      "category": "planety",
+      "region": "uklad-sloneczny",
+      "level": "EDUCATION",
+      "aliases": [
+        "136199 Eris",
+        "2003 UB313"
+      ],
+      "summary": "Lodowy glob o średnicy zbliżonej do Plutona, którego odkrycie zmieniło definicję planety.",
+      "body": "Eris krąży wokół Słońca daleko za orbitą Neptuna. Ma znacznie bardziej wydłużoną i pochyloną orbitę niż osiem planet. Nawet przy największym zbliżeniu do Słońca pozostaje w chłodnych obszarach zewnętrznego Układu Słonecznego.",
+      "chapters": [
+        {
+          "title": "Odkrycie i klasyfikacja",
+          "body": "Obiekt rozpoznano w 2005 r. na zdjęciach wykonanych dwa lata wcześniej. Raport o globie porównywalnym z Plutonem przyspieszył debatę, która doprowadziła do przyjęcia przez IAU kategorii planet karłowatych w 2006 r. Eris i Pluton należą dziś do tej samej kategorii.",
+          "image": null
+        },
+        {
+          "title": "Odbite światło i Dysnomia",
+          "body": "Pomiary zakrycia odległej gwiazdy pomogły wyznaczyć rozmiar Eris. Z tego rozmiaru i jasności wynika silna zdolność odbijania promieni słonecznych. Jedno z wyjaśnień wiąże ją z jasnym szronem. Dysnomia, księżyc Eris, pozwala oszacować masę układu na podstawie jego ruchu orbitalnego.",
+          "image": null
+        },
+        {
+          "title": "Obserwacje z Polski",
+          "body": "Eris jest obiektem do specjalistycznej astrofotografii. Na zdjęciach przypomina bardzo słabą gwiazdę. Rozpoznaje się ją po przesunięciu względem gwiazd na zdjęciach z różnych nocy. Do planowania potrzebna jest aktualna efemeryda, np. z JPL Horizons.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "NASA Science: Eris",
+          "url": "https://science.nasa.gov/dwarf-planets/eris/"
+        },
+        {
+          "label": "NASA: rozmiary planet karłowatych",
+          "url": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/"
+        },
+        {
+          "label": "ESO: zakrycie gwiazdy przez Eris",
+          "url": "https://www.eso.org/public/news/eso1142/"
+        },
+        {
+          "label": "JPL Horizons",
+          "url": "https://ssd.jpl.nasa.gov/horizons/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.eso.org/images/screen/eso1142a.jpg",
+        "credit": "ESO/L. Calçada and Nick Risinger (skysurvey.org)",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://www.eso.org/public/images/eso1142a/",
+        "caption": "Wizja artystyczna Eris i Dysnomii. Tarcze tych światów nie są tu pokazane na fotografii."
+      },
+      "measurements": [
+        {
+          "parameter": "Średnica",
+          "value": 2326,
+          "unit": "km",
+          "sourceUrl": "https://science.nasa.gov/solar-system/planet-sizes-and-locations-in-our-solar-system/",
+          "qualification": "Wartość w zestawieniu NASA.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Okres obiegu Słońca",
+          "value": 557,
+          "unit": "lat",
+          "sourceUrl": "https://science.nasa.gov/dwarf-planets/eris/",
+          "qualification": "W przybliżeniu.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Kosmiczny Teleskop Hubble’a",
+      "slug": "teleskop-hubblea",
+      "catalogueKey": "norad:20580",
+      "category": "obiekty-sztuczne",
+      "region": "bliski-kosmos",
+      "level": "EDUCATION",
+      "aliases": [
+        "Hubble",
+        "HST",
+        "NORAD 20580"
+      ],
+      "summary": "Orbitalne obserwatorium NASA i ESA, które fotografuje i analizuje światło od ultrafioletu po bliską podczerwień.",
+      "body": "Hubble obserwuje ponad atmosferą Ziemi, dzięki czemu obrazy nie drgają pod wpływem turbulencji powietrza. Ma zwierciadło złożone w układzie optycznym typu Ritcheya-Chrétiena i wymieniane podczas misji instrumenty. Fotografuje m.in. mgławice, galaktyki i planety. Za pomocą spektrografów bada również skład oraz ruch materii.",
+      "chapters": [
+        {
+          "title": "Orbita i obserwacje",
+          "body": "Hubble znajduje się na niskiej orbicie okołoziemskiej. Ziemia okresowo zasłania wybrane cele. Część ograniczeń narzucają także kierunek względem Słońca i Księżyca oraz warunki na orbicie. Dlatego długie obserwacje dzieli się zwykle na kilka odcinków.",
+          "image": null
+        },
+        {
+          "title": "Naprawa optyki",
+          "body": "Po starcie w 1990 r. odkryto aberrację sferyczną zwierciadła głównego. W 1993 r. astronauci zainstalowali układ korygujący oraz kamerę z własną korekcją. Ostatnie prace serwisowe na orbicie wykonała załoga Atlantis w maju 2009 r.",
+          "image": null
+        },
+        {
+          "title": "Jak oglądać przeloty",
+          "body": "Położenie Hubble’a względem obserwatora zależy od czasu i miejsca. W Polsce jego przeloty są trudniejsze do zobaczenia niż przeloty ISS ze względu na mniejsze nachylenie orbity. Wysokość nad horyzontem warto zweryfikować w aktualnej prognozie dla NORAD 20580.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESA/Hubble: dane obserwatorium",
+          "url": "https://esahubble.org/about/general/fact_sheet/"
+        },
+        {
+          "label": "NASA: misja STS-125",
+          "url": "https://www.nasa.gov/mission/sts-125/"
+        },
+        {
+          "label": "NASA: obserwatorium Hubble’a",
+          "url": "https://science.nasa.gov/mission/hubble/"
+        }
+      ],
+      "image": {
+        "url": "https://science.nasa.gov/wp-content/uploads/2023/07/hubble-space-telescope-hst-7.jpg",
+        "credit": "NASA",
+        "license": "Domena publiczna",
+        "sourceUrl": "https://science.nasa.gov/image-detail/hubble-space-telescope-hst-7/",
+        "caption": "Ujęcie ze statku Atlantis po ostatniej misji serwisowej, 19 maja 2009 r."
+      },
+      "measurements": [
+        {
+          "parameter": "Średnica zwierciadła",
+          "value": 2.4,
+          "unit": "m",
+          "sourceUrl": "https://esahubble.org/about/general/fact_sheet/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Nachylenie orbity",
+          "value": 28.5,
+          "unit": "°",
+          "sourceUrl": "https://esahubble.org/about/general/fact_sheet/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Start",
+          "value": 1990,
+          "unit": "rok",
+          "sourceUrl": "https://esahubble.org/about/general/fact_sheet/",
+          "qualification": "Start na pokładzie Discovery w misji STS-31.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Miranda",
+      "slug": "miranda",
+      "catalogueKey": "naif:705",
+      "category": "ksiezyce",
+      "region": "uklad-sloneczny",
+      "level": "EDUCATION",
+      "aliases": [
+        "Uran V",
+        "Uranus V"
+      ],
+      "summary": "Niewielki lodowy księżyc Urana z ogromnymi skarpami i obszarami pociętymi grzbietami oraz dolinami.",
+      "body": "Miranda należy do pięciu dużych księżyców Urana. Gdy Voyager 2 minął planetę w 1986 r., ukazał powierzchnię, na której mocno pofałdowane obszary stykają się z terenami pokrytymi kraterami. Tak silne zróżnicowanie rzeźby terenu na małym księżycu jest zaskakujące.",
+      "chapters": [
+        {
+          "title": "Korony na powierzchni",
+          "body": "Arden Corona, Elsinore Corona i Inverness Corona to rozległe obszary pełne równoległych pasm, rowów i uskoków. Ich krawędzie przecinają starsze formacje. Na zdjęciach z Voyagera wyróżnia się zwłaszcza jasny klin w Inverness Corona.",
+          "image": null
+        },
+        {
+          "title": "Skąd wzięły się uskoki",
+          "body": "Jedna z hipotez wiąże przebudowę lodowej skorupy z ogrzewaniem pływowym. Dawny rezonans orbitalny mógł zwiększyć odkształcenia wnętrza. Zdjęcia pokazują głównie południową półkulę i nie rozstrzygają całej historii geologicznej.",
+          "image": null
+        },
+        {
+          "title": "Obserwacje",
+          "body": "Miranda leży blisko znacznie jaśniejszej tarczy Urana. Do osobnego zarejestrowania księżyca potrzebne są dobry seeing, odpowiednie oddalenie od tarczy oraz technika, która ograniczy jej blask. Położenie można wyliczyć z JPL Horizons.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "NASA Science: Miranda",
+          "url": "https://science.nasa.gov/uranus/moons/miranda/"
+        },
+        {
+          "label": "NASA Photojournal: mozaika Voyagera 2",
+          "url": "https://science.nasa.gov/photojournal/miranda-high-resolution-mosaic/"
+        },
+        {
+          "label": "JPL Horizons",
+          "url": "https://ssd.jpl.nasa.gov/horizons/"
+        }
+      ],
+      "image": {
+        "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00043/PIA00043.jpg?fit=clip&h=1536&w=1536",
+        "credit": "NASA/JPL",
+        "license": "NASA/JPL Image Use Policy",
+        "sourceUrl": "https://science.nasa.gov/photojournal/miranda-high-resolution-mosaic/",
+        "caption": "Mozaika zdjęć z Voyagera 2 wykonanych podczas przelotu w styczniu 1986 r."
+      },
+      "measurements": [
+        {
+          "parameter": "Średnica",
+          "value": 500,
+          "unit": "km",
+          "sourceUrl": "https://science.nasa.gov/photojournal/miranda-high-resolution-mosaic/",
+          "qualification": "Zaokrąglona.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Najwyższe skarpy w opisanej mozaice",
+          "value": 5,
+          "unit": "km",
+          "sourceUrl": "https://science.nasa.gov/photojournal/miranda-high-resolution-mosaic/",
+          "qualification": "Górna granica przedziału w opracowaniu NASA.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Kometa Halleya",
+      "slug": "kometa-halleya",
+      "catalogueKey": "mpc:1p",
+      "category": "male-ciala",
+      "region": "uklad-sloneczny",
+      "level": "EDUCATION",
+      "aliases": [
+        "1P/Halley",
+        "Halley"
+      ],
+      "summary": "Kometa okresowa, której powrót przewidział Edmond Halley. Ostatnio minęła Słońce w 1986 r., a kolejny powrót przypada w 2061 r.",
+      "body": "Halley porusza się po bardzo wydłużonej orbicie w kierunku przeciwnym do większości planet. Gdy lody w jądrze ogrzewają się w pobliżu Słońca, uwalniają gaz i pył. Wokół jądra powstaje rozległa koma, a światło słoneczne i wiatr słoneczny kształtują warkocze.",
+      "chapters": [
+        {
+          "title": "Przewidywalne powroty",
+          "body": "Halley połączył obserwacje z lat 1531, 1607 i 1682 w jeden ciąg powrotów. Kometa rzeczywiście pojawiła się ponownie w 1758 r. Na czas między powrotami wpływają oddziaływania planet, więc podawane 76 lat jest wartością orientacyjną.",
+          "image": null
+        },
+        {
+          "title": "Przelot Giotta",
+          "body": "W marcu 1986 r. sonda ESA Giotto przeleciała blisko jądra. Zdjęcia pokazały ciemną, wydłużoną bryłę z silnie aktywnymi obszarami, z których wydobywały się strugi gazu i pyłu.",
+          "image": null
+        },
+        {
+          "title": "Co zobaczyć przed 2061 r.",
+          "body": "Ziemia przecina strumienie cząstek pozostawione na orbicie komety. Wiążą się z nimi majowe eta Akwarydy i październikowe Orionidy. To dobra okazja do obserwacji gołym okiem poza miastem, choć samej komety wtedy nie widać.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "NASA Science: orbita i powroty 1P/Halley",
+          "url": "https://science.nasa.gov/solar-system/comets/1p-halley/"
+        },
+        {
+          "label": "NASA Photojournal: obraz jądra",
+          "url": "https://science.nasa.gov/photojournal/comet-halley/"
+        },
+        {
+          "label": "ESA: zdjęcie z Giotta i licencja",
+          "url": "https://www.esa.int/ESA_Multimedia/Images/2003/04/Comet_Halley_s_nucleus_as_seen_by_Giotto"
+        }
+      ],
+      "image": {
+        "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia17/pia17485/PIA17485.jpg?fit=clip&h=960&w=1536",
+        "credit": "NASA/ESA/Giotto Project",
+        "license": "ESA Standard Licence (użycie redakcyjne)",
+        "sourceUrl": "https://science.nasa.gov/photojournal/comet-halley/",
+        "caption": "Jądro komety na obrazie z przelotu sondy Giotto."
+      },
+      "measurements": [
+        {
+          "parameter": "Typowy okres orbitalny",
+          "value": 76,
+          "unit": "lat",
+          "sourceUrl": "https://science.nasa.gov/solar-system/comets/1p-halley/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Długość jądra",
+          "value": 15,
+          "unit": "km",
+          "sourceUrl": "https://science.nasa.gov/photojournal/comet-halley/",
+          "qualification": "Przybliżony największy wymiar.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Następny powrót",
+          "value": 2061,
+          "unit": "rok",
+          "sourceUrl": "https://science.nasa.gov/solar-system/comets/1p-halley/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Syriusz",
+      "slug": "syriusz",
+      "catalogueKey": "simbad:alf-cma",
+      "category": "gwiazdy",
+      "region": "droga-mleczna",
+      "level": "EDUCATION",
+      "aliases": [
+        "Sirius",
+        "Alfa Wielkiego Psa",
+        "α Canis Majoris",
+        "HD 48915",
+        "HIP 32349"
+      ],
+      "summary": "Najjaśniejsza gwiazda nocnego nieba to w rzeczywistości para. Syriuszowi A towarzyszy biały karzeł.",
+      "body": "Syriusz A leży bardzo blisko w skali Galaktyki. Na niebie wyróżnia się połączeniem dużej jasności i niewielkiej odległości od Ziemi. Składnik B jest znacznie słabszy w świetle widzialnym. W obrazie rentgenowskim z Chandry kolejność jasności może zaskoczyć: gorący biały karzeł dominuje nad gwiazdą główną.",
+      "chapters": [
+        {
+          "title": "Układ podwójny",
+          "body": "Niewidoczny wcześniej towarzysz wpływał na ruch Syriusza A, co pozwoliło przewidzieć jego istnienie. Alvan Graham Clark zobaczył Syriusza B w 1862 r. Oba składniki obiegają wspólny środek masy mniej więcej raz na pół wieku.",
+          "image": null
+        },
+        {
+          "title": "Pozostałość po gwieździe",
+          "body": "Syriusz B zakończył etap syntezy jądrowej i pozostał zwartym białym karłem. Do badania takich obiektów służą m.in. pomiary przesunięcia linii widmowych pod wpływem grawitacji. Uzyskanie widma B wymaga odseparowania go od blasku A.",
+          "image": null
+        },
+        {
+          "title": "Jak znaleźć Syriusza",
+          "body": "Zimą w Polsce przedłuż linię trzech gwiazd Pasa Oriona w dół ku południowemu wschodowi, kiedy Orion wznosi się nad horyzontem. Trafisz na bardzo jasny punkt Wielkiego Psa. Kolorowe migotanie nisko nad horyzontem wywołuje ziemska atmosfera.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESA/Hubble: Syriusz A i B",
+          "url": "https://esahubble.org/images/heic0516a/"
+        },
+        {
+          "label": "Chandra: układ w promieniowaniu X",
+          "url": "https://chandra.si.edu/photo/2000/0065/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.esahubble.org/archives/images/screen/heic0516a.jpg",
+        "credit": "NASA, ESA, H. Bond (STScI), and M. Barstow (University of Leicester)",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://esahubble.org/images/heic0516a/",
+        "caption": "Syriusz B jest małą kropką na lewo i poniżej prześwietlonej tarczy Syriusza A."
+      },
+      "measurements": [
+        {
+          "parameter": "Odległość od Ziemi",
+          "value": 8.6,
+          "unit": "lat świetlnych",
+          "sourceUrl": "https://esahubble.org/images/heic0516a/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Okres obiegu składników",
+          "value": 50,
+          "unit": "lat",
+          "sourceUrl": "https://esahubble.org/images/heic0516a/",
+          "qualification": "W przybliżeniu.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Temperatura powierzchni Syriusza B",
+          "value": 25000,
+          "unit": "°C",
+          "sourceUrl": "https://chandra.si.edu/photo/2000/0065/",
+          "qualification": "Wartość przybliżona podana przez zespół Chandry.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "51 Pegasi b",
+      "slug": "51-pegasi-b",
+      "catalogueKey": "nasa-exoplanet:51-peg-b",
+      "category": "egzoplanety",
+      "region": "droga-mleczna",
+      "level": "EDUCATION",
+      "aliases": [
+        "51 Peg b",
+        "Dimidium",
+        "Bellerophon"
+      ],
+      "summary": "Gorący jowisz, który w 1995 r. został pierwszą potwierdzoną egzoplanetą wokół gwiazdy podobnej do Słońca.",
+      "body": "51 Pegasi b okrąża swoją gwiazdę w niewiele ponad cztery dni. Tak mała orbita olbrzymiej planety zaskoczyła astronomów, bo w Układzie Słonecznym gazowe olbrzymy znajdują się daleko od Słońca. Odkrycie stało się jednym z bodźców do badania migracji planet w młodych układach.",
+      "chapters": [
+        {
+          "title": "Jak odkryto planetę",
+          "body": "Didier Queloz i Michel Mayor mierzyli przesunięcia linii widmowych gwiazdy. Powtarzalny sygnał ujawnił ruch gwiazdy wokół wspólnego środka masy. Analiza prędkości radialnej pozwala wyznaczyć okres i dolną granicę masy, gdy nie znamy nachylenia orbity.",
+          "image": null
+        },
+        {
+          "title": "Odbite światło",
+          "body": "Planeta znajduje się bardzo blisko swojej gwiazdy na niebie. Próby badań światła odbitego wykorzystują różnicę w ruchu orbitalnym obu składników, pozwalającą rozdzielać słaby sygnał od jasnego widma gwiazdy.",
+          "image": null
+        },
+        {
+          "title": "Co można zobaczyć",
+          "body": "Przy dobrym niebie da się znaleźć gwiazdę 51 Pegasi w Pegazie. Planeta pozostaje nierozdzielona nawet w zwykłym teleskopie. Ilustracja na tej karcie przedstawia hipotetyczny wygląd świata, który znamy głównie z pomiarów pośrednich.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "NASA Exoplanet Catalog: 51 Pegasi b",
+          "url": "https://science.nasa.gov/exoplanet-catalog/51-pegasi-b/"
+        },
+        {
+          "label": "Mayor i Queloz, Nature (1995)",
+          "url": "https://doi.org/10.1038/378355a0"
+        },
+        {
+          "label": "ESO: badania spektroskopowe",
+          "url": "https://www.eso.org/public/images/eso1517a/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.eso.org/images/screen/eso1517a.jpg",
+        "credit": "ESO/M. Kornmesser/Nick Risinger (skysurvey.org)",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://www.eso.org/public/images/eso1517a/",
+        "caption": "Wizja artystyczna planety i jej gwiazdy."
+      },
+      "measurements": [
+        {
+          "parameter": "Okres obiegu",
+          "value": 4.2,
+          "unit": "dnia",
+          "sourceUrl": "https://science.nasa.gov/exoplanet-catalog/51-pegasi-b/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Promień orbity",
+          "value": 0.052,
+          "unit": "au",
+          "sourceUrl": "https://science.nasa.gov/exoplanet-catalog/51-pegasi-b/",
+          "qualification": "Wartość zaokrąglona w tabeli katalogowej NASA.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Odległość układu",
+          "value": 50,
+          "unit": "lat świetlnych",
+          "sourceUrl": "https://www.eso.org/public/images/eso1517a/",
+          "qualification": "W przybliżeniu.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Mgławica Ślimak",
+      "slug": "mglawica-slimak",
+      "catalogueKey": "ngc:7293",
+      "category": "mglawice",
+      "region": "droga-mleczna",
+      "level": "EDUCATION",
+      "aliases": [
+        "NGC 7293",
+        "Helix Nebula",
+        "Caldwell 63"
+      ],
+      "summary": "Rozległa mgławica planetarna w Wodniku. Jej rozświetlone pierścienie powstały z materii odrzuconej przez umierającą gwiazdę.",
+      "body": "Ślimak pokazuje etap, jaki przechodzą gwiazdy w późnych fazach życia. Zewnętrzne warstwy dawnej gwiazdy odpłynęły w przestrzeń. Gorąca pozostałość w środku dostarcza promieniowania, które jonizuje gaz i sprawia, że struktura świeci.",
+      "chapters": [
+        {
+          "title": "Co widać w podczerwieni",
+          "body": "VISTA sfotografowała mgławicę w pasmach Y, J i K. Podczerwień uwydatnia chłodniejsze włókna i węzły na tle innych gwiazd. Barwy w kompozycji odpowiadają pasmom obserwacji i pomagają porównać obszary o różnych właściwościach.",
+          "image": null
+        },
+        {
+          "title": "Kształt i perspektywa",
+          "body": "Obraz przypomina pierścień z powodu rozkładu gazu i kąta obserwacji. Pomiar prędkości gazu w widmie daje dodatkową informację o geometrii: materia poruszająca się w stronę Ziemi i od Ziemi przesuwa linie widmowe w różne strony.",
+          "image": null
+        },
+        {
+          "title": "Obserwacje z Polski",
+          "body": "Szukaj w Wodniku, najlepiej późnym latem i jesienią przy odsłoniętym południowym horyzoncie. Duża pozorna średnica rozkłada światło na sporej powierzchni. Pomagają szerokie pole okularu, ciemne niebo i filtr O III.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESO: zdjęcie VISTA",
+          "url": "https://www.eso.org/public/images/eso1205a/"
+        },
+        {
+          "label": "ESO: wygląd mgławicy w podczerwieni",
+          "url": "https://www.eso.org/public/news/eso1205/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.eso.org/images/screen/eso1205a.jpg",
+        "credit": "ESO/VISTA/J. Emerson. Acknowledgment: Cambridge Astronomical Survey Unit",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://www.eso.org/public/images/eso1205a/",
+        "caption": "Obraz mgławicy złożony z obserwacji wykonanych w trzech pasmach bliskiej podczerwieni."
+      },
+      "measurements": [
+        {
+          "parameter": "Odległość od Ziemi",
+          "value": 700,
+          "unit": "lat świetlnych",
+          "sourceUrl": "https://www.eso.org/public/images/eso1205a/",
+          "qualification": "Przybliżenie ESO.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Galaktyka Wiatraczek",
+      "slug": "m101",
+      "catalogueKey": "messier:101",
+      "category": "galaktyki",
+      "region": "gleboki-kosmos",
+      "level": "EDUCATION",
+      "aliases": [
+        "M101",
+        "NGC 5457",
+        "Pinwheel Galaxy"
+      ],
+      "summary": "Bliska galaktyka spiralna w Wielkiej Niedźwiedzicy. Patrzymy na nią niemal prostopadle do płaszczyzny jej dysku.",
+      "body": "W ramionach M101 widać liczne jasne obszary, w których powstają gwiazdy. Gorące młode gwiazdy jonizują otaczający wodór. Obok tych obszarów leżą ciemne włókna pyłu, które częściowo przesłaniają światło dysku.",
+      "chapters": [
+        {
+          "title": "Duża mozaika Hubble’a",
+          "body": "Opublikowany w 2006 r. obraz zestawia wiele pól Hubble’a z uzupełniającymi obserwacjami naziemnymi. Dzięki temu łączy duże pole widzenia z detalami gwiazd i struktur o rozmiarze znacznie mniejszym od całej galaktyki.",
+          "image": null
+        },
+        {
+          "title": "Wybuchy supernowych",
+          "body": "W M101 obserwowano wiele supernowych, m.in. SN 2011fe typu Ia oraz SN 2023ixf typu II. Zdarzenia te wynikają z odmiennych procesów. Bliskość galaktyki sprzyja szybkim i szczegółowym obserwacjom krzywej jasności oraz widma.",
+          "image": null
+        },
+        {
+          "title": "Obserwacje z Polski",
+          "body": "M101 leży w pobliżu końca dyszla Wielkiego Wozu. Dobre warunki wypadają wiosną, gdy galaktyka jest wysoko nad horyzontem. Jest rozległa i ma małą jasność powierzchniową: łatwiej zobaczyć słabe pojaśnienie pod ciemnym niebem niż w mieście.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESA/Hubble: mozaika i dane M101",
+          "url": "https://esahubble.org/images/heic0602a/"
+        },
+        {
+          "label": "NASA: katalog Messiera, M101",
+          "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-101/"
+        },
+        {
+          "label": "Nugent i in., Nature: SN 2011fe",
+          "url": "https://doi.org/10.1038/nature10644"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.esahubble.org/archives/images/screen/heic0602a.jpg",
+        "credit": "European Space Agency & NASA",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://esahubble.org/images/heic0602a/",
+        "caption": "Mozaika Galaktyki Wiatraczek. Pełne podziękowania dla zespołów dostępne są na stronie obrazu."
+      },
+      "measurements": [
+        {
+          "parameter": "Odległość od Ziemi",
+          "value": 23,
+          "unit": "mln lat świetlnych",
+          "sourceUrl": "https://esahubble.org/images/heic0602a/",
+          "qualification": "Przybliżenie ESA/Hubble. Inne oszacowania zależą od przyjętej metody.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Publikacja mozaiki",
+          "value": 2006,
+          "unit": "rok",
+          "sourceUrl": "https://esahubble.org/images/heic0602a/",
+          "qualification": null,
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "M87*",
+      "slug": "m87-star",
+      "catalogueKey": "eht:m87-star",
+      "category": "czarne-dziury",
+      "region": "gleboki-kosmos",
+      "level": "EDUCATION",
+      "aliases": [
+        "M87*",
+        "Pōwehi",
+        "Czarna dziura w Messier 87"
+      ],
+      "summary": "Supermasywna czarna dziura w galaktyce M87. W 2019 r. zespół EHT opublikował obraz jej otoczenia.",
+      "body": "M87* znajduje się w centrum olbrzymiej galaktyki eliptycznej w gromadzie w Pannie. Jasny pierścień na obrazie EHT przedstawia promieniowanie plazmy w pobliżu czarnej dziury. Pole grawitacyjne zakrzywia drogi fotonów, a część promieniowania zostaje przechwycona, co pozostawia ciemniejszy obszar pośrodku.",
+      "chapters": [
+        {
+          "title": "Jak powstał obraz",
+          "body": "Event Horizon Telescope połączył pomiary z radioteleskopów na kilku kontynentach. Metoda interferometrii wielkobazowej daje rozdzielczość odpowiadającą w przybliżeniu antenie o średnicy Ziemi. Zebrane sygnały przetworzono kilkoma metodami i porównano uzyskane struktury.",
+          "image": null
+        },
+        {
+          "title": "Dżet galaktyki M87",
+          "body": "Z centralnego obszaru M87 rozciąga się relatywistyczny dżet, obserwowany w wielu zakresach widma. Dane o polaryzacji w pobliżu pierścienia pomagają badać pola magnetyczne i ich możliwy udział w kierowaniu strugi.",
+          "image": null
+        },
+        {
+          "title": "Co można zobaczyć",
+          "body": "W amatorskim teleskopie można obserwować galaktykę M87 jako słabą plamkę. Rozróżnienie szczegółów wokół horyzontu wymaga radiowej interferometrii o rozdzielczości dziesiątek mikrosekund łuku.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "EHT Collaboration, ApJL: pierwszy obraz M87*",
+          "url": "https://doi.org/10.3847/2041-8213/ab0ec7"
+        },
+        {
+          "label": "ESO: obraz EHT",
+          "url": "https://www.eso.org/public/images/eso1907a/"
+        },
+        {
+          "label": "NASA Science: galaktyka M87 i dżet",
+          "url": "https://science.nasa.gov/resource/first-image-of-a-black-hole/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.eso.org/images/screen/eso1907a.jpg",
+        "credit": "EHT Collaboration",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://www.eso.org/public/images/eso1907a/",
+        "caption": "Rekonstrukcja emisji radiowej otoczenia M87*. Skala barw pokazuje względną intensywność sygnału."
+      },
+      "measurements": [
+        {
+          "parameter": "Masa czarnej dziury",
+          "value": 6.5,
+          "unit": "mld mas Słońca",
+          "sourceUrl": "https://doi.org/10.3847/2041-8213/ab0ec7",
+          "qualification": "Wynik EHT z podaną niepewnością.",
+          "uncertaintyLow": 0.7,
+          "uncertaintyHigh": 0.7
+        },
+        {
+          "parameter": "Średnica jasnego pierścienia",
+          "value": 42,
+          "unit": "µas",
+          "sourceUrl": "https://doi.org/10.3847/2041-8213/ab0ec7",
+          "qualification": "Rozmiar kątowy pierścienia emisji.",
+          "uncertaintyLow": 3,
+          "uncertaintyHigh": 3
+        },
+        {
+          "parameter": "Odległość od Ziemi",
+          "value": 55,
+          "unit": "mln lat świetlnych",
+          "sourceUrl": "https://science.nasa.gov/resource/first-image-of-a-black-hole/",
+          "qualification": "Przybliżenie.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    },
+    {
+      "name": "Omega Centauri",
+      "slug": "omega-centauri",
+      "catalogueKey": "ngc:5139",
+      "category": "gromady",
+      "region": "droga-mleczna",
+      "level": "EDUCATION",
+      "aliases": [
+        "NGC 5139",
+        "ω Centauri",
+        "Caldwell 80"
+      ],
+      "summary": "Rozległa gromada kulista w Centaurze, z milionami gwiazd o zróżnicowanym składzie chemicznym.",
+      "body": "Omega Centauri jest największą znaną gromadą kulistą Drogi Mlecznej pod względem masy. Na bardzo ciemnym niebie południowej półkuli jest widoczna gołym okiem. Przez teleskop ujawnia gęsto upakowane gwiazdy, a w samym centrum ich obrazy łatwo nakładają się nawet na zdjęciach o dużej rozdzielczości.",
+      "chapters": [
+        {
+          "title": "Pokolenia gwiazd",
+          "body": "Poszczególne populacje gromady mają różne zawartości metali. To wskazuje na bardziej złożoną historię formowania gwiazd niż jednorazowe narodziny całej gromady. Jedna z hipotez interpretuje Omega Centauri jako pozostawione jądro dawnej galaktyki karłowatej.",
+          "image": null
+        },
+        {
+          "title": "Co dzieje się w centrum",
+          "body": "Badacze analizują ruchy pojedynczych gwiazd, aby oszacować skupienie masy w jądrze. Szybkie gwiazdy wspierają hipotezę o zwartej, bardzo masywnej strukturze. Jej szczegółowa natura i rozmieszczenie pozostałości gwiazdowych są przedmiotem dalszych badań.",
+          "image": null
+        },
+        {
+          "title": "Zasięg obserwacji",
+          "body": "Gromada ma deklinację około minus 47 stopni i w Polsce pozostaje pod horyzontem. W sprzyjających szerokościach geograficznych można zobaczyć ją przez lornetkę. Duży teleskop rozdziela znacznie więcej gwiazd na obrzeżach.",
+          "image": null
+        }
+      ],
+      "sources": [
+        {
+          "label": "ESO: zdjęcie i parametry NGC 5139",
+          "url": "https://www.eso.org/public/images/eso0844a/"
+        },
+        {
+          "label": "Häberle i in., Nature: ruch szybko poruszających się gwiazd",
+          "url": "https://doi.org/10.1038/s41586-024-07511-z"
+        },
+        {
+          "label": "ESA/Hubble: nowe obserwacje zwartych pozostałości",
+          "url": "https://esahubble.org/news/heic2610/"
+        }
+      ],
+      "image": {
+        "url": "https://cdn.eso.org/images/screen/eso0844a.jpg",
+        "credit": "ESO",
+        "license": "CC BY 4.0",
+        "sourceUrl": "https://www.eso.org/public/images/eso0844a/",
+        "caption": "Obraz centralnej części gromady wykonany kamerą WFI w obserwatorium La Silla."
+      },
+      "measurements": [
+        {
+          "parameter": "Odległość od Ziemi",
+          "value": 17000,
+          "unit": "lat świetlnych",
+          "sourceUrl": "https://www.eso.org/public/images/eso0844a/",
+          "qualification": "Przybliżenie ESO.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Liczba gwiazd",
+          "value": 10,
+          "unit": "mln",
+          "sourceUrl": "https://www.eso.org/public/images/eso0844a/",
+          "qualification": "Przybliżona liczba w całej gromadzie.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Deklinacja",
+          "value": -47,
+          "unit": "°",
+          "sourceUrl": "https://www.eso.org/public/images/eso0844a/",
+          "qualification": "Zaokrąglona współrzędna środka gromady.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        }
+      ]
+    }
+  ]
+}

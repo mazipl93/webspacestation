@@ -41,7 +41,7 @@ export default function ContentImageInserter({
     (src: string, caption: string) => {
       const trimmedCaption = caption.trim();
       if (!trimmedCaption) {
-        setError("Podpis jest wymagany — wpisz krótki opis grafiki.");
+        setError("Wpisz krótki podpis grafiki.");
         return;
       }
       onInsertImage(src, trimmedCaption);

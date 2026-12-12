@@ -12,7 +12,7 @@ export default function ArticleLivePreview({
   return (
     <div className="min-h-dvh bg-space-bg">
       <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-3 text-center text-meta text-amber-100">
-        Podgląd publikacji — status: <strong>{status}</strong>. Na portalu{" "}
+        Status podglądanej publikacji: <strong>{status}</strong>. Na portalu{" "}
         {status === "PUBLISHED" ? "widoczny" : "jeszcze niewidoczny"}.
       </div>
 

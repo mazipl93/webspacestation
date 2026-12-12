@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe2, Map, Rocket, Sparkles } from "lucide-react";
+import { Globe2, Map, Rocket, Waves } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const LINKS = [
@@ -9,7 +9,7 @@ const LINKS = [
   {
     href: "/zorza",
     label: "Zorza",
-    icon: Sparkles,
+    icon: Waves,
     color: "#44ff88",
     newTab: true,
   },

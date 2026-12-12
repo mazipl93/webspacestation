@@ -57,7 +57,7 @@ const SLIDE_DURATION = 10000;
 const atlasHref = (object: HomeAtlasObject) => `/atlas/${object.category}/${object.slug}`;
 
 function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
-  const slides = objects.filter(object => !!object.image?.url).slice(0,5);
+  const slides = objects.filter(object => !!object.image?.url);
   const count = slides.length;
   const [index,setIndex] = useState(0);
   const [elapsed,setElapsed] = useState(0);
@@ -67,7 +67,7 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
   const [focused,setFocused] = useState(false);
   const active = count ? index % count : 0;
   const lead = slides[active];
-  const queued = Array.from({length:Math.max(0,count-1)},(_,i)=>slides[(active+i+1)%count]);
+  const queued = Array.from({length:Math.min(4,Math.max(0,count-1))},(_,i)=>slides[(active+i+1)%count]);
   const next = queued[0];
   const running = count>1 && !paused && !hidden && !viewerOpen && !focused;
   function advance() { if (count>1) {setIndex(i=>(i+1)%count);setElapsed(0);} }

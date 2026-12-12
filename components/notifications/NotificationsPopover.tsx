@@ -9,7 +9,6 @@ import {
   Lock,
   MessageCircle,
   Rocket,
-  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -23,7 +22,7 @@ import {
 
 const ICONS: Record<string, LucideIcon> = {
   rocket: Rocket,
-  sparkles: Sparkles,
+  sparkles: Bell,
   message: MessageCircle,
   calendar: CalendarClock,
 };

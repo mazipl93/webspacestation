@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronRight, Waves } from "lucide-react";
 import OpsKpDashboardGauge from "@/components/discover/OpsKpDashboardGauge";
 import OpsShowcaseBackdrop from "@/components/discover/OpsShowcaseBackdrop";
 import { cn } from "@/lib/cn";
@@ -47,7 +47,7 @@ export default function OpsAuroraShowcase({ initialSnapshot, className }: Props)
         <div className="ops-aurora-showcase__inner">
           <div className="ops-aurora-showcase__content min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#44ff88]">
-              <Sparkles size={13} aria-hidden />
+              <Waves size={13} aria-hidden />
               Zorza na żywo
               <span
                 aria-hidden

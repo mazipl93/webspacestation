@@ -221,7 +221,7 @@ export default function ArticlesTable({
                     </p>
                   ) : a.status === "REVIEW" ? (
                     <p className="mt-1 text-caption italic text-text-muted">
-                      Brak streszczenia — uzupełnij w edytorze
+                      Uzupełnij streszczenie w edytorze
                     </p>
                   ) : null}
                   {showAttribution && a.originalUrl ? (
@@ -279,7 +279,7 @@ export default function ArticlesTable({
                   ) : null}
                 </td>
                 <td className="hidden px-5 py-3.5 text-meta tabular-nums text-text-tertiary sm:table-cell">
-                  {readingLabel ?? "—"}
+                  {readingLabel ?? "Brak danych"}
                 </td>
                 <td className="px-5 py-3.5">
                   <StatusBadge status={a.status} />

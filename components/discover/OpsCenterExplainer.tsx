@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Map, Rocket, Satellite, Sparkles } from "lucide-react";
+import { Map, Rocket, Satellite, Waves } from "lucide-react";
 
 const ITEMS = [
   {
@@ -17,7 +17,7 @@ const ITEMS = [
     color: "#38bdf8",
   },
   {
-    icon: Sparkles,
+    icon: Waves,
     title: "Terminal zorzy polarnej",
     text: "Indeks Kp, prognoza zorzy i mapa widoczności aurora na żywo.",
     href: "/zorza",

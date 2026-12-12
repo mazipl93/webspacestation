@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Map, Rocket, Sparkles, type LucideIcon } from "lucide-react";
+import { ChevronRight, Map, Rocket, Waves, type LucideIcon } from "lucide-react";
 import {
   InteractiveToolsCrossLinks,
   ToolSeoContent,
@@ -16,7 +16,7 @@ type Props = {
 const TOOL_ICONS: Partial<Record<InteractiveToolSeo["id"], LucideIcon>> = {
   "iss-tracker": Map,
   "rocket-launches": Rocket,
-  "aurora-terminal": Sparkles,
+  "aurora-terminal": Waves,
 };
 
 export default function SledzIssPageBelowFold({ tool, related }: Props) {

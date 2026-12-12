@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, RefreshCw, Sparkles, Sun, type LucideIcon } from "lucide-react";
+import { Activity, ArrowLeft, RefreshCw, Waves, Sun, type LucideIcon } from "lucide-react";
 import { useAuroraData } from "./useAuroraData";
 import { useUserLocation, useWeather } from "./useLocation";
 import KpGauge from "./KpGauge";
@@ -54,7 +54,7 @@ function Spinner() {
 type MobileTab = "zorza" | "wykresy" | "slonce";
 
 const MOBILE_TABS: { id: MobileTab; Icon: LucideIcon; label: string }[] = [
-  { id: "zorza", Icon: Sparkles, label: "Zorza" },
+  { id: "zorza", Icon: Waves, label: "Zorza" },
   { id: "wykresy", Icon: Activity, label: "Wykresy" },
   { id: "slonce", Icon: Sun, label: "Słońce" },
 ];

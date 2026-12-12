@@ -123,54 +123,13 @@ html[data-portal-theme="slate-soft"] {
 /*
  * Flat layout: treść na tle strony — zero ramek, cieni, boksów.
  */
-html[data-portal-theme] .card-surface,
-html[data-portal-theme] .editorial-surface,
-html[data-portal-theme] .bg-space-card,
-html[data-portal-theme] .bg-space-surface,
-html[data-portal-theme] .bg-space-elevated,
-html[data-portal-theme] .surface-interactive {
+html[data-portal-theme] :is(.card-surface, .editorial-surface, .bg-space-card,
+  .bg-space-surface, .bg-space-elevated, .surface-interactive):not(:where(.cms-shell *, .cms-login *)) {
   background: transparent !important;
   color: var(--color-panel-fg, var(--color-text-primary));
   border: none !important;
   box-shadow: none !important;
   border-radius: 0 !important;
-}
-
-/*
- * CMS — nieprzezroczysty chrome (portal flat theme zeruje bg-space-*).
- * Bez tego menu boczne i pasek na telefonie są niewidoczne na tle portalu.
- */
-html[data-portal-theme] .cms-shell {
-  --cms-bg: #060810;
-  --cms-surface: #0c1018;
-  --cms-border: #1a2238;
-  background-color: var(--cms-bg) !important;
-}
-
-html[data-portal-theme] .cms-shell .bg-space-bg {
-  background-color: var(--cms-bg) !important;
-}
-
-html[data-portal-theme] .cms-shell .cms-sidebar,
-html[data-portal-theme] .cms-shell .cms-mobile-topbar,
-html[data-portal-theme] .cms-shell .bg-space-surface {
-  background-color: var(--cms-surface) !important;
-  border-color: var(--cms-border) !important;
-}
-
-html[data-portal-theme] .cms-shell .border-hairline,
-html[data-portal-theme] .cms-shell .border-hairline-strong,
-html[data-portal-theme] .cms-shell .border-hairline-faint,
-html[data-portal-theme] .cms-shell .border-b.border-hairline,
-html[data-portal-theme] .cms-shell .border-r.border-hairline,
-html[data-portal-theme] .cms-shell .border.border-hairline {
-  border-color: var(--cms-border) !important;
-}
-
-html[data-portal-theme] .cms-shell .card-surface {
-  background-color: var(--cms-surface) !important;
-  border: 1px solid var(--cms-border) !important;
-  border-radius: 0.65rem !important;
 }
 
 html[data-portal-theme] .editorial-surface > div[aria-hidden] {

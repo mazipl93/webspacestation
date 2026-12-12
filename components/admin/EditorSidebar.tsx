@@ -40,7 +40,7 @@ import type {
 type Tab = "meta" | "cover" | "seo" | "publish";
 
 const STATUS_DESCRIPTIONS: Record<ArticleStatus, string> = {
-  DRAFT: "Szkic — widoczny tylko dla redakcji",
+  DRAFT: "Szkic widoczny tylko dla redakcji",
   REVIEW: "Oczekuje na recenzję",
   PUBLISHED: "Opublikowany",
   SCHEDULED: "Zaplanowany",

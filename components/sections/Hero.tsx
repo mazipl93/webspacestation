@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Rocket, Satellite, Sparkles } from "lucide-react";
+import { ArrowRight, Rocket, Satellite, Waves } from "lucide-react";
 import SocialBrandIcon from "@/components/social/SocialBrandIcon";
 import { WSS_SOCIAL_ALL } from "@/lib/social/wss-social-links";
 
@@ -195,7 +195,7 @@ export default function Hero() {
               className="inline-flex items-center gap-2 rounded-xl border border-[#44ff8844] bg-[#44ff8810] px-5 py-3 text-[13.5px] font-semibold text-[#a7f3c0] backdrop-blur-sm transition-all duration-300 hover:border-[#44ff8866] hover:bg-[#44ff8818] active:scale-[0.97]"
             >
               Terminal zorzy polarnej
-              <Sparkles size={14} className="text-[#44ff88]" />
+              <Waves size={14} className="text-[#44ff88]" />
             </Link>
           </div>
 

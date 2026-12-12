@@ -633,7 +633,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
             ) : (
               <div className="mb-3 mt-1 flex items-center gap-1.5 text-[11px] text-text-muted">
                 <span>/aktualnosci/</span>
-                <span className="text-text-tertiary">{form.slug || "—"}</span>
+                <span className="text-text-tertiary">{form.slug || "Brak adresu"}</span>
                 <button
                   type="button"
                   onClick={() => setSlugEditOpen(true)}
@@ -778,7 +778,7 @@ export default function ArticleEditor({ articleId }: { articleId?: string }) {
                 id="excerpt"
                 rows={4}
                 value={form.excerpt}
-                placeholder="Lead na listach — 2–3 zdania."
+                placeholder="Streszczenie na listach (2–3 zdania)."
                 onChange={(e) => update("excerpt", e.target.value)}
                 className={`${BARE_INPUT} resize-none text-[14px] leading-relaxed text-text-secondary border-b border-hairline/30`}
               />
