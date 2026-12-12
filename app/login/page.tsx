@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import WssLogoWordmark from "@/components/brand/WssLogoWordmark";
 import "@/components/admin/newsroom.css";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -22,7 +22,7 @@ export default async function LoginPage() {
   return (
     <main className="cms-login">
       <section className="cms-login-brand" aria-label="Web Space Station">
-        <Image src="/brand/wss-logo-transparent.png" alt="Web Space Station" width={200} height={90} priority className="cms-brand-logo" />
+        <WssLogoWordmark height={64} />
         <a className="cms-photo-credit" href="https://www.eso.org/public/images/eso1804a/">ESO/R. Colombari · CC BY 4.0</a>
       </section>
       <div className="cms-login-panel">

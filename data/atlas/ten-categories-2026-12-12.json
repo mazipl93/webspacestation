@@ -28,6 +28,11 @@
           "title": "Obserwacje z Polski",
           "body": "Eris jest obiektem do specjalistycznej astrofotografii. Na zdjęciach przypomina bardzo słabą gwiazdę. Rozpoznaje się ją po przesunięciu względem gwiazd na zdjęciach z różnych nocy. Do planowania potrzebna jest aktualna efemeryda, np. z JPL Horizons.",
           "image": null
+        },
+        {
+          "title": "Jak zważono Eris i Dysnomię",
+          "body": "Regularny ruch Dysnomii pozwala zastosować trzecie prawo Keplera i wyznaczyć łączną masę układu. Sama wielkość Eris pochodzi z innej metody: podczas zakrycia gwiazdy obserwatoria mierzą chwile, w których światło znika i ponownie się pojawia. Z kilku takich pomiarów można odtworzyć zarys tarczy. Połączenie informacji o masie i rozmiarze pozwala ograniczyć średnią gęstość, a badania ruchu obrotowego pomagają ocenić, jak w środku mogą być rozmieszczone lód i skała.",
+          "image": null
         }
       ],
       "sources": [
@@ -46,6 +51,10 @@
         {
           "label": "JPL Horizons",
           "url": "https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "label": "Nimmo i Brown, Science Advances: obrót i wnętrze Eris",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10651115/"
         }
       ],
       "image": {
@@ -71,6 +80,24 @@
           "unit": "lat",
           "sourceUrl": "https://science.nasa.gov/dwarf-planets/eris/",
           "qualification": "W przybliżeniu.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Promień Eris",
+          "value": 1163,
+          "unit": "km",
+          "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10651115/",
+          "qualification": "Wynik obserwacji zakrycia gwiazdy.",
+          "uncertaintyLow": 6,
+          "uncertaintyHigh": 6
+        },
+        {
+          "parameter": "Odległość Dysnomii od Eris",
+          "value": 37273,
+          "unit": "km",
+          "sourceUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10651115/",
+          "qualification": "Wielka półoś orbity, a nie odległość od Słońca.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
         }
@@ -105,6 +132,11 @@
           "title": "Jak oglądać przeloty",
           "body": "Położenie Hubble’a względem obserwatora zależy od czasu i miejsca. W Polsce jego przeloty są trudniejsze do zobaczenia niż przeloty ISS ze względu na mniejsze nachylenie orbity. Wysokość nad horyzontem warto zweryfikować w aktualnej prognozie dla NORAD 20580.",
           "image": null
+        },
+        {
+          "title": "Co potrafią kamery i spektrografy",
+          "body": "Wide Field Camera 3 rejestruje obrazy od bliskiego ultrafioletu po bliską podczerwień, używając różnych detektorów. Advanced Camera for Surveys fotografuje szerokie pola, w których można jednocześnie mierzyć położenia i jasności wielu gwiazd. Spektrografy STIS i COS rozkładają światło według długości fali. Pozwala to odróżniać pierwiastki w gazie i mierzyć jego prędkość po przesunięciach linii widmowych. Zdjęcie i widmo odpowiadają więc na różne pytania o ten sam obiekt.",
+          "image": null
         }
       ],
       "sources": [
@@ -119,6 +151,10 @@
         {
           "label": "NASA: obserwatorium Hubble’a",
           "url": "https://science.nasa.gov/mission/hubble/"
+        },
+        {
+          "label": "NASA: parametry techniczne i orbitalne Hubble’a",
+          "url": "https://science.nasa.gov/mission/hubble/overview/hubble-by-the-numbers/"
         }
       ],
       "image": {
@@ -155,6 +191,15 @@
           "qualification": "Start na pokładzie Discovery w misji STS-31.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Okres okrążenia Ziemi",
+          "value": 95,
+          "unit": "min",
+          "sourceUrl": "https://science.nasa.gov/mission/hubble/overview/hubble-by-the-numbers/",
+          "qualification": "Wartość orientacyjna, zależna od wysokości orbity.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
         }
       ]
     },
@@ -186,6 +231,11 @@
           "title": "Obserwacje",
           "body": "Miranda leży blisko znacznie jaśniejszej tarczy Urana. Do osobnego zarejestrowania księżyca potrzebne są dobry seeing, odpowiednie oddalenie od tarczy oraz technika, która ograniczy jej blask. Położenie można wyliczyć z JPL Horizons.",
           "image": null
+        },
+        {
+          "title": "Model lodowej skorupy",
+          "body": "Hammond i Barr sprawdzili w symulacji, czy powolna konwekcja w lodowej skorupie może tworzyć lokalne wyniesienia i deformacje podobne do koron. W ich modelu ogrzewanie pływowe dostarcza energii, a ruch lodu zmienia naprężenia na powierzchni. Porównanie z mozaikami Voyagera dotyczy rozkładu koron, układu struktur i szacowanego strumienia ciepła. To test hipotezy o przeszłości księżyca. Współczesną aktywność wnętrza mogłyby zweryfikować dopiero nowe dane.",
+          "image": null
         }
       ],
       "sources": [
@@ -200,6 +250,10 @@
         {
           "label": "JPL Horizons",
           "url": "https://ssd.jpl.nasa.gov/horizons/"
+        },
+        {
+          "label": "Hammond i Barr, Geology: konwekcja w skorupie Mirandy",
+          "url": "https://pubs.geoscienceworld.org/georef/record/6/3662382/Global-resurfacing-of-Uranus-s-moon-Miranda-by"
         }
       ],
       "image": {
@@ -258,6 +312,11 @@
           "title": "Co zobaczyć przed 2061 r.",
           "body": "Ziemia przecina strumienie cząstek pozostawione na orbicie komety. Wiążą się z nimi majowe eta Akwarydy i październikowe Orionidy. To dobra okazja do obserwacji gołym okiem poza miastem, choć samej komety wtedy nie widać.",
           "image": null
+        },
+        {
+          "title": "Jak obserwowano jej ciemne jądro",
+          "body": "Z Ziemi w pobliżu Słońca widzimy przede wszystkim jasną otoczkę gazu i pyłu. Misja Giotto zbliżyła się do samej bryły. Kamera wielobarwna fotografowała ją etapami podczas szybkiego przelotu. Bliskie kadry rozdzieliły ciemną powierzchnię i jasne strugi, co pozwoliło zobaczyć, że aktywność skupiała się w wybranych obszarach. Zdjęcie z około 20 tys. kilometrów wykonano zaledwie kilka minut przed największym zbliżeniem.",
+          "image": null
         }
       ],
       "sources": [
@@ -272,6 +331,10 @@
         {
           "label": "ESA: zdjęcie z Giotta i licencja",
           "url": "https://www.esa.int/ESA_Multimedia/Images/2003/04/Comet_Halley_s_nucleus_as_seen_by_Giotto"
+        },
+        {
+          "label": "NASA NSSDC: dane przelotu Giotta i zdjęcia HMC01814",
+          "url": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/gio_hmc01814.html"
         }
       ],
       "image": {
@@ -308,6 +371,15 @@
           "qualification": null,
           "uncertaintyLow": null,
           "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Minimalna odległość sondy Giotto od jądra",
+          "value": 596,
+          "unit": "km",
+          "sourceUrl": "https://nssdc.gsfc.nasa.gov/imgcat/html/object_page/gio_hmc01814.html",
+          "qualification": "Podczas przelotu 14 marca 1986 r. czasu UTC.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
         }
       ]
     },
@@ -342,6 +414,11 @@
           "title": "Jak znaleźć Syriusza",
           "body": "Zimą w Polsce przedłuż linię trzech gwiazd Pasa Oriona w dół ku południowemu wschodowi, kiedy Orion wznosi się nad horyzontem. Trafisz na bardzo jasny punkt Wielkiego Psa. Kolorowe migotanie nisko nad horyzontem wywołuje ziemska atmosfera.",
           "image": null
+        },
+        {
+          "title": "Dlaczego Syriusz B pomaga testować fizykę białych karłów",
+          "body": "Ruch obu składników oraz odległość od Ziemi pozwalają wyznaczyć masę Syriusza B niezależnie od modeli atmosfery. Porównanie z widmem daje drugi zestaw informacji o temperaturze i grawitacji powierzchniowej. Dzięki temu badacze mogą sprawdzać przewidywany związek masy z promieniem: biały karzeł o większej masie może mieć mniejszy promień. Dobrze zmierzona orbita czyni Syriusza B punktem odniesienia dla badań chłodzenia gwiezdnych pozostałości.",
+          "image": null
         }
       ],
       "sources": [
@@ -352,6 +429,10 @@
         {
           "label": "Chandra: układ w promieniowaniu X",
           "url": "https://chandra.si.edu/photo/2000/0065/"
+        },
+        {
+          "label": "Romero i in., MNRAS: zależność między masą i promieniem białych karłów",
+          "url": "https://academic.oup.com/mnras/article/484/2/2711/5289881"
         }
       ],
       "image": {
@@ -388,6 +469,15 @@
           "qualification": "Wartość przybliżona podana przez zespół Chandry.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Masa dynamiczna Syriusza B",
+          "value": 1.018,
+          "unit": "masy Słońca",
+          "sourceUrl": "https://academic.oup.com/mnras/article/484/2/2711/5289881",
+          "qualification": "Wynik orbitalny Bond i in., przytoczony w badaniu MNRAS.",
+          "uncertaintyLow": 0.011,
+          "uncertaintyHigh": 0.011
         }
       ]
     },
@@ -420,6 +510,11 @@
           "title": "Co można zobaczyć",
           "body": "Przy dobrym niebie da się znaleźć gwiazdę 51 Pegasi w Pegazie. Planeta pozostaje nierozdzielona nawet w zwykłym teleskopie. Ilustracja na tej karcie przedstawia hipotetyczny wygląd świata, który znamy głównie z pomiarów pośrednich.",
           "image": null
+        },
+        {
+          "title": "Jedna planeta, kilka oszacowań masy",
+          "body": "W widmie gwiazdy mierzymy tylko składową jej ruchu wzdłuż linii widzenia. Przy bardziej pochylonej względem obserwatora orbicie identyczna planeta daje inny sygnał prędkości radialnej. Dlatego katalogi mogą podawać masę minimalną albo masę oszacowaną po uwzględnieniu nachylenia orbity. NASA Exoplanet Archive przechowuje równolegle wyniki kilku zespołów. Przy porównywaniu liczb warto sprawdzić, czy pochodzą z tego samego rozwiązania orbitalnego.",
+          "image": null
         }
       ],
       "sources": [
@@ -434,6 +529,10 @@
         {
           "label": "ESO: badania spektroskopowe",
           "url": "https://www.eso.org/public/images/eso1517a/"
+        },
+        {
+          "label": "NASA Exoplanet Archive: zestaw rozwiązań dla 51 Pegasi",
+          "url": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Peg"
         }
       ],
       "image": {
@@ -470,6 +569,15 @@
           "qualification": "W przybliżeniu.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Odległość układu (paralaksa)",
+          "value": 15.4614,
+          "unit": "pc",
+          "sourceUrl": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Peg",
+          "qualification": "Oszacowanie katalogowe dla gwiazdy 51 Pegasi.",
+          "uncertaintyLow": 0.0297,
+          "uncertaintyHigh": 0.0297
         }
       ]
     },
@@ -502,6 +610,11 @@
           "title": "Obserwacje z Polski",
           "body": "Szukaj w Wodniku, najlepiej późnym latem i jesienią przy odsłoniętym południowym horyzoncie. Duża pozorna średnica rozkłada światło na sporej powierzchni. Pomagają szerokie pole okularu, ciemne niebo i filtr O III.",
           "image": null
+        },
+        {
+          "title": "Kometarne węzły wodoru",
+          "body": "Na zdjęciach Hubble’a w linii molekularnego wodoru wiele zagęszczeń ma główki skierowane ku centralnej gwieździe i wydłużenia biegnące od niej. Określenie kometarne opisuje ich kształt. Powstały w gazie mgławicy, a ich wygląd zależy od oświetlenia i oddziaływania z otoczeniem. Obserwacje NICMOS pokazały, że rozmieszczenie gazu molekularnego jest bardziej skupione w małych strukturach niż rozmieszczenie gazu zjonizowanego.",
+          "image": null
         }
       ],
       "sources": [
@@ -512,6 +625,10 @@
         {
           "label": "ESO: wygląd mgławicy w podczerwieni",
           "url": "https://www.eso.org/public/news/eso1205/"
+        },
+        {
+          "label": "Meixner i in., Astronomical Journal: węzły wodoru molekularnego",
+          "url": "https://archive.stsci.edu/hst/helix/docs/AJ_2005_Helix_H2.pdf"
         }
       ],
       "image": {
@@ -528,6 +645,15 @@
           "unit": "lat świetlnych",
           "sourceUrl": "https://www.eso.org/public/images/eso1205a/",
           "qualification": "Przybliżenie ESO.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Długość fali obserwowanej linii H₂",
+          "value": 2.12,
+          "unit": "µm",
+          "sourceUrl": "https://archive.stsci.edu/hst/helix/docs/AJ_2005_Helix_H2.pdf",
+          "qualification": "Pasmo wykorzystane w obserwacjach Hubble’a z instrumentem NICMOS.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
         }
@@ -562,6 +688,11 @@
           "title": "Obserwacje z Polski",
           "body": "M101 leży w pobliżu końca dyszla Wielkiego Wozu. Dobre warunki wypadają wiosną, gdy galaktyka jest wysoko nad horyzontem. Jest rozległa i ma małą jasność powierzchniową: łatwiej zobaczyć słabe pojaśnienie pod ciemnym niebem niż w mieście.",
           "image": null
+        },
+        {
+          "title": "Pierwsze godziny supernowej SN 2023ixf",
+          "body": "Koichi Itagaki zgłosił nowy jasny punkt w ramieniu M101 19 maja 2023 r. Szybkie obserwacje spektroskopowe pozwoliły zaklasyfikować go jako bardzo młodą supernową typu II. Zestawienia zdjęć wykonanych przed odkryciem i tuż po nim są cenne, ponieważ ograniczają moment, kiedy pojaśnienie po raz pierwszy stało się wykrywalne. Dzięki bliskości M101 w obserwacjach mogły uczestniczyć zarówno duże obserwatoria, jak i doświadczeni amatorzy.",
+          "image": null
         }
       ],
       "sources": [
@@ -576,6 +707,10 @@
         {
           "label": "Nugent i in., Nature: SN 2011fe",
           "url": "https://doi.org/10.1038/nature10644"
+        },
+        {
+          "label": "AAVSO: odkrycie i obserwacje SN 2023ixf",
+          "url": "https://archive.aavso.org/sn-2023ixf-m101/"
         }
       ],
       "image": {
@@ -635,6 +770,11 @@
           "title": "Co można zobaczyć",
           "body": "W amatorskim teleskopie można obserwować galaktykę M87 jako słabą plamkę. Rozróżnienie szczegółów wokół horyzontu wymaga radiowej interferometrii o rozdzielczości dziesiątek mikrosekund łuku.",
           "image": null
+        },
+        {
+          "title": "Co mówi polaryzacja światła pierścienia",
+          "body": "Obraz światła spolaryzowanego ogłoszony w 2021 r. wykorzystał dane EHT z 2017 r. Kierunki polaryzacji i jej natężenie zmieniały się wzdłuż pierścienia. Widmo i polaryzacja promieniowania synchrotronowego pomagają sprawdzić modele namagnesowanej plazmy. Związek kierunku polaryzacji z polem magnetycznym zależy także od geometrii przepływu i od tego, przez jaką plazmę przechodzi sygnał po drodze do obserwatora.",
+          "image": null
         }
       ],
       "sources": [
@@ -649,6 +789,10 @@
         {
           "label": "NASA Science: galaktyka M87 i dżet",
           "url": "https://science.nasa.gov/resource/first-image-of-a-black-hole/"
+        },
+        {
+          "label": "EHT Collaboration, ApJL: polaryzacja pierścienia M87*",
+          "url": "https://doi.org/10.3847/2041-8213/abe71d"
         }
       ],
       "image": {
@@ -685,6 +829,15 @@
           "qualification": "Przybliżenie.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Długość fali obserwacji EHT",
+          "value": 1.3,
+          "unit": "mm",
+          "sourceUrl": "https://doi.org/10.3847/2041-8213/abe71d",
+          "qualification": "Obserwacje z kwietnia 2017 r.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
         }
       ]
     },
@@ -716,6 +869,11 @@
         {
           "title": "Zasięg obserwacji",
           "body": "Gromada ma deklinację około minus 47 stopni i w Polsce pozostaje pod horyzontem. W sprzyjających szerokościach geograficznych można zobaczyć ją przez lornetkę. Duży teleskop rozdziela znacznie więcej gwiazd na obrzeżach.",
+          "image": null
+        },
+        {
+          "title": "Siedem gwiazd i granica oszacowania",
+          "body": "Zespół Häberlego zidentyfikował siedem wyjątkowo szybko poruszających się gwiazd w centralnych trzech sekundach łuku gromady. Ich ruch sprawdzano na zdjęciach z różnych lat, mierząc bardzo małe zmiany położenia. W ramach przyjętego modelu z danych wynika dolne ograniczenie masy zwartego obiektu. Dokładniejsze poznanie orbit wymaga dłuższej serii pomiarów i informacji o ruchu wzdłuż linii widzenia.",
           "image": null
         }
       ],
@@ -765,6 +923,15 @@
           "unit": "°",
           "sourceUrl": "https://www.eso.org/public/images/eso0844a/",
           "qualification": "Zaokrąglona współrzędna środka gromady.",
+          "uncertaintyLow": null,
+          "uncertaintyHigh": null
+        },
+        {
+          "parameter": "Dolna granica masy obiektu centralnego",
+          "value": 8200,
+          "unit": "mas Słońca",
+          "sourceUrl": "https://doi.org/10.1038/s41586-024-07511-z",
+          "qualification": "Dolne oszacowanie w modelu Häberlego i in.; nie jest pomiarem całkowitej masy gromady.",
           "uncertaintyLow": null,
           "uncertaintyHigh": null
         }

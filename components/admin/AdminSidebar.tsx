@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import WssLogoWordmark from "@/components/brand/WssLogoWordmark";
 import { usePathname } from "next/navigation";
 import {
   ChevronLeft,
@@ -133,16 +133,15 @@ export default function AdminSidebar({
       className={cn(
         "cms-sidebar fixed inset-y-0 left-0 z-50 flex h-dvh shrink-0 flex-col border-r border-hairline bg-space-surface shadow-[8px_0_28px_rgba(0,0,0,0.45)] transition-[width,transform] duration-300 ease-out lg:shadow-none",
         showCollapsed ? "w-[4.5rem]" : "w-[244px] max-w-[88vw]",
-        mobileOpen ? "translate-x-0" : "-translate-x-full",
-        "lg:sticky lg:top-0 lg:translate-x-0"
+        "lg:sticky lg:top-0"
       )}
     >
       <div className="border-b border-hairline/60">
         {showCollapsed ? (
           <div className="flex flex-col items-center gap-2 px-2 py-3">
-            <div className="cms-compact-brand">
-              <Image src="/brand/wss-logo-transparent.png" alt="Web Space Station" width={52} height={35} className="cms-brand-logo" />
-            </div>
+            <Link href="/admin/dashboard" onClick={onNavigate} aria-label="Web Space Station, biurko redakcyjne" className="cms-compact-brand">
+              <WssLogoWordmark height={23} />
+            </Link>
             <button
               type="button"
               onClick={onToggleCollapse}
@@ -156,7 +155,7 @@ export default function AdminSidebar({
         ) : (
           <div className="flex items-center justify-between gap-2 px-4 py-4">
             <Link href="/admin/dashboard" onClick={onNavigate} aria-label="Web Space Station, biurko redakcyjne">
-              <Image src="/brand/wss-logo-transparent.png" alt="" width={111} height={48} className="cms-brand-logo" />
+              <WssLogoWordmark height={48} />
             </Link>
             <button
               type="button"

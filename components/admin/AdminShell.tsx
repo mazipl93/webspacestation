@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, ExternalLink } from "lucide-react";
 import Link from "next/link";
+import WssLogoWordmark from "@/components/brand/WssLogoWordmark";
 import "./newsroom.css";
 import type { UserRole } from "@/lib/auth/permissions";
 import AdminSidebar from "@/components/admin/AdminSidebar";
@@ -111,6 +112,9 @@ export default function AdminShell({
           >
             <Menu className="h-5 w-5" />
           </button>
+          <Link href="/admin/dashboard" aria-label="Web Space Station, biurko redakcyjne" className="cms-header-brand hidden min-[350px]:block lg:hidden">
+            <WssLogoWordmark height={24} />
+          </Link>
           <div className="min-w-0 flex-1"><span className="cms-top-kicker">Panel redakcyjny</span><strong className="block truncate text-sm font-semibold text-text-primary">{sectionName}</strong></div>
           <Link href="/" target="_blank" rel="noopener noreferrer" className="cms-portal-link" aria-label="Otwórz portal w nowej karcie"><ExternalLink size={16}/><span className="hidden sm:inline">Portal</span></Link>
         </div>
