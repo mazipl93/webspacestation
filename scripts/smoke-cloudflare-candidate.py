@@ -37,7 +37,8 @@ def xml(path,minimum):
     root=ET.fromstring(b)
     locs=[e.text for e in root.findall(".//{*}loc")]
     assert len(locs)>=minimum,(path,len(locs))
-    assert all(x and x.startswith(canonical+"/") and "/test-produkcji" not in x for x in locs),(path,"noncanonical or test URL")
+    invalid=[x for x in locs if not x or not (x==canonical or x.startswith(canonical+"/")) or "/test-produkcji" in x]
+    assert not invalid,(path,"noncanonical or test URL",invalid[:5])
     print("XML entries:",len(locs),flush=True)
     return locs
 for path in ["/","/aktualnosci","/atlas","/obserwatorium","/apk"]: page(path)
