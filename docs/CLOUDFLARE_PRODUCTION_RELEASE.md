@@ -35,3 +35,6 @@ References: https://opennext.js.org/cloudflare/caching ; https://developers.clou
 
 ## First candidate deployment
 GitHub Actions run 49138427780 passed all checks at 80dea2e. Trigger the first Workers Builds deployment on the isolated webspacestation worker only. Keep the public domain on its existing origin, global noindex enabled, restricted public reads, and R2 inactive. The existing staging SQL roles lack media and ops privileges; do not broaden them implicitly. Verify actual runtime bindings, auth, data, cache and deployment logs before any cutover.
+
+## CMS login build configuration check
+The owner reports adding the missing NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Workers Builds (in addition to Runtime). Rebuild the protected candidate and verify login and role checks. This is a configuration retry, not proof of working authentication. No DB grants or domain changes.
