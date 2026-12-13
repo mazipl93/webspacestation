@@ -1,0 +1,47 @@
+name: Cloudflare production candidate checks
+on:
+  push:
+    branches:
+      - release/cloudflare-production
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: wss-cloudflare-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.repository == 'mazipl93/webspacestation' && github.ref == 'refs/heads/release/cloudflare-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      WSS_CF_STAGING: "1"
+      WSS_CF_PUBLIC_RESTRICTED: "1"
+      NEXT_PUBLIC_SITE_URL: https://webspacestation.pl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: TypeScript
+        run: npm run type-check
+      - name: Public cache tests
+        run: node --import tsx --test lib/cache/public-data-codec.test.ts
+      - name: Platform tests
+        run: npm run test:platform
+      - name: Authorization tests
+        run: npm run test:auth
+      - name: Articles tests
+        run: npm run test:articles
+      - name: Observatory tests
+        run: npm run test:observatory-all
+      - name: Cloudflare build (no deployment or secrets)
+        run: npm run build:cloudflare
+      - name: Check Worker bundle (dry run only)
+        run: npm run check:cloudflare:bundle
