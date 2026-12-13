@@ -7,9 +7,9 @@ export const metadata: Metadata = {
   description: "Bezpłatne planetarium WSS Observatory. Pobierz testową wersję alpha na Androida. Wersja iOS w przygotowaniu.",
 };
 
-const version = "3.0-alpha.21";
-const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.21/WSS-Observatory-3.0-alpha.21.apk";
-const sha256 = "8e27565fd180c41f37b3648b5a62e382d539bbc90006f4bc1f39e1c595d6a0cb";
+const version = "3.0-alpha.22";
+const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.22/WSS-Observatory-3.0-alpha.22-build15.apk";
+const sha256 = "85bd83aad3f5844cec1db87edfa6777be703265e34a1a3271cfca281e8fc47ac";
 
 export default function AppDownloadPage() {
   return (
@@ -62,7 +62,7 @@ export default function AppDownloadPage() {
           <div className="eyebrow">Mobilne obserwatorium · WSS</div>
           <h1>WSS <span>Observatory.</span></h1>
           <p className="intro">Odkrywaj nocne niebo z telefonu. Poznawaj gwiazdy, planety i obiekty głębokiego kosmosu, przeglądaj fotografie astronomiczne i sprawdzaj pozycje obiektów na interaktywnej mapie nieba.</p>
-          <div className="status">WCZESNY DOSTĘP / ALPHA 21</div>
+          <div className="status">WCZESNY DOSTĘP / ALPHA 22</div>
         </section>
         <section className="grid" aria-label="Wybierz platformę">
           <article className="platform">
