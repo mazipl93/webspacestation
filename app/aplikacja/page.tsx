@@ -7,9 +7,9 @@ export const metadata: Metadata = {
   description: "Bezpłatne planetarium WSS Observatory. Pobierz testową wersję alpha na Androida. Wersja iOS w przygotowaniu.",
 };
 
-const version = "3.0-alpha.20";
-const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.20/WSS-Observatory-3.0-alpha.20.apk";
-const sha256 = "633501f2f22e68e129f12b94c689dc450450aa3bebead87029666f9f8ce0feb7";
+const version = "3.0-alpha.21";
+const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.21/WSS-Observatory-3.0-alpha.21.apk";
+const sha256 = "8e27565fd180c41f37b3648b5a62e382d539bbc90006f4bc1f39e1c595d6a0cb";
 
 export default function AppDownloadPage() {
   return (
@@ -62,14 +62,14 @@ export default function AppDownloadPage() {
           <div className="eyebrow">Mobilne obserwatorium · WSS</div>
           <h1>WSS <span>Observatory.</span></h1>
           <p className="intro">Odkrywaj nocne niebo z telefonu. Poznawaj gwiazdy, planety i obiekty głębokiego kosmosu, przeglądaj fotografie astronomiczne i sprawdzaj pozycje obiektów na interaktywnej mapie nieba.</p>
-          <div className="status">WCZESNY DOSTĘP / ALPHA 20</div>
+          <div className="status">WCZESNY DOSTĘP / ALPHA 21</div>
         </section>
         <section className="grid" aria-label="Wybierz platformę">
           <article className="platform">
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 19a11 11 0 0 1 22 0v5H5zM10 10 7 5m15 5 3-5"/><circle cx="11" cy="16" r="1" fill="currentColor"/><circle cx="21" cy="16" r="1" fill="currentColor"/></svg>
             <h2>Android</h2>
             <p>Bezpłatna wersja testowa. Instalator APK do pobrania bezpośrednio, poza Google Play.</p>
-            <div className="meta">{version} · 36,5 MB · Android 8.0+ (minimum techniczne)</div>
+            <div className="meta">{version} · 39,1 MB · Android 8.0+ (minimum techniczne)</div>
             <a className="button" href={apk}>Pobierz APK na Androida ↓</a>
           </article>
           <article className="platform ios">
