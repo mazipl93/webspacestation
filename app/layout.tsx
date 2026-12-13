@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Oswald } from "next/font/google";
+import "@fontsource-variable/oswald/index.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import SiteAnalytics from "@/components/consent/SiteAnalytics";
 import SiteBackground from "@/components/layout/SiteBackground";
@@ -26,13 +26,6 @@ import { HERO_IMAGE_PRECONNECT_ORIGINS } from "@/lib/home/hero-lcp";
 
 const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
-/** Oswald — pozostałe elementy brandu (hero, typografia). */
-const WssBrandOswald = Oswald({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
-  variable: "--font-wss-control-loaded",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -125,7 +118,7 @@ export default function RootLayout({
   return (
     <html
       lang="pl"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${WssBrandOswald.variable}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} wss-oswald`}
       data-portal-theme="slate-soft"
       data-scroll-behavior="smooth"
     >

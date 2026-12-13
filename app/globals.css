@@ -4457,3 +4457,5 @@ html[data-portal-theme] .wss-reader [aria-label="Komentarze"] {
 .wss-reader-atlas-link strong{display:block;color:var(--wss-text)}
 .wss-reader-atlas-link svg:last-child{margin-left:auto}
 .wss-reader-atlas-link:hover{background:#ffffff0b}
+
+html.wss-oswald { --font-wss-control-loaded: "Oswald Variable"; }
