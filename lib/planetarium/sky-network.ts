@@ -4,6 +4,15 @@ import {OPTICAL_FIELDS} from "./optical-geometry";
 import type {SkyCatalogue} from "@/lib/astronomy/sky-types";
 
 import {parseLibrary,type OpticalLibrary,type LibraryField} from "./engine/library";
+import {appendNgc} from "./messier";
+// Keep supplementary targets outside the CMS row limit and never cache them twice.
+export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
+ const remote=parseLibrary((c as SkyCatalogue&{plates?:unknown}).plates);
+ if(!remote)return c;
+ const fixed=[...c.fixed];
+ appendNgc(fixed,remote.fields.filter(f=>!Object.hasOwn(hashes,f.id)&&!f.tiled&&f.calibration!=="approximate"));
+ return {...c,fixed};
+}
 const extra=new Map<string,LibraryField>();
 export function mergeLibrary(base:OpticalLibrary,catalogue:SkyCatalogue):OpticalLibrary{
  const remote=parseLibrary((catalogue as SkyCatalogue&{plates?:unknown}).plates);
@@ -46,7 +55,7 @@ const key="wss-sky-v18";
 export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false){
  let old;
  try{old=JSON.parse(localStorage.getItem(key)??"null");if(!validCatalogue(old?.data))old=null}catch{old=null}
- if(old)apply(old.data);
+ if(old)apply(withRemoteTargets(old.data));
  if(!force&&old&&Date.now()-old.checked>=0&&Date.now()-old.checked<1800000)return "Zapisany katalog";
  const path="/api/atlas/sky-catalogue";
  const signal=AbortSignal.timeout(10000);
@@ -67,7 +76,7 @@ export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false){
    const data=JSON.parse(new TextDecoder().decode(bytes));
    if(!validCatalogue(data))throw Error();
    const version=await sha256(bytes);
-   apply(data);
+   apply(withRemoteTargets(data));
    try{localStorage.setItem(key,JSON.stringify({data,version,checked:Date.now()}))}catch{return "Brak miejsca na zapis katalogu"}
    return data.limited?"Katalog częściowy":"Katalog aktualny";
  }catch{return old?"Ostatnia kopia Atlasu":"Katalog lokalny"}

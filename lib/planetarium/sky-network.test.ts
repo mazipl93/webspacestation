@@ -19,3 +19,17 @@ test("reject malformed remote catalogue and offsite links",()=>{
  assert.equal(validCatalogue({limited:false,solarLinks:{mars:"//evil"},fixed:[]}),false);
  assert.equal(validCatalogue({limited:false,solarLinks:{},fixed:[{}]}),false);
 });
+
+import {mergeLibrary,withRemoteTargets} from "./sky-network";
+import {OPTICAL_FIELDS} from "./optical-geometry";
+test("a new calibrated NGC plate synchronizes without a local ID or an Atlas link",()=>{
+ const sample=OPTICAL_FIELDS.find(f=>f.id==="ngc6302")!;
+ const field={...sample,id:"ngc9999",name:"NGC 9999",sha256:"a".repeat(64),calibration:"avm",tiled:false};
+ const data={fixed:[],solarLinks:{},limited:false,plates:{schema:1,revision:"d".repeat(64),fields:[field]}};
+ const merged=withRemoteTargets(data);
+ assert.equal(merged.fixed[0].slug,"ngc9999");
+ assert.equal(merged.fixed[0].ra,sample.target!.ra);
+ assert.equal(mergeLibrary({schema:1,revision:"b".repeat(64),fields:[]},merged).fields.length,1);
+ assert.equal(data.fixed.length,0);
+ assert.equal(withRemoteTargets({...data,plates:{...data.plates,fields:[{...field,target:{ra:420,dec:10}}]}}).fixed.length,0);
+});

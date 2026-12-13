@@ -10,16 +10,17 @@ test("Every offline plate has an object whose track follows the geometric sky",(
   const loc={lat,lon};
   const paths=OPTICAL_FIELDS.map(field=>{
     const n=Number(field.id.slice(1));
-    assert.ok(MESSIER.some(m=>m.n===n),field.id);
-    const path=planetariumPath("wss-messier-"+n,day,loc,catalogue);
+    assert.ok(field.target||MESSIER.some(m=>m.n===n),field.id);
+    const id=field.target?field.id:"wss-messier-"+n;
+    const path=planetariumPath(id,day,loc,catalogue);
     assert.ok(path.length>=93,field.id);
-    return {n,path};
+    return {id,path};
   });
   for(let i=0;i<paths[0].path.length;i+=8){
     const sky=planetariumAt(new Date(paths[0].path[i].time),loc,catalogue);
-    for(const {n,path} of paths){
-      const o=sky.objects.find(x=>x.messier===n);
-      assert.ok(o && Math.abs(o.alt-path[i].alt)<1e-6 && Math.abs(o.az-path[i].az)<1e-6,"M"+n);
+    for(const {id,path} of paths){
+      const o=sky.objects.find(x=>x.id===id);
+      assert.ok(o && Math.abs(o.alt-path[i].alt)<1e-6 && Math.abs(o.az-path[i].az)<1e-6,id);
     }
   }
  }

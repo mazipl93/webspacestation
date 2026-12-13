@@ -69,4 +69,5 @@ async function ensurePanorama(){
  }
  console.log("[WSS] Verified Gaia sky",missing);
 }
-await ensurePanorama().catch(e=>console.warn("[WSS] Procedural sky fallback",e.message));
+import {buildSkyBand} from "./sky-band.mjs";
+await ensurePanorama().then(()=>buildSkyBand(out)).catch(e=>console.warn("[WSS] Procedural sky fallback",e.message));

@@ -52,7 +52,7 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 11").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.19"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 12").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.20"');await writeFile(gradle,gradleText);
 const javaDir=path.join(android,"app/src/main/java/pl/webspacestation/observatory");
 await copyFile(path.join(template,"SkyAim.java"),path.join(javaDir,"SkyAim.java"));
 const activity=path.join(javaDir,"MainActivity.java");

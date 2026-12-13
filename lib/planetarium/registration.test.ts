@@ -11,7 +11,7 @@ test("Every photo includes its catalogue target inside the calibrated spherical 
   const grid=JSON.parse(readFileSync("scripts/plates18/"+f.id+".json","utf8"));
   const c=parsePlateCalibration(grid,f.asset,hashes[f.id as keyof typeof hashes]);
   assert.ok(c,f.id);
-  const m=MESSIER.find(m=>"m"+m.n===f.id)!;
+  const m=f.target??MESSIER.find(m=>"m"+m.n===f.id)!;
   const t=eqVector(m.ra,m.dec);
   const crossDot=(a:number[],b:number[])=>t[0]*(a[1]*b[2]-a[2]*b[1])+t[1]*(a[2]*b[0]-a[0]*b[2])+t[2]*(a[0]*b[1]-a[1]*b[0]);
   const d=c.directions;
