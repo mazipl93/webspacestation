@@ -7,6 +7,13 @@ import type {StarMetadata} from "./catalogue-star";
 // https://science.nasa.gov/solar-system/planets/
 // https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/
 const notes:Record<string,string>={
+ "hip-71683":"Rigil Kentaurus to jaśniejsza gwiazda pary Alfa Centauri AB. Przypomina Słońce typem widmowym. Z Polski nigdy nie wschodzi.",
+ "hip-71681":"Toliman to chłodniejszy, pomarańczowy składnik pary Alfa Centauri AB. Obie gwiazdy obiegają wspólny środek masy. Mapa pokazuje ich pozycje katalogowe J2000.",
+ "hyg-70666":"Najbliższa Słońcu gwiazda leży około 4,25 roku świetlnego od nas. Ten czerwony karzeł jest zbyt słaby dla gołego oka. Z Polski pozostaje pod horyzontem. Pozycja J2000 bez ruchu własnego.",
+ io:"Wulkany Io czerpią energię z rozciągania i ściskania wnętrza księżyca przez siły pływowe Jowisza.",
+ europa:"Pod popękaną skorupą lodu Europy prawdopodobnie kryje się słony ocean. Na powierzchni widać długie, przecinające się pasma.",
+ ganimedes:"Największy księżyc Układu Słonecznego ma większą średnicę niż Merkury i wytwarza własne pole magnetyczne.",
+ kallisto:"Na starej, pokrytej kraterami powierzchni Kallisto wyróżnia się wielopierścieniowy basen uderzeniowy Walhalla.",
  merkury:"Najmniejsza planeta Układu Słonecznego trzyma się blisko Słońca na naszym niebie. Najłatwiej wypatrzyć ją nisko nad odsłoniętym horyzontem po zachodzie lub przed wschodem Słońca.",
  wenus:"Warstwa chmur odbija dużą część światła słonecznego. W teleskopie widać fazy Wenus. Im cieńszy sierp, tym większa zwykle wydaje się jej tarcza.",
  mars:"Rdzawy odcień Marsa pochodzi od tlenków żelaza na powierzchni. W okolicach opozycji warto szukać jasnych czap polarnych.",
@@ -29,7 +36,7 @@ export function fieldNote(o:SkyObject,meta?:StarMetadata){
  if(o.kind==="star"){
   const star=STAR_BY_ID.get(o.id),pc=star?.pc??meta?.distance,spec=star?.spectrum??meta?.spectrum;
   const place=star?.con||o.constellation;
-  return ["Gwiazda"+(place?" w gwiazdozbiorze "+place:"")+(spec?" o typie widmowym "+spec:"")+".",
+  return ["Gwiazda"+(place?" · "+place:"")+(spec?" o typie widmowym "+spec:"")+".",
    pc&&pc>0&&pc<10000?"Światło tej gwiazdy dociera do nas po około "+Math.round(pc*3.26156).toLocaleString("pl-PL")+" latach.":"",
    o.note].filter(Boolean).join(" ");
  }

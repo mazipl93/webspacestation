@@ -1,3 +1,4 @@
+import additions from "@/data/planetarium/sky-additions.json";
 import {getSkyCatalogue} from "@/lib/astronomy/catalogue-server";
 import {getCloudflareContext} from "@opennextjs/cloudflare";
 import fields from "@/data/planetarium/optical-fields.json";
@@ -9,10 +10,10 @@ async function digest(body:string){
 }
 export async function GET(req:Request){
  const headers=new Headers({"Access-Control-Allow-Origin":"*","Cache-Control":"public, max-age=60, s-maxage=300","Content-Type":"application/json"});
- const url=new URL(req.url),modern=url.searchParams.get("v")==="21";
+ const url=new URL(req.url),v=url.searchParams.get("v"),extended=v==="23",modern=v==="21"||extended;
  const page=modern?Number(url.searchParams.get("page")??0):0;
  if(!Number.isInteger(page)||page<0||page>=50)return new Response(null,{status:400});
- const base=url.origin+url.pathname+(modern?"?v=21&page="+page:"");
+ const base=url.origin+url.pathname+(modern?"?v="+v+"&page="+page:"");
  const versionKey=base+(modern?"&":"?")+"version=1",versionOnly=url.searchParams.has("version");
  const edge=(globalThis.caches as (CacheStorage & {default?:Cache})|undefined)?.default;
  try{
@@ -20,8 +21,8 @@ export async function GET(req:Request){
   if(hit)return hit;
   const catalogue=await getSkyCatalogue(page,modern);
   const plates=page?[]:fields.map(f=>({...f,sha256:(hashes as Record<string,string>)[f.id],calibration:"avm",tiled:false}));
-  const body=JSON.stringify({...catalogue,plates:{schema:1,revision:await digest(JSON.stringify(plates)),fields:plates}});
-  const version=Response.json({version:await digest(body)},{headers});
+  const body=JSON.stringify({...catalogue,...(extended&&!page?{additions}:{}),plates:{schema:1,revision:await digest(JSON.stringify(plates)),fields:plates}});
+  const version=Response.json({version:await digest(body),...(extended?{bytes:new TextEncoder().encode(body).length,photos:additions.length}:{})},{headers});
   const full=new Response(body,{headers});
   if(edge)try{getCloudflareContext().ctx.waitUntil(Promise.all([edge.put(base,full.clone()),edge.put(versionKey,version.clone())]).catch(()=>{}))}catch{}
   return versionOnly?version:full;

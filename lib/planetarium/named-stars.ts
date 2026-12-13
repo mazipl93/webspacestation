@@ -1,6 +1,7 @@
 // Named anchors matched to HYG v41 compact catalogue (<=0.025 deg).
 // Coordinates and magnitudes: HYG, CC BY-SA 4.0; see public/planetarium/CREDITS.txt.
 export type NamedStar={id:string;name:string;alias:string;con:string;ra:number;dec:number;mag:number;pc?:number;spectrum?:string};
+import extras from "../../data/planetarium/hyg-names.json";
 export const NAMED_STARS:readonly NamedStar[]=[
  {
   "id": "sirius",
@@ -418,12 +419,12 @@ export const NAMED_STARS:readonly NamedStar[]=[
  },
 // Additional named targets from the same HYG v41 metadata, CC BY-SA 4.0.
 {"id": "hip-30438", "name": "Canopus", "alias": "HIP 30438", "con": "Kil", "ra": 95.988, "dec": -52.696, "mag": -0.62, "pc": 94.7867, "spectrum": "F0Ib"},
-{"id": "hip-71683", "name": "Rigil Kentaurus", "alias": "HIP 71683", "con": "Centaur", "ra": 219.911, "dec": -60.834, "mag": -0.01, "pc": 1.3248, "spectrum": "G2V"},
+{"id": "hip-71683", "name": "Alfa Centauri A", "alias": "Rigil Kentaurus Alpha Centauri A α Centauri A HIP 71683", "con": "Centaur", "ra": 219.911, "dec": -60.834, "mag": -0.01, "pc": 1.3248, "spectrum": "G2V"},
 {"id": "hip-7588", "name": "Achernar", "alias": "HIP 7588", "con": "Erydan", "ra": 24.428, "dec": -57.237, "mag": 0.45, "pc": 42.7533, "spectrum": "B3Vp"},
 {"id": "hip-68702", "name": "Hadar", "alias": "HIP 68702", "con": "Centaur", "ra": 210.956, "dec": -60.373, "mag": 0.61, "pc": 120.1923, "spectrum": "B1III"},
 {"id": "hip-60718", "name": "Acrux", "alias": "HIP 60718", "con": "Krzyż Południa", "ra": 186.65, "dec": -63.099, "mag": 0.77, "pc": 98.7167, "spectrum": "B0.5IV"},
 {"id": "hip-62434", "name": "Mimosa", "alias": "HIP 62434", "con": "Krzyż Południa", "ra": 191.93, "dec": -59.689, "mag": 1.25, "pc": 85.3971, "spectrum": "B0.5III"},
-{"id": "hip-71681", "name": "Toliman", "alias": "HIP 71681", "con": "Centaur", "ra": 219.905, "dec": -60.838, "mag": 1.35, "pc": 1.3248, "spectrum": "K1V"},
+{"id": "hip-71681", "name": "Alfa Centauri B", "alias": "Toliman Alpha Centauri B α Centauri B HIP 71681", "con": "Centaur", "ra": 219.905, "dec": -60.838, "mag": 1.35, "pc": 1.3248, "spectrum": "K1V"},
 {"id": "hip-33579", "name": "Adhara", "alias": "HIP 33579", "con": "Wielki Pies", "ra": 104.656, "dec": -28.972, "mag": 1.5, "pc": 124.2236, "spectrum": "B2II"},
 {"id": "hip-61084", "name": "Gacrux", "alias": "HIP 61084", "con": "Krzyż Południa", "ra": 187.791, "dec": -57.113, "mag": 1.59, "pc": 27.1518, "spectrum": "M4III"},
 {"id": "hip-85927", "name": "Shaula", "alias": "HIP 85927", "con": "Skorpion", "ra": 263.402, "dec": -37.104, "mag": 1.62, "pc": 175.1313, "spectrum": "B1.5IV+..."},
@@ -496,7 +497,8 @@ export const NAMED_STARS:readonly NamedStar[]=[
 {"id": "hip-81266", "name": "Paikauhale", "alias": "HIP 81266", "con": "Skorpion", "ra": 248.971, "dec": -28.216, "mag": 2.82, "pc": 145.3488, "spectrum": "B0V"},
 {"id": "hip-39757", "name": "Tureis", "alias": "HIP 39757", "con": "Rufa", "ra": 121.886, "dec": -24.304, "mag": 2.83, "pc": 19.4818, "spectrum": "F2mF5IIp"},
 {"id": "hip-1067", "name": "Algenib", "alias": "HIP 1067", "con": "Pegaz", "ra": 3.309, "dec": 15.184, "mag": 2.83, "pc": 120.048, "spectrum": "B2IV"},
-{"id": "hip-17702", "name": "Alcyone", "alias": "HIP 17702", "con": "Byk", "ra": 56.871, "dec": 24.105, "mag": 2.85, "pc": 123.6094, "spectrum": "B7III"}
+{"id": "hip-17702", "name": "Alcyone", "alias": "HIP 17702", "con": "Byk", "ra": 56.871, "dec": 24.105, "mag": 2.85, "pc": 123.6094, "spectrum": "B7III"},
+...extras,
 ];
 export const STAR_BY_ID=new Map(NAMED_STARS.map(s=>[s.id,s]));
 // Original simplified WSS line figures; not official IAU boundaries.
