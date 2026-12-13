@@ -47,3 +47,14 @@ jobs:
         run: npm run build:cloudflare
       - name: Check Worker bundle (dry run only)
         run: npm run check:cloudflare:bundle
+  live-candidate-smoke:
+    # Probes the already deployed technical host. Not a proof that this commit is live.
+    if: github.repository == 'mazipl93/webspacestation' && github.ref == 'refs/heads/release/cloudflare-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify live public routes, assets, sitemap, redirects and anonymous CMS gate
+        run: python3 scripts/smoke-cloudflare-candidate.py

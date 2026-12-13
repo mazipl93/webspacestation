@@ -21,8 +21,14 @@ const nextConfig: NextConfig = {
     return config;
   },
   async headers() {
-    // Prevent preview deployments from competing with the production domain.
-    return process.env.WSS_CF_STAGING === "1" || process.env.VERCEL_ENV === "preview" ? [{source:"/:path*",headers:[{key:"X-Robots-Tag",value:"noindex, nofollow"}]}] : [];
+    // This release branch allows indexing ONLY on the canonical production host.
+    // Keep operational staging guards independent of search-engine visibility.
+    const robots = [{key:"X-Robots-Tag",value:"noindex, nofollow"}];
+    if (process.env.VERCEL_ENV === "preview") return [{source:"/:path*",headers:robots}];
+    return [
+      {source:"/:path*",missing:[{type:"host" as const,value:"webspacestation\\.pl"}],headers:robots},
+      ...["/admin/:path*","/api/:path*","/login","/obserwatorium"].map(source=>({source,headers:robots})),
+    ];
   },
   async redirects() {
     return [
