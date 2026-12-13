@@ -41,3 +41,6 @@ The owner reports adding the missing NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SU
 
 ## Media preparation
 The existing article-covers bucket is public for reads, accepts WebP only and caps uploads at 5 MiB. The two CMS upload forms now compress in the browser to a static WebP with longest edge <=1920 and <=5 MiB; the server checks bounded RIFF structure/dimensions, not full decoding. This removes native sharp from the upload route. Keep the existing server-side permission guard. R2 stays inactive. Production still lacks a server-only storage credential and CMS role permissions on media; do not broaden shared staging permissions silently. No database or bucket changes in this commit. Verify real uploads and authorization before claiming media works.
+
+## Client asset incident
+The owner reproduced a 404 for the CMS media page JavaScript chunk in a fresh incognito session. This rules out a purely local browser cache explanation; the exact deployment-side cause remains unverified. Every candidate build now checks App Router manifest JS/CSS files against the OpenNext asset upload directory, restores missing files from the same Next build, fails on missing source or differing bytes, and prints the media route asset names. Recheck the deployed CMS route and actual chunk URL. No R2, DNS, secrets or database changes in this commit.

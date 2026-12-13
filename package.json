@@ -64,7 +64,7 @@
     "observatory:android": "node scripts/observatory-android.mjs",
     "observatory:android:apk": "node scripts/observatory-android.mjs --apk",
     "observatory:android:codespace": "bash scripts/build-observatory-codespace.sh",
-    "build:cloudflare": "opennextjs-cloudflare build",
+    "build:cloudflare": "opennextjs-cloudflare build && node scripts/verify-cloudflare-client-assets.mjs",
     "preview:cloudflare": "opennextjs-cloudflare preview",
     "check:cloudflare:bundle": "wrangler deploy --dry-run --outdir .cloudflare-dry-run"
   },
