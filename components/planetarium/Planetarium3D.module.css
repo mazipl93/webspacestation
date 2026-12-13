@@ -558,3 +558,84 @@
 @media (max-height:415px) and (orientation:landscape) {
   .app[data-standalone=true] .nativeQuick {grid-template-columns:repeat(3,44px);bottom:calc(var(--dock-height) + 6px);max-height:calc(100dvh - var(--dock-height) - 78px)}
 }
+
+/* Keep the optical centre clear while the observing card is open. */
+.app[data-standalone=true] .mobileDock {grid-template-columns:1fr 1.18fr 1.24fr .76fr 1.18fr}
+.app[data-standalone=true] .mobileDock .rose {gap:0}
+.app[data-standalone=true] .mobileDock .rose svg {height:35px;width:35px}
+.app[data-standalone=true] .mobileDock .rose span {display:block;letter-spacing:0;font:600 11px/1.05 var(--font-geist-sans),sans-serif;text-transform:none;white-space:normal;text-align:center;color:#ffda99}
+.app[data-standalone=true][data-mobile-panel=object] .detail {
+  inset:auto 8px max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;
+  max-height:calc(46dvh - env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:thin;
+  padding:0 15px 20px;box-sizing:border-box;border:1px solid #879fc455;border-top:2px solid #e6b979;
+  border-radius:14px;background:linear-gradient(115deg,#15273bfa,#091421fc 66%);box-shadow:0 10px 38px #0006;
+}
+.app[data-standalone=true][data-mobile-panel=object]:not([data-desktop=true]) .mobileDock {display:none}
+.app[data-standalone=true] .detail>div:first-child {
+  display:flex;align-items:center;gap:6px;position:sticky;top:0;min-height:48px;
+  padding:0;margin:0;background:#101e2ffe;border-bottom:1px solid #94b1e433;
+}
+.app[data-standalone=true] .detail>div:first-child>span {font:600 11px/1.2 var(--font-geist-mono),monospace;letter-spacing:.11em;color:#edc588;margin-right:auto}
+.app[data-standalone=true] .detail>div:first-child>button {
+  display:grid;place-items:center;position:static;order:1;border:1px solid #b5cbe644;
+  border-radius:50%;background:#21344b;color:#fff;min-width:40px;height:40px;padding:0;
+}
+.app[data-standalone=true] .detail>div:first-child>button.mobileDismiss {order:0;font-size:13px;border:0;background:transparent;padding:0 9px}
+.app[data-standalone=true] .detail h2 {margin:9px 0 3px;color:#fff9ed;font:500 clamp(26px,4.2vw,38px)/1.1 var(--font-wss-control-loaded,"Oswald Variable"),sans-serif;letter-spacing:-.02em}
+.app[data-standalone=true] .detail .altitude {margin:4px 0 10px;font:13px/1.4 var(--font-geist-mono),monospace;color:#c3d6e8}
+.app[data-standalone=true] .detail .objectQuick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 8px}
+.app[data-standalone=true] .detail .objectQuick:has(>button:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+.app[data-standalone=true] .detail .objectQuick button,.app[data-standalone=true] .detail .navActions button {
+  display:flex;align-items:center;justify-content:center;flex-direction:row;gap:6px;
+  background:#213752;border:1px solid #8eaccc66;border-radius:8px;min-height:45px;padding:5px;
+  color:#f2f7ff;font:600 13px/1.2 var(--font-geist-sans),sans-serif;transition:background .15s;
+}
+.app[data-standalone=true] .detail .objectQuick button:is(:hover,[aria-pressed=true]),.app[data-standalone=true] .detail .navActions button:hover {background:#375271}
+.app[data-standalone=true] .detail .objectQuick button svg {display:block;color:#ffda99;width:17px;flex-shrink:0}
+.app[data-standalone=true] .detail .objectQuick button span {color:inherit;font:inherit}
+.app[data-standalone=true] .detail .navActions {position:static;display:flex;align-items:stretch;gap:7px;background:none;margin:0;padding:0}
+.app[data-standalone=true] .detail .navActions>a {display:flex;align-items:center;justify-content:center;gap:8px;flex:1;background:#f3c688;color:#101927;border-radius:8px;font-size:14px;font-weight:700;text-decoration:none}
+.app[data-standalone=true] .detail .navActions .targetTools {display:flex;position:static;gap:5px;margin:0;min-height:45px;padding:0;background:transparent}
+.app[data-standalone=true] .detail .navActions .targetTools button {padding:0 9px}
+.app[data-standalone=true] .detail .navActions img {width:39px;height:38px;border-radius:5px;object-fit:cover}
+.app[data-standalone=true] .detail .fieldNote {font-size:15px;line-height:1.55;color:#dbe5ed;margin:15px 0}
+.app .syncOffer,.app .syncToast {position:absolute;z-index:85;top:calc(92px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(360px,92vw);box-sizing:border-box;border:1px solid #cbad78;border-radius:14px;padding:18px;background:#0a1a2c;color:white;box-shadow:0 12px 50px #0008}
+.syncOffer strong{font-size:19px}.syncOffer p{font-size:15px;line-height:1.5;margin:10px 0}.syncOffer small{color:#c6d6eb}
+.syncOffer div{margin-top:14px;display:flex;gap:10px}.syncOffer div button{flex:1;background:#233752;border-radius:8px;min-height:44px}.syncOffer div button:last-child{background:#ffcf88;color:#141923;font-weight:700}
+.app .syncToast{pointer-events:none;text-align:center}
+@media(max-width:385px){
+ .app[data-standalone=true] .mobileDock button{font-size:11px;padding-inline:0}
+ .app[data-standalone=true] .detail .objectQuick button{flex-direction:column;font-size:12px;gap:3px}
+ .app[data-standalone=true] .detail .navActions>a{font-size:12px;gap:2px}
+ .app[data-standalone=true] .detail .navActions .targetTools button{padding-inline:6px}
+}
+@media(min-width:700px),(orientation:landscape){
+ .app[data-standalone=true][data-mobile-panel=object] .detail{inset:calc(69px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) auto auto;width:min(396px,45vw);max-height:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+}
+.app[data-desktop=true] .header {position:absolute;inset:0 0 auto;min-height:68px;box-sizing:border-box;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#08121eed;border-bottom:1px solid #aebccd42}
+.app[data-desktop=true] .header .brand a{width:88px}
+.app[data-desktop=true] .header .brand strong{font-size:24px}
+.app[data-desktop=true] .mobileDock {inset:0 90px auto auto;transform:none;width:min(51vw,600px);padding:0;height:68px;background:none;border:0;grid-template-columns:repeat(4,1fr);gap:10px}
+.app[data-desktop=true] .mobileDock button{font-size:15px;border-radius:0;letter-spacing:.01em;color:#eff4ff}
+.app[data-desktop=true] .mobileDock button:hover{background:#253851;color:#ffdcab}
+.app[data-desktop=true] .mobileDock button[aria-expanded=true]{box-shadow:inset 0 -3px #f4c888;background:#21334d;color:#ffda99}
+.app[data-desktop=true] .status{top:86px;left:24px;padding:4px 13px;font-size:13px;border-radius:5px}
+.app[data-desktop=true] .nativeQuick{inset:50% auto auto 24px;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;border-radius:10px;max-height:calc(100dvh - 262px);padding:5px;background:#08121eec}
+.app[data-desktop=true] .nativeQuick button{width:auto;min-width:158px;flex-shrink:0;display:grid;grid-template-columns:34px 1fr;gap:7px;padding:0 10px;text-align:left;border-radius:6px;border:0}
+.app[data-desktop=true] .nativeQuick button:after{content:attr(aria-label);justify-self:start;font:500 13px/1.25 var(--font-geist-sans),sans-serif}
+.app[data-desktop=true] .nativeQuick button:hover{background:#2c425c}
+.app[data-desktop=true] .nativeQuick button:nth-child(4):not([aria-pressed]){max-width:215px}
+.app[data-desktop=true] .bearing{bottom:42px;left:24px;font-size:14px;padding:12px 16px}
+.app[data-desktop=true] .scale{bottom:0}
+.app[data-desktop=true] .hub,.app[data-desktop=true] .nativeSettings,.app[data-desktop=true] .nativeTime{top:80px;bottom:16px;right:16px;left:auto;width:min(490px,44vw);max-height:calc(100dvh - 96px);border:1px solid #ffffff36;border-radius:14px}
+.app[data-desktop=true][data-mobile-panel=search] .header .search{position:absolute;top:78px;right:16px;left:auto;width:min(414px,43vw);max-width:43vw}
+.app[data-desktop=true][data-mobile-panel=search] .header .results{inset:58px 0 auto;width:100%;max-height:calc(100dvh - 160px)}
+@media(max-width:699px) and (orientation:portrait){
+ .app[data-standalone=true][data-mobile-panel=object] :is(.canvas,.labels){bottom:34dvh}
+ .app[data-standalone=true][data-mobile-panel=object] .detail{inset:auto 0 0;width:100%;height:45dvh;max-height:45dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+}
+.app[data-desktop=true][data-mobile-panel=object] .detail{top:82px;max-height:calc(100dvh - 100px)}
+.app[data-desktop=true] .nativeQuick button[aria-label="Przywróć widok południowy"]:after{content:"Widok na południe"}
+.app[data-desktop=true] .nativeQuick button{width:205px}
+.app[data-desktop=true] .nativeQuick button:after{text-align:left}
+.app[data-desktop=true] .nativeQuick button[aria-label="Linie gwiazdozbiorów"]:after{content:"Gwiazdozbiory"}
