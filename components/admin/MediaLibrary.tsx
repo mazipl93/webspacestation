@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { prepareBrowserCover } from "@/lib/media/prepare-browser-cover";
 
 type Media = { id: string; url: string; caption: string | null; credit: string | null; license: string | null; sourceUrl: string | null };
 const input = "w-full rounded-md border border-white/25 bg-black/20 px-3 py-2";
@@ -28,6 +29,11 @@ export default function MediaLibrary({ items, canUpload }: { items: Media[]; can
     setPending(true);
     setMessage("");
     try {
+      if (!id) {
+        const file = data.get("file");
+        if (!(file instanceof File)) throw new Error("Wybierz zdjęcie.");
+        data.set("file", await prepareBrowserCover(file));
+      }
       const response = id
         ? await fetch("/api/admin/media", {method:"PATCH", headers:{"content-type":"application/json"}, body:JSON.stringify({id, ...Object.fromEntries(data)})})
         : await fetch("/api/admin/cover-upload", {method:"POST", body:data});

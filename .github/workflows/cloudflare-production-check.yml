@@ -33,6 +33,8 @@ jobs:
         run: npm run type-check
       - name: Public cache tests
         run: node --import tsx --test lib/cache/public-data-codec.test.ts
+      - name: WebP upload header tests
+        run: node --import tsx --test lib/media/webp-upload.test.ts
       - name: Platform tests
         run: npm run test:platform
       - name: Authorization tests

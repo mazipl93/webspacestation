@@ -38,3 +38,6 @@ GitHub Actions run 49138427780 passed all checks at 80dea2e. Trigger the first W
 
 ## CMS login build configuration check
 The owner reports adding the missing NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Workers Builds (in addition to Runtime). Rebuild the protected candidate and verify login and role checks. This is a configuration retry, not proof of working authentication. No DB grants or domain changes.
+
+## Media preparation
+The existing article-covers bucket is public for reads, accepts WebP only and caps uploads at 5 MiB. The two CMS upload forms now compress in the browser to a static WebP with longest edge <=1920 and <=5 MiB; the server checks bounded RIFF structure/dimensions, not full decoding. This removes native sharp from the upload route. Keep the existing server-side permission guard. R2 stays inactive. Production still lacks a server-only storage credential and CMS role permissions on media; do not broaden shared staging permissions silently. No database or bucket changes in this commit. Verify real uploads and authorization before claiming media works.

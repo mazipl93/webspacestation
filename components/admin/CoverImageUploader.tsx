@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ImagePlus, Loader2, Upload } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { prepareBrowserCover } from "@/lib/media/prepare-browser-cover";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif";
@@ -51,7 +52,7 @@ export default function CoverImageUploader({
       setBusy(true);
       try {
         const body = new FormData();
-        body.set("file", file);
+        body.set("file", await prepareBrowserCover(file));
         if (articleId) body.set("articleId", articleId);
 
         const res = await fetch("/api/admin/cover-upload", {
@@ -74,8 +75,8 @@ export default function CoverImageUploader({
           return;
         }
         onCoverUrl(url);
-      } catch {
-        setError("Błąd sieci podczas przesyłania.");
+      } catch (error) {
+        setError(error instanceof Error ? error.message : "Błąd podczas przesyłania.");
       } finally {
         setBusy(false);
       }

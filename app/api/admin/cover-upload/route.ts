@@ -6,11 +6,7 @@ import { cmsPrisma } from "@/lib/prisma";
 import { parseMediaMetadata } from "@/lib/media/r2";
 import { getMediaStorage } from "@/lib/media/storage";
 import { jsonError } from "@/lib/server/http";
-import {
-  COVER_MAX_INPUT_BYTES,
-  isAcceptedCoverMime,
-  processCoverImage,
-} from "@/lib/media/process-cover-image";
+import { WEBP_MAX_BYTES, inspectUploadWebp } from "@/lib/media/webp-upload";
 
 export const runtime = "nodejs";
 
@@ -42,20 +38,20 @@ export async function POST(request: NextRequest) {
     return jsonError(400, "MISSING_FILE", "Brak pliku w polu „file”.");
   }
 
-  if (file.size > COVER_MAX_INPUT_BYTES) {
+  if (file.size > WEBP_MAX_BYTES) {
     return jsonError(
       413,
       "FILE_TOO_LARGE",
-      "Plik jest za duży (maks. 25 MB przed kompresją)."
+      "Przygotowany plik WebP przekracza 5 MB."
     );
   }
 
   const mime = file.type || "application/octet-stream";
-  if (!isAcceptedCoverMime(mime)) {
+  if (mime !== "image/webp") {
     return jsonError(
       400,
       "INVALID_TYPE",
-      "Dozwolone formaty: JPG, PNG, WEBP, GIF."
+      "Prześlij obraz przygotowany jako WebP."
     );
   }
 
@@ -70,15 +66,11 @@ export async function POST(request: NextRequest) {
   }
   const folder = formData.get("articleId");
   const articleFolder = safeFolderSegment(typeof folder === "string" ? folder : null);
-  const bytes = Buffer.from(await file.arrayBuffer());
-
-  let processed;
-  try {
-    processed = await processCoverImage(bytes);
-  } catch (err) {
-    console.error("[cover-upload] sharp", err);
-    return jsonError(400, "PROCESS_FAILED", "Nie udało się przetworzyć obrazu.");
-  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let dimensions;
+  try { dimensions = inspectUploadWebp(bytes); }
+  catch { return jsonError(400, "PROCESS_FAILED", "Nieprawidłowy plik WebP lub wymiary powyżej 1920 px."); }
+  const processed = { ...dimensions, buffer: bytes, contentType: "image/webp" };
 
   const path = `wss/${articleFolder}/${randomUUID()}.webp`;
   const url = storage.publicUrl(path);
