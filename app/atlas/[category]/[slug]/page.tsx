@@ -1,3 +1,4 @@
+import {ngc595Card} from "@/lib/atlas/ngc595";
 import { cache } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -23,6 +24,7 @@ type Props = {params: Promise<{category:string; slug:string}>};
 
 const getPublished = cache(async (category:string,slug:string)=>{
  const entry=await publishedAtlasEntry(slug);
+ if(!entry&&category===ngc595Card.category&&slug===ngc595Card.draft.slug)return ngc595Card;
  return entry?.category===category?entry:null;
 });
 

@@ -1,3 +1,4 @@
+import {ngc595} from "@/lib/atlas/ngc595";
 import additions from "@/data/planetarium/sky-additions.json";
 import {getSkyCatalogue} from "@/lib/astronomy/catalogue-server";
 import {getCloudflareContext} from "@opennextjs/cloudflare";
@@ -21,7 +22,8 @@ export async function GET(req:Request){
   if(hit)return hit;
   const catalogue=await getSkyCatalogue(page,modern);
   const plates=page?[]:fields.map(f=>({...f,sha256:(hashes as Record<string,string>)[f.id],calibration:"avm",tiled:false}));
-  const body=JSON.stringify({...catalogue,...(extended&&!page?{additions}:{}),plates:{schema:1,revision:await digest(JSON.stringify(plates)),fields:plates}});
+  const fixed=extended&&!page&&!catalogue.limited&&!catalogue.fixed.some(o=>/^ngc-?595$/.test(o.slug))?[...catalogue.fixed,ngc595]:catalogue.fixed;
+  const body=JSON.stringify({...catalogue,fixed,...(extended&&!page?{additions}:{}),plates:{schema:1,revision:await digest(JSON.stringify(plates)),fields:plates}});
   const version=Response.json({version:await digest(body),...(extended?{bytes:new TextEncoder().encode(body).length,photos:additions.length}:{})},{headers});
   const full=new Response(body,{headers});
   if(edge)try{getCloudflareContext().ctx.waitUntil(Promise.all([edge.put(base,full.clone()),edge.put(versionKey,version.clone())]).catch(()=>{}))}catch{}

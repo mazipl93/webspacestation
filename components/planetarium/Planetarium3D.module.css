@@ -668,3 +668,13 @@
  .app .settingsScroll {animation:openIndex .2s ease-out}
  @keyframes openIndex {from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:none}}
 }
+
+/* Allow translated controls to wrap inside a narrow object sheet. */
+.app[data-standalone=true] .detail .objectQuick button {
+  min-width:0;height:auto;white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;
+}
+.app[data-standalone=true] .detail .objectQuick button span {min-width:0;white-space:normal}
+.app[data-standalone=true] .detail .navActions {flex-wrap:wrap}
+.app[data-standalone=true] .detail .navActions>a {flex:1 0 145px;min-height:45px}
+.app[data-standalone=true] .detail .navActions .targetTools {flex:1 1 auto;justify-content:center}
+.app[data-standalone=true] .detail .navActions .targetTools button {flex:1 1 auto;white-space:normal;height:auto}
