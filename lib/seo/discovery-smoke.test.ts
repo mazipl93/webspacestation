@@ -49,7 +49,7 @@ describe("discovery SEO smoke", () => {
     assert.ok(blocked.some((entry) => entry.includes("/search")));
   });
 
-  it("uses the same canonical ISS URL on staging and production", () => {
+  it("keeps public tools indexable when restricted database permissions are enabled", () => {
     const tool = getInteractiveTool("iss-tracker");
     const canonical = buildToolPageMetadata(tool).alternates?.canonical;
     assert.equal(new URL(String(canonical)).pathname, "/mapa");
@@ -58,7 +58,10 @@ describe("discovery SEO smoke", () => {
       process.env.WSS_CF_STAGING = "1";
       const metadata = buildToolPageMetadata(tool);
       assert.equal(metadata.alternates?.canonical, canonical);
-      assert.deepEqual(metadata.robots, { index: false, follow: false });
+      for (const id of ["iss-tracker", "aurora-terminal", "rocket-launches"] as const) {
+        const toolMetadata = buildToolPageMetadata(getInteractiveTool(id));
+        assert.deepEqual(toolMetadata.robots, { index: true, follow: true });
+      }
     } finally {
       if (before === undefined) delete process.env.WSS_CF_STAGING;
       else process.env.WSS_CF_STAGING = before;

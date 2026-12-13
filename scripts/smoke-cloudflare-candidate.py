@@ -1,7 +1,11 @@
 import urllib.request, urllib.error, urllib.parse, xml.etree.ElementTree as ET, json, re, sys
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-base="https://webspacestation.dawidm948.workers.dev"
+technical="https://webspacestation.dawidm948.workers.dev"
 canonical="https://webspacestation.pl"
+base=sys.argv[1].rstrip("/") if len(sys.argv)==2 else technical
+if len(sys.argv)>2 or base not in (technical,canonical):
+    sys.exit(f"Usage: {sys.argv[0]} [{technical}|{canonical}]")
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs): return None
 opener=urllib.request.build_opener(NoRedirect())
@@ -24,13 +28,15 @@ seen=set()
 def page(path):
     h,b=check(path)
     assert "text/html" in h.get("Content-Type",""),path
-    assert "noindex" in h.get("X-Robots-Tag","").lower(),("technical host indexing",path)
+    noindex="noindex" in h.get("X-Robots-Tag","").lower()
+    assert noindex==(base==technical or path=="/obserwatorium"),("unexpected indexing header",base,path)
     parser=Scripts();parser.feed(b.decode("utf-8","replace"))
     assert parser.paths,("missing scripts",path)
-    for src in parser.paths:
-        if src in seen: continue
-        seen.add(src);sh,sb=check(src)
-        assert ("javascript" in sh.get("Content-Type","") or "application/octet-stream" in sh.get("Content-Type","")) and sb,src
+    paths=list(dict.fromkeys(src for src in parser.paths if src not in seen))
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for src,(sh,sb) in zip(paths,pool.map(check,paths)):
+            assert ("javascript" in sh.get("Content-Type","") or "application/octet-stream" in sh.get("Content-Type","")) and sb,src
+    seen.update(paths)
 def xml(path,minimum):
     h,b=check(path)
     assert "xml" in h.get("Content-Type",""),path

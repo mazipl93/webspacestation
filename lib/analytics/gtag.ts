@@ -10,9 +10,10 @@ declare global {
 }
 
 export function getGaMeasurementId(): string | null {
-  const id = (
-    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? process.env.NEXT_PUBLIC_GA_ID
-  )?.trim();
+  const configured = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? process.env.NEXT_PUBLIC_GA_ID;
+  // Public measurement ID for the WSS property. Consent is handled by SiteAnalytics.
+  const production = typeof window !== "undefined" && window.location.hostname === "webspacestation.pl";
+  const id = (configured ?? (production ? "G-0DPDC1VHJY" : "")).trim();
   if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return null;
   return id;
 }

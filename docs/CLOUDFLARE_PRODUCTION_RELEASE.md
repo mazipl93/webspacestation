@@ -1,4 +1,22 @@
-# Cloudflare production release candidate — NOT approved for deployment
+# Cloudflare production release
+
+## Production status · 2026-12-13
+
+- The canonical HTTPS homepage and its JavaScript assets respond through OpenNext at https://webspacestation.pl. HTTPS requests to www redirect to the apex with HTTP 301, preserving the path and query.
+- Enabled Cloudflare Always Use HTTPS. A live HTTP request to /atlas?wss=1 returned 301 with the exact HTTPS destination.
+- Cloudflare and Google DNS return Cloudflare A/AAAA addresses and the assigned frank/mona name servers. Both resolvers return no DS record. These checks do not establish the current state of Play's cache or the expiration time of any old answer.
+- The production Worker technical hostname returns X-Robots-Tag noindex, nofollow. Leave the staging origin active for installed APKs.
+- Keep the operational staging and restricted-public flags until their effects have been audited. The historical candidate notes below record earlier assumptions about the cutover. Use the existing Worker configuration as the starting point.
+- Run the live smoke test against the canonical host with `python3 scripts/smoke-cloudflare-candidate.py https://webspacestation.pl`. With no argument it still checks the technical host.
+
+## Public SEO and CMS checks · 2026-12-13
+
+- The sitemap index and all four child maps respond on the canonical HTTPS host. Counts: 36 pages, 68 articles, 66 Atlas entries and 0 news entries. No duplicate or noncanonical-host URLs within those maps.
+- The homepage, APK page, Atlas index and sampled article and Atlas detail pages expose canonical URLs, index/follow metadata, descriptions, Open Graph images and JSON-LD. These checks cover published markup, not actual Google indexing or analytics ingestion.
+- An anonymous request to /admin redirects to /login and the CMS authority check returns 401. /login serves private, no-store responses. Authenticated publication and media upload still require a functional test.
+- The live smoke run reached the article and Atlas detail pages before a transport error while fetching an asset. The per-route successes remain valid. Repeat the full test before sign-off.
+
+## Historical release candidate notes
 
 Base: 5e485883c75eabda72b556942db4eed5ed1c0a3c, ALPHA.23. Branch release/cloudflare-production is isolated from staging and main. Do not deploy this candidate before the gates below pass. DNS zone is active; current web records are retained. The owner requires zero additional cost, no R2 activation, payment method, subscription or usage-billed service. No changes to the existing Supabase database, accounts, storage, schema or policies.
 
