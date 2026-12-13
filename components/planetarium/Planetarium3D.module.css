@@ -639,3 +639,9 @@
 .app[data-desktop=true] .nativeQuick button{width:205px}
 .app[data-desktop=true] .nativeQuick button:after{text-align:left}
 .app[data-desktop=true] .nativeQuick button[aria-label="Linie gwiazdozbiorów"]:after{content:"Gwiazdozbiory"}
+.app[data-standalone=true] .detail .navActions .targetTools button:has(img){
+ position:static;inset:auto;width:45px;height:45px;padding:2px;box-sizing:border-box
+}
+@media(max-width:385px){
+ .app[data-standalone=true] .detail .navActions .targetTools button:has(img){display:none}
+}
