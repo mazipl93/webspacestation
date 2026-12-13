@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  provisionSessionUser,
   redirectAfterAuth,
   safeRedirectPath,
 } from "@/lib/auth/login-redirect";
@@ -25,24 +24,55 @@ export default function LoginForm() {
     setLoading(true);
     setError(null);
 
-    const supabase = createClient();
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (signInError) {
-      setError(
-        signInError.message === "Invalid login credentials"
+    let stage = "configuration";
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const supabase = createClient();
+      stage = "auth";
+      const { error: signInError } = await Promise.race([
+        supabase.auth.signInWithPassword({ email: email.trim(), password }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new Error("auth-timeout")), 15000);
+        }),
+      ]);
+      if (timer) clearTimeout(timer);
+      if (signInError) {
+        setError(signInError.message === "Invalid login credentials"
           ? "Nieprawidłowy e-mail lub hasło."
-          : signInError.message
-      );
-      setLoading(false);
-      return;
-    }
+          : "Logowanie przez Supabase nie powiodło się. Spróbuj ponownie.");
+        return;
+      }
 
-    await provisionSessionUser();
-    redirectAfterAuth(redirectTo);
+      // Editorial accounts already exist. Never provision a public user on CMS login.
+      // Verify the actual server-side role and session before navigation.
+      stage = "cms";
+      const check = await fetch("/api/auth/cms-check", {
+        credentials: "same-origin", cache: "no-store",
+        signal: AbortSignal.timeout(10000),
+      });
+      if (check.status === 401) {
+        setError("Serwer nie rozpoznał sesji. Odśwież stronę i spróbuj ponownie.");
+        return;
+      }
+      if (check.status === 403) {
+        setError("To konto nie ma dostępu do redakcji.");
+        return;
+      }
+      if (check.status !== 204) {
+        setError("Nie udało się sprawdzić uprawnień CMS (HTTP " + check.status + ").");
+        return;
+      }
+      redirectAfterAuth(redirectTo);
+    } catch {
+      setError(stage === "configuration"
+        ? "Brakuje poprawnej konfiguracji logowania w tej wersji portalu."
+        : stage === "auth"
+          ? "Nie udało się połączyć z usługą logowania. Odśwież stronę i spróbuj ponownie."
+          : "Nie udało się sprawdzić sesji i uprawnień redakcji. Spróbuj ponownie.");
+    } finally {
+      if (timer) clearTimeout(timer);
+      setLoading(false);
+    }
   };
 
   return (
