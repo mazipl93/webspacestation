@@ -1,7 +1,7 @@
 import type {Vec3} from "./star-transform";
 import fields from "../../data/planetarium/optical-fields.json";
-export const OPTICAL_FIELDS=fields;
-export type OpticalField=(typeof OPTICAL_FIELDS)[number];
+export type OpticalField=Omit<(typeof fields)[number],"target">&{target?:{ra:number;dec:number;mag:number|null;size:number|null}};
+export const OPTICAL_FIELDS:OpticalField[]=fields;
 const rad=Math.PI/180;
 /** Tangent-plane placement, approximate from the publisher's centre/FOV/PA metadata.
  * x=right, y=up, North-right angle positive; east is left when angle is zero. */

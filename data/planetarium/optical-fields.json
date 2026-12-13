@@ -600,5 +600,1005 @@
     "source": "https://esahubble.org/images/potw2516a/",
     "download": "https://cdn.esahubble.org/archives/images/large/potw2516a.jpg",
     "license": "CC BY 4.0"
+  },
+  {
+    "id": "ngc265",
+    "asset": "heic0603b",
+    "name": "NGC 265 · Gromada otwarta",
+    "ra": 11.7717474122,
+    "dec": -73.4912650594,
+    "width": 0.02354452758,
+    "height": 0.02354452758,
+    "northRight": -25.973000000000013,
+    "credit": "European Space Agency & NASA Acknowledgements: Davide De Martin (ESA/Hubble) and Edward W. Olszewski (University of Arizona, USA)",
+    "source": "https://esahubble.org/images/heic0603b/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0603b.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 11.7923333,
+      "dec": -73.4771667,
+      "size": 1.2,
+      "mag": 12.17
+    }
+  },
+  {
+    "id": "ngc1672",
+    "asset": "heic0706a",
+    "name": "NGC 1672 · Galaktyka",
+    "ra": 71.43249728,
+    "dec": -59.24594633,
+    "width": 0.07363380486,
+    "height": 0.05284357365,
+    "northRight": 34.04142503328001,
+    "credit": "NASA, ESA",
+    "source": "https://esahubble.org/images/heic0706a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0706a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 71.4270833,
+      "dec": -59.2471944,
+      "size": 6.14,
+      "mag": 10.16
+    }
+  },
+  {
+    "id": "ngc1132",
+    "asset": "heic0804a",
+    "name": "NGC 1132 · Galaktyka",
+    "ra": 43.217078,
+    "dec": -1.2731293,
+    "width": 0.048378908,
+    "height": 0.052588687805,
+    "northRight": 89.56,
+    "credit": "NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. Acknowledgment: M. West (ESO, Chile)",
+    "source": "https://esahubble.org/images/heic0804a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0804a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 43.2162917,
+      "dec": -1.2746944,
+      "size": 1.91,
+      "mag": 12.3
+    }
+  },
+  {
+    "id": "ngc2397",
+    "asset": "heic0808a",
+    "name": "NGC 2397 · Galaktyka",
+    "ra": 110.340847534,
+    "dec": -69.0019065262,
+    "width": 0.0421477435827,
+    "height": 0.033643277876249995,
+    "northRight": 178.37999999999988,
+    "credit": "NASA, ESA & Stephen Smartt (Queen's University Belfast, UK)",
+    "source": "https://esahubble.org/images/heic0808a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0808a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 110.33325,
+      "dec": -69.0014722,
+      "size": 2.51,
+      "mag": 11.97
+    }
+  },
+  {
+    "id": "ngc1275",
+    "asset": "heic0817a",
+    "name": "NGC 1275 · Perseusz A",
+    "ra": 49.9516191,
+    "dec": 41.5113889,
+    "width": 0.0642522972,
+    "height": 0.04978769242,
+    "northRight": 8.5,
+    "credit": "NASA, ESA and Andy Fabian (University of Cambridge, UK)",
+    "source": "https://esahubble.org/images/heic0817a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0817a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 49.9506667,
+      "dec": 41.5116944,
+      "size": 2.16,
+      "mag": 12.24
+    }
+  },
+  {
+    "id": "ngc4921",
+    "asset": "heic0901a",
+    "name": "NGC 4921 · Galaktyka",
+    "ra": 195.362449301,
+    "dec": 27.8833129311,
+    "width": 0.053325053599488,
+    "height": 0.0545470860778096,
+    "northRight": -28.32000000000002,
+    "credit": "NASA, ESA and K. Cook (Lawrence Livermore National Laboratory, USA)",
+    "source": "https://esahubble.org/images/heic0901a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0901a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 195.3589583,
+      "dec": 27.8859444,
+      "size": 1.96,
+      "mag": 12.62
+    }
+  },
+  {
+    "id": "ngc7049",
+    "asset": "heic0905a",
+    "name": "NGC 7049 · Galaktyka",
+    "ra": 319.750690358,
+    "dec": -48.5619874079,
+    "width": 0.0244808884269416,
+    "height": 0.0270038338933648,
+    "northRight": 46.18000000000001,
+    "credit": "NASA, ESA and W. Harris (McMaster University, Ontario, Canada)",
+    "source": "https://esahubble.org/images/heic0905a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0905a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 319.75125,
+      "dec": -48.5621667,
+      "size": 3.94,
+      "mag": 10.55
+    }
+  },
+  {
+    "id": "ngc6302",
+    "asset": "heic0910h",
+    "name": "NGC 6302 · Mgławica Motyl",
+    "ra": 258.432321823,
+    "dec": -37.1034752703,
+    "width": 0.0391757998,
+    "height": 0.045651603060000004,
+    "northRight": -128.4,
+    "credit": "NASA, ESA and the Hubble SM4 ERO Team",
+    "source": "https://esahubble.org/images/heic0910h/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0910h.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 258.4359583,
+      "dec": -37.1031389,
+      "size": 0.74,
+      "mag": 9.6
+    }
+  },
+  {
+    "id": "ngc6217",
+    "asset": "heic0910s",
+    "name": "NGC 6217 · Galaktyka",
+    "ra": 248.1632484,
+    "dec": 78.1966159,
+    "width": 0.036594842100000004,
+    "height": 0.045747191060999996,
+    "northRight": -0.05000000000001137,
+    "credit": "NASA, ESA and the Hubble SM4 ERO Team",
+    "source": "https://esahubble.org/images/heic0910s/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0910s.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 248.1633333,
+      "dec": 78.1981667,
+      "size": 2.24,
+      "mag": 12.82
+    }
+  },
+  {
+    "id": "ngc4522",
+    "asset": "heic0911b",
+    "name": "NGC 4522 · Galaktyka",
+    "ra": 188.413415399,
+    "dec": 9.17670087576,
+    "width": 0.050919762740815805,
+    "height": 0.050919762740815805,
+    "northRight": 56.73999999999998,
+    "credit": "NASA & ESA",
+    "source": "https://esahubble.org/images/heic0911b/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0911b.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 188.4154583,
+      "dec": 9.1750278,
+      "size": 3.51,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc4402",
+    "asset": "heic0911c",
+    "name": "NGC 4402 · Galaktyka",
+    "ra": 186.531580801,
+    "dec": 13.114537569,
+    "width": 0.0474954468685157,
+    "height": 0.0474954468685157,
+    "northRight": -15.120000000000005,
+    "credit": "NASA & ESA",
+    "source": "https://esahubble.org/images/heic0911c/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0911c.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 186.531875,
+      "dec": 13.1133333,
+      "size": 3.52,
+      "mag": 11.78
+    }
+  },
+  {
+    "id": "ngc2623",
+    "asset": "heic0912a",
+    "name": "NGC 2623 · Galaktyka",
+    "ra": 129.6004506,
+    "dec": 25.7542365285,
+    "width": 0.0471666845717748,
+    "height": 0.0325972345965711,
+    "northRight": -134.80000000000007,
+    "credit": "NASA, ESA and A. Evans (Stony Brook University, New York, University of Virginia & National Radio Astronomy Observatory, Charlottesville, USA)",
+    "source": "https://esahubble.org/images/heic0912a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic0912a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 129.6003333,
+      "dec": 25.7546389,
+      "size": 2.39,
+      "mag": 13.55
+    }
+  },
+  {
+    "id": "ngc2467",
+    "asset": "heic1012a",
+    "name": "NGC 2467 · Gromada z mgławicą",
+    "ra": 118.072733338,
+    "dec": -26.4377876986,
+    "width": 0.0579915995653833,
+    "height": 0.0565707148294551,
+    "northRight": -35.08000000000004,
+    "credit": "NASA, ESA and Orsola De Marco (Macquarie University)",
+    "source": "https://esahubble.org/images/heic1012a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1012a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 118.097625,
+      "dec": -26.4433333,
+      "size": 4.2,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc4696",
+    "asset": "heic1013a",
+    "name": "NGC 4696 · Galaktyka",
+    "ra": 192.192163808,
+    "dec": -41.3209334797,
+    "width": 0.053641246719446395,
+    "height": 0.025265804614231998,
+    "northRight": -136.22000000000003,
+    "credit": "ESA/Hubble and NASA",
+    "source": "https://esahubble.org/images/heic1013a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1013a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 192.2052083,
+      "dec": -41.3108333,
+      "size": 3.85,
+      "mag": 10.3
+    }
+  },
+  {
+    "id": "ngc2841",
+    "asset": "heic1104a",
+    "name": "NGC 2841 · Galaktyka",
+    "ra": 140.513637754,
+    "dec": 50.9761726763,
+    "width": 0.0430057424666763,
+    "height": 0.0335923736383276,
+    "northRight": 84.36000000000013,
+    "credit": "NASA, ESA and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration Acknowledgment: M. Crockett and S. Kaviraj (Oxford University, UK), R. O'Connell (University of Virginia), B. Whitmore (STScI) and the WFC3 Scientific Oversight Committee.",
+    "source": "https://esahubble.org/images/heic1104a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1104a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 140.5109583,
+      "dec": 50.9765278,
+      "size": 6.9,
+      "mag": 10.18
+    }
+  },
+  {
+    "id": "ngc1073",
+    "asset": "heic1202a",
+    "name": "NGC 1073 · Galaktyka",
+    "ra": 40.9121249578,
+    "dec": 1.37775170335,
+    "width": 0.054082429166024,
+    "height": 0.04259060775793,
+    "northRight": 62.02000000000001,
+    "credit": "NASA & ESA",
+    "source": "https://esahubble.org/images/heic1202a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1202a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 40.9188333,
+      "dec": 1.3761111,
+      "size": 3.54,
+      "mag": 11.05
+    }
+  },
+  {
+    "id": "ngc2366",
+    "asset": "heic1207a",
+    "name": "NGC 2366 · Galaktyka",
+    "ra": 112.220720299,
+    "dec": 69.2132443978,
+    "width": 0.087075446085846,
+    "height": 0.032701914500013,
+    "northRight": 84.06000000000006,
+    "credit": "NASA & ESA",
+    "source": "https://esahubble.org/images/heic1207a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1207a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 112.22775,
+      "dec": 69.2157778,
+      "size": 4.37,
+      "mag": 11.17
+    }
+  },
+  {
+    "id": "ngc3314",
+    "asset": "heic1208a",
+    "name": "NGC 3314 · Nakładające się galaktyki",
+    "ra": 159.302454015,
+    "dec": -27.6701529592,
+    "width": 0.04552057692,
+    "height": 0.04068505776,
+    "northRight": 0.02511150928000916,
+    "credit": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and W. Keel (University of Alabama)",
+    "source": "https://esahubble.org/images/heic1208a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1208a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 159.305,
+      "dec": -27.6844444,
+      "size": 1.2,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc922",
+    "asset": "heic1218a",
+    "name": "NGC 922 · Galaktyka",
+    "ra": 36.2686252329,
+    "dec": -24.7877169605,
+    "width": 0.0362194296,
+    "height": 0.0362194296,
+    "northRight": 52.56299999999999,
+    "credit": "NASA, ESA",
+    "source": "https://esahubble.org/images/heic1218a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1218a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 36.2684167,
+      "dec": -24.7881667,
+      "size": 2.1,
+      "mag": 12
+    }
+  },
+  {
+    "id": "ngc5189",
+    "asset": "heic1220a",
+    "name": "NGC 5189 · Mgławica planetarna",
+    "ra": 203.386617618,
+    "dec": -65.9739958368,
+    "width": 0.043615297399999996,
+    "height": 0.046476038399999996,
+    "northRight": 43.717326664840016,
+    "credit": "NASA, ESA and the Hubble Heritage Team (STScI/AURA)",
+    "source": "https://esahubble.org/images/heic1220a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1220a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 203.387125,
+      "dec": -65.9740556,
+      "size": 2.33,
+      "mag": 14.5
+    }
+  },
+  {
+    "id": "ngc6388",
+    "asset": "heic1221a",
+    "name": "NGC 6388 · Gromada kulista",
+    "ra": 264.071206469,
+    "dec": -44.7354024627,
+    "width": 0.059371714613175,
+    "height": 0.0582475657390125,
+    "northRight": -10.440000000000026,
+    "credit": "NASA, ESA, F. Ferraro (University of Bologna)",
+    "source": "https://esahubble.org/images/heic1221a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1221a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 264.072625,
+      "dec": -44.7356111,
+      "size": 8.4,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc7714",
+    "asset": "heic1503a",
+    "name": "NGC 7714 · Galaktyka",
+    "ra": 354.048063724,
+    "dec": 2.14459433826,
+    "width": 0.0452682990533116,
+    "height": 0.031018962948736,
+    "northRight": 14.769348561318026,
+    "credit": "ESA, NASA Acknowledgement: A. Gal-Yam (Weizmann Institute of Science)",
+    "source": "https://esahubble.org/images/heic1503a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1503a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 354.05875,
+      "dec": 2.1551667,
+      "size": 2.18,
+      "mag": 13.61
+    }
+  },
+  {
+    "id": "ngc6503",
+    "asset": "heic1513a",
+    "name": "NGC 6503 · Galaktyka",
+    "ra": 267.347517507,
+    "dec": 70.1475328273,
+    "width": 0.044672570286209995,
+    "height": 0.0374036261334662,
+    "northRight": 11.840000000000003,
+    "credit": "NASA, ESA",
+    "source": "https://esahubble.org/images/heic1513a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1513a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 267.360125,
+      "dec": 70.1443611,
+      "size": 5.94,
+      "mag": 10.12
+    }
+  },
+  {
+    "id": "ngc4889",
+    "asset": "heic1602a",
+    "name": "NGC 4889 · Galaktyka",
+    "ra": 195.030226381,
+    "dec": 27.9743409686,
+    "width": 0.053910873744861004,
+    "height": 0.035885075805459604,
+    "northRight": 133.5999999999999,
+    "credit": "NASA & ESA",
+    "source": "https://esahubble.org/images/heic1602a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1602a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 195.033875,
+      "dec": 27.977,
+      "size": 2.59,
+      "mag": 11.45
+    }
+  },
+  {
+    "id": "ngc3256",
+    "asset": "heic1811a",
+    "name": "NGC 3256 · Galaktyka",
+    "ra": 156.970106147,
+    "dec": -43.9031853498,
+    "width": 0.0548271434793432,
+    "height": 0.0552437631106452,
+    "northRight": 95.19999999999993,
+    "credit": "ESA/Hubble, NASA",
+    "source": "https://esahubble.org/images/heic1811a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic1811a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 156.963625,
+      "dec": -43.90375,
+      "size": 3.29,
+      "mag": 11.58
+    }
+  },
+  {
+    "id": "ngc2525",
+    "asset": "heic2018b",
+    "name": "NGC 2525 · Galaktyka",
+    "ra": 121.407285243,
+    "dec": -11.4265939516,
+    "width": 0.040298472978492,
+    "height": 0.04319661309152,
+    "northRight": -117.23999999999984,
+    "credit": "ESA/Hubble & NASA, A. Riess and the SH0ES teamAcknowledgment: Mahdi Zamani",
+    "source": "https://esahubble.org/images/heic2018b/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic2018b.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 121.4085,
+      "dec": -11.4270278,
+      "size": 3.08,
+      "mag": 11.47
+    }
+  },
+  {
+    "id": "ngc346",
+    "asset": "heic2502a",
+    "name": "NGC 346 · Gromada otwarta",
+    "ra": 14.780092130093017,
+    "dec": -72.17568030474371,
+    "width": 0.06413478881312372,
+    "height": 0.056001432377134154,
+    "northRight": -128.65999999999894,
+    "credit": "ESA/Hubble & NASA, A. Nota, P. Massey, E. Sabbi, C. Murray, M. Zamani (ESA/Hubble)",
+    "source": "https://esahubble.org/images/heic2502a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic2502a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 14.771,
+      "dec": -72.1771111,
+      "size": 8.5,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc2392",
+    "asset": "heic9910a",
+    "name": "NGC 2392 · Mgławica planetarna",
+    "ra": 112.2952728,
+    "dec": 20.9120193,
+    "width": 0.020789197827299998,
+    "height": 0.0207461312058,
+    "northRight": 168.39999999999998,
+    "credit": "NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF)",
+    "source": "https://esahubble.org/images/heic9910a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/heic9910a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 112.2948333,
+      "dec": 20.9118333,
+      "size": 0.86,
+      "mag": 9.61
+    }
+  },
+  {
+    "id": "ngc2403",
+    "asset": "opo0423a",
+    "name": "NGC 2403 · Galaktyka",
+    "ra": 114.2435409,
+    "dec": 65.6023413,
+    "width": 0.053832806952996,
+    "height": 0.05502809278772,
+    "northRight": -140.0,
+    "credit": "NASA, ESA, A.V. Filippenko (University of California, Berkeley), P. Challis (Harvard-Smithsonian Center for Astrophysics), et al.",
+    "source": "https://esahubble.org/images/opo0423a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/opo0423a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 114.2141667,
+      "dec": 65.6025556,
+      "size": 19.95,
+      "mag": 8.43
+    }
+  },
+  {
+    "id": "ngc1300",
+    "asset": "opo0501a",
+    "name": "NGC 1300 · Galaktyka spiralna z poprzeczką",
+    "ra": 49.9192536,
+    "dec": -19.4120509,
+    "width": 0.0922658513255006,
+    "height": 0.0526034436209891,
+    "northRight": -29.900000000000006,
+    "credit": "NASA, ESA, and The Hubble Heritage Team (STScI/AURA)",
+    "source": "https://esahubble.org/images/opo0501a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/opo0501a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 49.9211667,
+      "dec": -19.4113611,
+      "size": 5.96,
+      "mag": 10.52
+    }
+  },
+  {
+    "id": "ngc2976",
+    "asset": "opo1005a",
+    "name": "NGC 2976 · Galaktyka",
+    "ra": 146.8344422,
+    "dec": 67.9088931,
+    "width": 0.0464290158,
+    "height": 0.032432240295,
+    "northRight": 127.12,
+    "credit": "NASA, ESA, and J. Dalcanton and B. Williams (University of Washington, Seattle)",
+    "source": "https://esahubble.org/images/opo1005a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/opo1005a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 146.8144167,
+      "dec": 67.9163889,
+      "size": 5.77,
+      "mag": 10.16
+    }
+  },
+  {
+    "id": "ngc2261",
+    "asset": "opo9935c",
+    "name": "NGC 2261 · Mgławica Zmienna Hubble’a",
+    "ra": 99.7877118208,
+    "dec": 8.75405588731,
+    "width": 0.0410611998875072,
+    "height": 0.0419817295045505,
+    "northRight": -29.45999999999998,
+    "credit": "NASA/ESA and The Hubble Heritage Team (AURA/STScI).",
+    "source": "https://esahubble.org/images/opo9935c/",
+    "download": "https://cdn.esahubble.org/archives/images/large/opo9935c.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 99.789625,
+      "dec": 8.7443333,
+      "size": 2,
+      "mag": 11.85
+    }
+  },
+  {
+    "id": "ngc7722",
+    "asset": "potm2601b",
+    "name": "NGC 7722 · Galaktyka",
+    "ra": 354.6669566920089,
+    "dec": 15.953596817128483,
+    "width": 0.04266918496896187,
+    "height": 0.04490334657553893,
+    "northRight": 98.7000000000001,
+    "credit": "ESA/Hubble & NASA, R. J. Foley (UC Santa Cruz), Dark Energy Survey/DOE/FNAL/DECam/CTIO/NOIRLab/NSF/AURAAcknowledgement: Mehmet Yüksek",
+    "source": "https://esahubble.org/images/potm2601b/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potm2601b.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 354.6716667,
+      "dec": 15.9546389,
+      "size": 2.11,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc4394",
+    "asset": "potm2611a",
+    "name": "NGC 4394 · Galaktyka",
+    "ra": 186.48452409011722,
+    "dec": 18.21400384245423,
+    "width": 0.04923724743314307,
+    "height": 0.05087927093019882,
+    "northRight": 2.460000000000008,
+    "credit": "ESA/Hubble & NASA, E. Peng, D. Thilker and the MAUVE-HST Team",
+    "source": "https://esahubble.org/images/potm2611a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potm2611a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 186.481375,
+      "dec": 18.2140556,
+      "size": 3.48,
+      "mag": 11.03
+    }
+  },
+  {
+    "id": "ngc6984",
+    "asset": "potw1344a",
+    "name": "NGC 6984 · Galaktyka",
+    "ra": 314.473394848,
+    "dec": -51.8711525893,
+    "width": 0.030070993343534,
+    "height": 0.022600282814684,
+    "northRight": 109.65999999999997,
+    "credit": "ESA/Hubble & NASA",
+    "source": "https://esahubble.org/images/potw1344a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1344a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 314.4749167,
+      "dec": -51.8708333,
+      "size": 1.8,
+      "mag": 12.73
+    }
+  },
+  {
+    "id": "ngc660",
+    "asset": "potw1348a",
+    "name": "NGC 660 · Galaktyka",
+    "ra": 25.7591167068,
+    "dec": 13.645991593,
+    "width": 0.0272290591069101,
+    "height": 0.022656345477084,
+    "northRight": 17.47999999999996,
+    "credit": "ESA/Hubble & NASA",
+    "source": "https://esahubble.org/images/potw1348a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1348a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 25.76,
+      "dec": 13.6450556,
+      "size": 4.57,
+      "mag": 11.29
+    }
+  },
+  {
+    "id": "ngc5793",
+    "asset": "potw1411a",
+    "name": "NGC 5793 · Galaktyka",
+    "ra": 224.852797226,
+    "dec": -16.6923522574,
+    "width": 0.035541903763688404,
+    "height": 0.0178424537000008,
+    "northRight": -61.12000000000006,
+    "credit": "NASA, ESA, and E. Perlman (Florida Institute of Technology) Acknowledgement: Judy Schmidt",
+    "source": "https://esahubble.org/images/potw1411a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1411a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 224.8531667,
+      "dec": -16.6933611,
+      "size": 1.94,
+      "mag": 13.23
+    }
+  },
+  {
+    "id": "ngc2441",
+    "asset": "potw1425a",
+    "name": "NGC 2441 · Galaktyka",
+    "ra": 117.989442621,
+    "dec": 73.0138292981,
+    "width": 0.0404901637143696,
+    "height": 0.025867557388411202,
+    "northRight": -123.66000000000003,
+    "credit": "ESA/Hubble & NASA Acknowledgement: Nick Rose",
+    "source": "https://esahubble.org/images/potw1425a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1425a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 117.9780833,
+      "dec": 73.0156944,
+      "size": 1.98,
+      "mag": 12.19
+    }
+  },
+  {
+    "id": "ngc4526",
+    "asset": "potw1442a",
+    "name": "NGC 4526 · Galaktyka",
+    "ra": 188.512268317,
+    "dec": 7.70039335463,
+    "width": 0.043313536906224,
+    "height": 0.037691106634743,
+    "northRight": -18.80000000000001,
+    "credit": "ESA/Hubble & NASA Acknowledgement: Judy Schmidt",
+    "source": "https://esahubble.org/images/potw1442a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1442a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 188.512875,
+      "dec": 7.6995278,
+      "size": 9.64,
+      "mag": 9.59
+    }
+  },
+  {
+    "id": "ngc6240",
+    "asset": "potw1520a",
+    "name": "NGC 6240 · Galaktyka",
+    "ra": 253.246934799,
+    "dec": 2.4012415498,
+    "width": 0.0482444778261948,
+    "height": 0.0482444778261948,
+    "northRight": 74.64000000000004,
+    "credit": "NASA, ESA, the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration, and A. Evans (University of Virginia, Charlottesville/NRAO/Stony Brook University)",
+    "source": "https://esahubble.org/images/potw1520a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1520a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 253.2452917,
+      "dec": 2.4009167,
+      "size": 2.2,
+      "mag": 13.27
+    }
+  },
+  {
+    "id": "ngc362",
+    "asset": "potw1643a",
+    "name": "NGC 362 · Gromada kulista",
+    "ra": 15.81096794,
+    "dec": -70.8495007953,
+    "width": 0.043833672672209695,
+    "height": 0.0442300585592229,
+    "northRight": 160.01999999999975,
+    "credit": "ESA/Hubble & NASA",
+    "source": "https://esahubble.org/images/potw1643a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1643a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 15.8092917,
+      "dec": -70.8482222,
+      "size": 8.7,
+      "mag": 6.58
+    }
+  },
+  {
+    "id": "ngc5398",
+    "asset": "potw1737a",
+    "name": "NGC 5398 · Galaktyka",
+    "ra": 210.341898772,
+    "dec": -33.0637077139,
+    "width": 0.056265669135804997,
+    "height": 0.02809119741758,
+    "northRight": -99.06000000000006,
+    "credit": "ESA/Hubble & NASA",
+    "source": "https://esahubble.org/images/potw1737a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1737a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 210.3398333,
+      "dec": -33.0637778,
+      "size": 2.76,
+      "mag": 12.39
+    }
+  },
+  {
+    "id": "ngc1466",
+    "asset": "potw1852a",
+    "name": "NGC 1466 · Gromada kulista",
+    "ra": 56.1374595275,
+    "dec": -71.6710902524,
+    "width": 0.0443376777910373,
+    "height": 0.043920839704628296,
+    "northRight": 104.93999999999994,
+    "credit": "ESA/Hubble & NASA",
+    "source": "https://esahubble.org/images/potw1852a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1852a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 56.1389583,
+      "dec": -71.6715833,
+      "size": 3.5,
+      "mag": 11.59
+    }
+  },
+  {
+    "id": "ngc2419",
+    "asset": "potw1908a",
+    "name": "NGC 2419 · Gromada kulista",
+    "ra": 114.536509559,
+    "dec": 38.8786131603,
+    "width": 0.0430996048957364,
+    "height": 0.0428354602283468,
+    "northRight": 46.4199999999999,
+    "credit": "ESA/Hubble & NASA, S. Larsen et al.",
+    "source": "https://esahubble.org/images/potw1908a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw1908a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 114.533125,
+      "dec": 38.8799722,
+      "size": 4.5,
+      "mag": 10.05
+    }
+  },
+  {
+    "id": "ngc3568",
+    "asset": "potw2150a",
+    "name": "NGC 3568 · Galaktyka",
+    "ra": 167.706495929275,
+    "dec": -37.44785813467681,
+    "width": 0.053515821273097404,
+    "height": 0.04640240140840174,
+    "northRight": -99.0,
+    "credit": "ESA/Hubble & NASA, M. Sun",
+    "source": "https://esahubble.org/images/potw2150a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2150a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 167.702375,
+      "dec": -37.4478611,
+      "size": 2.7,
+      "mag": 12.41
+    }
+  },
+  {
+    "id": "ngc6355",
+    "asset": "potw2301a",
+    "name": "NGC 6355 · Gromada kulista",
+    "ra": 260.9947404582945,
+    "dec": -26.354665737039156,
+    "width": 0.052361669590347694,
+    "height": 0.03084184305931862,
+    "northRight": 32.11999999999978,
+    "credit": "ESA/Hubble & NASA, E. Noyola, R. Cohen",
+    "source": "https://esahubble.org/images/potw2301a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2301a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 260.994375,
+      "dec": -26.3534167,
+      "size": 2.7,
+      "mag": 11.05
+    }
+  },
+  {
+    "id": "ngc298",
+    "asset": "potw2322a",
+    "name": "NGC 298 · Galaktyka",
+    "ra": 13.760818754628774,
+    "dec": -7.3418999131862615,
+    "width": 0.051270032454977396,
+    "height": 0.03976411558838935,
+    "northRight": -44.559999999999945,
+    "credit": "ESA/Hubble & NASA, C. Kilpatrick",
+    "source": "https://esahubble.org/images/potw2322a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2322a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 13.7597917,
+      "dec": -7.3330833,
+      "size": 1.47,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc6652",
+    "asset": "potw2331a",
+    "name": "NGC 6652 · Gromada kulista",
+    "ra": 278.9405151790798,
+    "dec": -32.99144417314034,
+    "width": 0.041199962348420174,
+    "height": 0.04193329501157975,
+    "northRight": -11.680000000000007,
+    "credit": "ESA/Hubble & NASA, A. Sarajedini, G. Piotto",
+    "source": "https://esahubble.org/images/potw2331a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2331a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 278.940625,
+      "dec": -32.9903056,
+      "size": 5.1,
+      "mag": null
+    }
+  },
+  {
+    "id": "ngc3783",
+    "asset": "potw2416a",
+    "name": "NGC 3783 · Galaktyka",
+    "ra": 174.758205824208,
+    "dec": -37.74168367649033,
+    "width": 0.044874996672882334,
+    "height": 0.04379817256075146,
+    "northRight": 107.67999999999995,
+    "credit": "ESA/Hubble & NASA, M. C. Bentz, D. J. V. Rosario",
+    "source": "https://esahubble.org/images/potw2416a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2416a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 174.7573333,
+      "dec": -37.7386667,
+      "size": 2.15,
+      "mag": 12.67
+    }
+  },
+  {
+    "id": "ngc3370",
+    "asset": "potw2542a",
+    "name": "NGC 3370 · Galaktyka",
+    "ra": 161.77615279164934,
+    "dec": 17.272801933055124,
+    "width": 0.0545689520842754,
+    "height": 0.043781169143958,
+    "northRight": -17.80000000000001,
+    "credit": "ESA/Hubble & NASA, A. Riess, K. Noll",
+    "source": "https://esahubble.org/images/potw2542a/",
+    "download": "https://cdn.esahubble.org/archives/images/large/potw2542a.jpg",
+    "license": "CC BY 4.0",
+    "target": {
+      "ra": 161.766875,
+      "dec": 17.2736111,
+      "size": 2.44,
+      "mag": 12.16
+    }
   }
 ]

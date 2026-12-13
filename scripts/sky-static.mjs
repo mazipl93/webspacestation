@@ -13,7 +13,13 @@ async function prepare(field){
  if(JSON.parse(wcs).sha256!==hash)throw Error("Calibration mismatch "+field.id);
  const cache=".next/wss-optical-originals/"+field.asset+".jpg";
  const bytes=await readFile(cache).catch(async()=>{
-   const r=await fetch(field.download,{signal:AbortSignal.timeout(35000)});
+   let r;
+   for(let attempt=0;attempt<3;attempt++){
+    if(attempt)await new Promise(resolve=>setTimeout(resolve,1500*attempt));
+    try{r=await fetch(field.download,{signal:AbortSignal.timeout(35000)})}
+    catch(e){if(attempt===2)throw e;continue}
+    if(r.ok||r.status<500&&r.status!==429)break;
+   }
    if(!r.ok)throw Error(field.asset+" HTTP "+r.status);
    return Buffer.from(await r.arrayBuffer());
  });
@@ -69,4 +75,5 @@ async function ensurePanorama(){
  }
  console.log("[WSS] Verified Gaia sky",missing);
 }
-await ensurePanorama().catch(e=>console.warn("[WSS] Procedural sky fallback",e.message));
+import {buildSkyBand} from "./sky-band.mjs";
+await ensurePanorama().then(()=>buildSkyBand(out)).catch(e=>console.warn("[WSS] Procedural sky fallback",e.message));

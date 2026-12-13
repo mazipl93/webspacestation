@@ -118,8 +118,22 @@ export const MESSIER:readonly MessierRecord[]=[
 ];
 const normalize=(s:string)=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");
 import {OPTICAL_FIELDS} from "./optical-geometry";
-const photographicIds=new Set(OPTICAL_FIELDS.map(f=>Number(f.id.slice(1))));
+const photographicIds=new Set(OPTICAL_FIELDS.filter(f=>/^m[0-9]+$/.test(f.id)).map(f=>Number(f.id.slice(1))));
 const source="https://github.com/ofrohn/d3-celestial/blob/7e720a3de062059d4c5400a379146a601d9010e0/data/messier.json";
+import type {OpticalField} from "./optical-geometry";
+export function appendNgc(fixed:FixedSkyObject[],fields:readonly OpticalField[]){
+ const ids=new Set(fixed.map(p=>p.slug));
+ for(const f of fields){
+  const t=f.target;
+  if(!/^ngc[1-9][0-9]{0,4}$/.test(f.id)||ids.has(f.id)||!t||!Number.isFinite(t.ra)||!Number.isFinite(t.dec)||t.ra<0||t.ra>=360||Math.abs(t.dec)>90)continue;
+  const slug=f.id,alias="NGC "+slug.slice(3);
+  const existing=fixed.findIndex(p=>p.slug==="ngc-"+slug.slice(3));
+  const entry:FixedSkyObject={slug,name:f.name,category:"deep",href:"",ra:t.ra,dec:t.dec,constellation:"",equipment:"telescope",note:"",aliases:alias,source:"https://github.com/mattiaverga/OpenNGC",angularSize:typeof t.size==="number"?String(t.size):undefined,magnitude:typeof t.mag==="number"?t.mag:undefined};
+  if(existing<0)fixed.push(entry);
+  else fixed[existing]={...entry,...fixed[existing],slug,aliases:alias};
+  ids.add(slug);
+ }
+}
 export function withMessierCatalogue(catalogue:SkyCatalogue):SkyCatalogue{
  const fixed:FixedSkyObject[]=[...catalogue.fixed];
  for(const r of MESSIER){
@@ -128,5 +142,6 @@ export function withMessierCatalogue(catalogue:SkyCatalogue):SkyCatalogue{
   if(near>=0){const p=fixed[near];fixed[near]={...p,...meta,name:`M${r.n} · ${p.name}`};continue}
   fixed.push({slug:`wss-messier-${r.n}`,name:`M${r.n} · ${r.name}`,category:"deep",href:"",ra:r.ra,dec:r.dec,constellation:"",equipment:r.mag!==null&&r.mag<=5.5?"eye":r.mag!==null&&r.mag<=7.5?"binoculars":"telescope",note:"Jasność i rozmiar orientacyjne; widoczność zależy od jasności powierzchniowej i warunków.",source,...meta});
  }
+ appendNgc(fixed,OPTICAL_FIELDS);
  return {...catalogue,fixed};
 }
