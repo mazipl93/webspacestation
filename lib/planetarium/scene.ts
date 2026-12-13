@@ -275,7 +275,10 @@ export class SkyScene{
   const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(vertices,3));
   this.figures.add(new THREE.LineSegments(geo,mat));this.figures.matrixAutoUpdate=false;this.figures.visible=false;
  }
- private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis&&(!this.atmosphere||this.sky.material.uniforms.sunAlt.value<=-6);if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
+ private updateFigures(){this.figures.visible=this.figuresOn&&!!this.basis;
+  const lines=this.figures.children[0] as THREE.LineSegments<THREE.BufferGeometry,THREE.ShaderMaterial>;
+  if(lines)lines.material.uniforms.opacity.value=this.atmosphere&&this.sky.material.uniforms.sunAlt.value > -6 ? .78 : .35;
+  if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.figures.matrix.makeBasis(x,y,z);this.figures.matrixWorldNeedsUpdate=true}}
  setFigures(on:boolean){this.figuresOn=on;this.updateFigures();this.invalidate()}
  setBrightness(v:number){this.brightness=clampBrightness(v);this.sky.material.uniforms.exposure.value=this.brightness;if(this.stars)this.stars.material.uniforms.exposure.value=this.brightness;this.invalidate()}
  setOpticalLibrary(library:OpticalLibrary){this.localOptical.setLibrary(library)}

@@ -1,10 +1,24 @@
 import {useEffect,useState} from "react";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
-import {preview as platePreview,clearPhotos,photoBytes,networkMode,photo,type Mode} from "@/lib/planetarium/sky-network";
+import {allowed,preview as platePreview,clearPhotos,photoBytes,networkMode,photo,type Mode} from "@/lib/planetarium/sky-network";
 import type {OpticalField} from "@/lib/planetarium/optical-geometry";
 import type {SkyObject} from "@/lib/astronomy/sky-types";
 import s from "./Planetarium3D.module.css";
 
+export function SkyPreview({src,alt="",lazy=false}:{src:string;alt?:string;lazy?:boolean}){
+ const remote=src.startsWith("https:");
+ const [permitted,set]=useState("");
+ useEffect(()=>{
+   if(!remote)return;
+   let live=true;
+   const check=()=>void allowed().then(ok=>{if(live)set(ok?src:"")});
+   check();
+   window.addEventListener("online",check);
+   window.addEventListener("wss-mode",check);
+   return ()=>{live=false;window.removeEventListener("online",check);window.removeEventListener("wss-mode",check)};
+ },[remote,src]);
+ return <img alt={alt} loading={lazy?"lazy":"eager"} referrerPolicy="no-referrer" src={!remote||permitted===src?src:undefined}/>;
+}
 export function LargePhoto({id,preview,name}:{id:string;preview:string;name:string}){
  const [src,setSrc]=useState(preview),[status,setStatus]=useState("Pobieranie pełnego kadru");
  useEffect(()=>{
@@ -17,7 +31,7 @@ export function LargePhoto({id,preview,name}:{id:string;preview:string;name:stri
   }).catch(()=>setStatus("Podgląd · pełny kadr niedostępny"));
   return ()=>{clearTimeout(timer);ctl.abort();if(url)URL.revokeObjectURL(url)};
  },[id]);
- return <><img src={src} alt={name}/>{status&&<small>{status}</small>}</>;
+ return <><SkyPreview src={src} alt={name}/>{status&&<small>{status}</small>}</>;
 }
 type Props={fields:readonly OpticalField[];objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
 export function ObservatoryHub({fields,objects,choose,close,iss,star,toggle,sync,status}:Props){
@@ -34,7 +48,7 @@ export function ObservatoryHub({fields,objects,choose,close,iss,star,toggle,sync
  <div key={tab} className={s.hubPage}>
  {tab===0?<><label>{list.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
  <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
- <img alt="" loading="lazy" referrerPolicy="no-referrer" src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
+ <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
  <label>Stacja ISS<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
  <label>Starlink · do 24 obiektów<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.</p>
@@ -43,10 +57,10 @@ export function ObservatoryHub({fields,objects,choose,close,iss,star,toggle,sync
  {sats.map(o=><button key={o.id} onClick={()=>choose(o)}>{o.name} · {o.alt.toFixed(1)}°　↗</button>)}
  <p>Źródła orbit · CelesTrak, Where the ISS at, SatNOGS, TLE API (Ivan Stanojević)</p></>:<>
  <p>{status}</p>
- <label>Pobieranie<select value={mode} onChange={e=>{const m=e.target.value as Mode;localStorage.setItem("wss-network",m);change(m);sync()}}><option value="auto">Automatyczne</option>{nativeBridge()&&<option value="wifi">Tylko Wi-Fi</option>}<option value="offline">Offline</option></select></label>
+ <label>Pobieranie<select value={mode} onChange={e=>{const m=e.target.value as Mode;localStorage.setItem("wss-network",m);change(m);window.dispatchEvent(new Event("wss-mode"));sync()}}><option value="auto">{nativeBridge()?"Wi-Fi i dane komórkowe":"Dostęp do internetu"}</option>{nativeBridge()&&<option value="wifi">Tylko Wi-Fi</option>}<option value="offline">Offline</option></select></label>
  <button onClick={sync}>Odśwież katalog i orbity</button>
  <p>Pozycje liczymy na urządzeniu. Synchronizacja nie wymaga przesyłania współrzędnych GPS.</p>
- <label>Fotografie <span>{(bytes/1048576).toFixed(1)} / 128 MB</span></label>
+ <label>Pełne zdjęcia na żądanie <span>{(bytes/1048576).toFixed(1)} / 128 MB</span></label>
  <button onClick={()=>void clearPhotos().then(()=>size(0)).catch(()=>{})}>Wyczyść pobrane zdjęcia</button>
  </>}
  </div></section>;

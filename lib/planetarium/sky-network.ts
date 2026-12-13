@@ -1,3 +1,4 @@
+import baseline from "./sky-baseline.json";
 import {nativeBridge} from "./engine/native-bridge";
 import hashes from "@/data/planetarium/plate-hashes.json";
 import {OPTICAL_FIELDS} from "./optical-geometry";
@@ -81,17 +82,18 @@ async function save(value:unknown){
  try{await (await caches.open(key)).put("/catalogue-v21",new Response(text));return}catch{}
  localStorage.setItem(key,text);
 }
-export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false){
+export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
  subscribers.add(apply);
  if(!inFlight){
   snapshot=undefined;
-  inFlight=runSync(broadcast,force).finally(()=>{inFlight=null;snapshot=undefined;subscribers.clear()});
+  inFlight=runSync(broadcast,force,approved).finally(()=>{inFlight=null;snapshot=undefined;subscribers.clear()});
  }else if(snapshot)apply(snapshot);
  return inFlight;
 }
-async function runSync(apply:(c:SkyCatalogue)=>void,force=false){
+async function runSync(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
  let old;
  try{old=await saved();if(!validCatalogue(old?.data))old=null}catch{old=null}
+ if(!old&&validCatalogue(baseline.data))old={...baseline,checked:0};
  if(old)apply(withRemoteTargets(old.data));
  if(!force&&old&&Date.now()-old.checked>=0&&Date.now()-old.checked<1800000)return "Zapisany katalog";
  const path="/api/atlas/sky-catalogue?v=21";
@@ -101,9 +103,17 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false){
    if(old){
      const result=await publicRequest(path+"&version=1",signal);
      if(!result.ok)throw Error();
-     if((await result.json()).version===old.version){
+     const revision=(await result.json()).version;
+     if(typeof revision!=="string"||!/^[a-f0-9]{64}$/.test(revision))throw Error("Invalid revision");
+     if(revision===old.version){
        try{await save({...old,checked:Date.now()})}catch{}
        return "Katalog aktualny";
+     }
+     if(nativeBridge()&&approved!==revision){
+       // The version response is only a digest. It may signal edits as well as additions.
+       if(!force&&old.later===revision&&Date.now()<old.until)return "Aktualizacja odłożona";
+       window.dispatchEvent(new CustomEvent("wss-catalogue-offer",{detail:revision}));
+       return "Dostępna aktualizacja katalogu";
      }
    }
    const response=await publicRequest(path,signal);
@@ -113,6 +123,7 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false){
    const data=JSON.parse(new TextDecoder().decode(bytes));
    if(!validCatalogue(data))throw Error();
    const version=await sha256(bytes);
+   if(nativeBridge()&&version!==approved)return "Katalog się zmienił. Sprawdź ponownie.";
    for(let page=1;data.limited&&page<50;page++){
     const r=await publicRequest(path+"&page="+page,AbortSignal.timeout(12000));
     if(!r.ok)throw Error();
@@ -129,6 +140,11 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false){
  }catch{return old?"Ostatnia kopia Atlasu":"Katalog lokalny"}
 }
 
+export async function deferCatalogue(revision:string){
+ const old=await saved().catch(()=>null);
+ const base=validCatalogue(old?.data)?old:{...baseline,checked:0};
+ await save({...base,later:revision,until:Date.now()+86400000});
+}
 const store="wss-photos-v18";
 export async function clearPhotos(){await caches.delete(store)}
 export async function photoBytes(){
