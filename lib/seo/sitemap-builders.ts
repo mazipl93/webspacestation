@@ -119,12 +119,13 @@ export function buildPagesSitemapEntries(_now = new Date()): MetadataRoute.Sitem
 
 export async function buildArticlesSitemapEntries(
   now = new Date(),
+  strict = false,
 ): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl().replace(/\/$/, "");
 
   try {
-    const { getPublishedSitemapEntries } = await import("@/lib/server/articles");
-    const articles = await getPublishedSitemapEntries();
+    const { getPublishedSitemapEntries, getPublishedSitemapEntriesStrict } = await import("@/lib/server/articles");
+    const articles = await (strict ? getPublishedSitemapEntriesStrict() : getPublishedSitemapEntries());
     return articles.map((article) => ({
       url: `${base}/aktualnosci/${article.slug}`,
       lastModified: article.updatedAt ?? article.publishedAt ?? now,
@@ -133,18 +134,21 @@ export async function buildArticlesSitemapEntries(
     }));
   } catch (error) {
     console.error("[sitemap] failed to load articles", error);
+    if (strict) throw error;
     return [];
   }
 }
 
 export async function buildNewsSitemapEntries(
   now = new Date(),
+  strict = false,
 ): Promise<NewsSitemapEntry[]> {
   try {
-    const { getFreshNewsSitemapEntries } = await import("@/lib/server/articles");
-    return await getFreshNewsSitemapEntries(now);
+    const { getFreshNewsSitemapEntries, getFreshNewsSitemapEntriesStrict } = await import("@/lib/server/articles");
+    return await (strict ? getFreshNewsSitemapEntriesStrict(now) : getFreshNewsSitemapEntries(now));
   } catch (error) {
     console.error("[sitemap] failed to load fresh news", error);
+    if (strict) throw error;
     return [];
   }
 }

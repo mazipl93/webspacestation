@@ -327,7 +327,7 @@ export type CategoryRecord = Prisma.CategoryGetPayload<{
 const cachePublishedArticles: typeof unstable_cache = (read, keyParts, options) =>
   unstable_cache(read, ["editorial-articles-v1", ...(keyParts ?? [])], options);
 
-async function querySitemapArticlesFromDb(): Promise<SitemapArticleEntry[]> {
+async function querySitemapArticlesFromDb(strict = false): Promise<SitemapArticleEntry[]> {
   try {
     return await prisma.article.findMany({
       where: PUBLISHED_ARTICLE_WHERE,
@@ -336,8 +336,14 @@ async function querySitemapArticlesFromDb(): Promise<SitemapArticleEntry[]> {
     });
   } catch (error) {
     console.error("[getPublishedSitemapEntries]", error);
+    if (strict) throw error;
     return [];
   }
+}
+
+/** Strict, uncached origin read for public XML. DB failure must not look like an empty site. */
+export async function getPublishedSitemapEntriesStrict(): Promise<SitemapArticleEntry[]> {
+  return querySitemapArticlesFromDb(true);
 }
 
 /** All published slugs for sitemap.xml — no schedule side effects. */
@@ -397,6 +403,7 @@ export type FreshNewsSitemapEntry = Prisma.ArticleGetPayload<{
 
 async function queryFreshNewsSitemapEntriesFromDb(
   now: Date,
+  strict = false,
 ): Promise<NewsSitemapEntry[]> {
   try {
     const rows = await prisma.article.findMany({
@@ -424,8 +431,13 @@ async function queryFreshNewsSitemapEntriesFromDb(
       }));
   } catch (error) {
     console.error("[getFreshNewsSitemapEntries]", error);
+    if (strict) throw error;
     return [];
   }
+}
+
+export async function getFreshNewsSitemapEntriesStrict(now = new Date()): Promise<NewsSitemapEntry[]> {
+  return queryFreshNewsSitemapEntriesFromDb(now, true);
 }
 
 /** Fresh news/analysis ≤48h for Google News sitemap — excludes Nauka. */

@@ -36,4 +36,6 @@ async function read(page=0,modern=false):Promise<SkyCatalogue & {stamp?:string}>
  }
  return {fixed,solarLinks,limited};
 }
+// Direct read for the Worker API, which already owns a bounded public edge cache.
+export const readSkyCatalogue=read;
 export const getSkyCatalogue=unstable_cache(read,["wss-sky-catalogue-v21"],{revalidate:300,tags:["atlas-list","atlas-home"]});
