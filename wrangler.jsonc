@@ -1,5 +1,5 @@
 {
-  "name": "webspacestation-free-staging",
+  "name": "webspacestation",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": [
@@ -27,10 +27,12 @@
   ],
   "vars": {
     "WSS_CF_STAGING": "1",
-    "VERCEL_ENV": "preview"
+    "WSS_CF_PUBLIC_RESTRICTED": "1",
+    "WSS_CF_CACHE_NAMESPACE": "production-candidate-v1",
+    "WSS_MEDIA_PROVIDER": "supabase"
   },
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1
+    "head_sampling_rate": 0.1
   }
 }

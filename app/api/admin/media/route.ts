@@ -1,7 +1,7 @@
 import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle } from "@/lib/auth/permissions";
 import { parseMediaMetadata } from "@/lib/media/r2";
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import { jsonError } from "@/lib/server/http";
 
 export async function PATCH(request: Request) {
@@ -13,7 +13,7 @@ export async function PATCH(request: Request) {
   try { data = parseMediaMetadata(body); }
   catch (error) { return jsonError(422, "INVALID_METADATA", error instanceof Error ? error.message : "Sprawdź dane pliku."); }
   try {
-    const result = await prisma.media.updateMany({ where: { id: body.id, objectKey: { not: null } }, data });
+    const result = await cmsPrisma.media.updateMany({ where: { id: body.id, objectKey: { not: null } }, data });
     if (!result.count) return jsonError(404, "NOT_FOUND", "Nie znaleziono pliku biblioteki.");
     return Response.json({ data });
   } catch { return jsonError(503, "MEDIA_UNAVAILABLE", "Biblioteka mediów jest niedostępna."); }

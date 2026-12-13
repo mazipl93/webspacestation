@@ -1,5 +1,6 @@
 import "server-only";
 import {unstable_cache} from "next/cache";
+import { publicData, workerContext } from "@/lib/cache/public-data";
 import {prisma} from "@/lib/prisma";
 import {atlasEntryTag} from "@/lib/cache/tags";
 import {parseAtlasDraft} from "./editorial";
@@ -16,6 +17,7 @@ async function readPublished(slug:string){
 export async function publishedAtlasEntry(slug:string){
  if(!validSlug(slug))return null;
  try{
+  if(workerContext()?.ctx)return await publicData(["atlas-card-v2",slug],300,()=>readPublished(slug));
   return await unstable_cache(()=>readPublished(slug),["atlas-published-card-v1",slug],{tags:[atlasEntryTag(slug)],revalidate:300})();
  }catch(error){if(error instanceof MissingAtlasEntry)return null;throw error;}
 }
@@ -26,6 +28,7 @@ async function readObservation(slug:string){
 }
 export async function cachedPublishedObservation(slug:string){
  if(!validSlug(slug))return null;
- try{return await unstable_cache(()=>readObservation(slug),["atlas-observation-v1",slug],{tags:[atlasEntryTag(slug)],revalidate:300})()}
+ try{if(workerContext()?.ctx)return await publicData(["atlas-observation-v2",slug],300,()=>readObservation(slug));
+ return await unstable_cache(()=>readObservation(slug),["atlas-observation-v1",slug],{tags:[atlasEntryTag(slug)],revalidate:300})()}
  catch(error){if(error instanceof MissingAtlasEntry)return null;throw error;}
 }

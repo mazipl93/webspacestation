@@ -1,6 +1,7 @@
 import "server-only";
 import {Prisma} from "@prisma/client";
 import {unstable_cache} from "next/cache";
+import { publicData, workerContext } from "@/lib/cache/public-data";
 import {prisma} from "@/lib/prisma";
 import {ATLAS_CATEGORIES,type AtlasCategory,type AtlasRegion} from "./editorial";
 import {ATLAS_LIST_TAG} from "@/lib/cache/tags";
@@ -30,6 +31,7 @@ async function readGroup(group:AtlasRegion,page:number){
  return pageResult(rows,page);
 }
 export function listAtlasGroup(group:AtlasRegion,page:number){
+ if(workerContext()?.ctx)return page<=10?publicData(["atlas-group-v2",group,String(page)],300,()=>readGroup(group,page)):readGroup(group,page);
  return page<=10?unstable_cache(()=>readGroup(group,page),["atlas-group-v1",group,String(page)],{tags:[ATLAS_LIST_TAG],revalidate:300})():readGroup(group,page);
 }
 async function readCatalogue(category:string,terms:string[],page:number){
@@ -41,5 +43,6 @@ async function readCatalogue(category:string,terms:string[],page:number){
  return pageResult(rows,page);
 }
 export function listAtlasCatalogue(category:string,terms:string[],page:number){
+ if(workerContext()?.ctx)return !terms.length&&page<=10?publicData(["atlas-list-v2",category,String(page)],300,()=>readCatalogue(category,terms,page)):readCatalogue(category,terms,page);
  return !terms.length&&page<=10?unstable_cache(()=>readCatalogue(category,terms,page),["atlas-catalogue-v1",category,String(page)],{tags:[ATLAS_LIST_TAG],revalidate:300})():readCatalogue(category,terms,page);
 }

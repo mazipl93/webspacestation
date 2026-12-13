@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { publicData, workerContext } from "@/lib/cache/public-data";
 import { prisma } from "@/lib/prisma";
 import { parseAtlasDraft, type AtlasCategory } from "./editorial";
 import type { HomeAtlasObject } from "@/components/home/StationHome";
@@ -38,7 +39,9 @@ const cachedAtlasObjects = unstable_cache(loadPublishedAtlasObjects, ["atlas-hom
 
 export async function getHomepageAtlasObjects(): Promise<HomeAtlasObject[]> {
   try {
-    const objects = await (process.env.VERCEL_ENV === "preview" ? loadPublishedAtlasObjects() : cachedAtlasObjects());
+    const objects = await (workerContext()?.ctx
+      ? publicData(["atlas-home-v5"], 120, loadPublishedAtlasObjects)
+      : process.env.VERCEL_ENV === "preview" ? loadPublishedAtlasObjects() : cachedAtlasObjects());
     if (objects.length < 2) return objects;
     const start = Math.floor(Date.now() / 86_400_000) % objects.length;
     return [...objects.slice(start), ...objects.slice(0, start)];

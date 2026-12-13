@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ArrowLeft, ChevronRight, Orbit } from "lucide-react";
 import { atlasLinkForArticle } from "@/lib/atlas/catalog";
@@ -45,7 +46,8 @@ import { cn } from "@/lib/cn";
 // DB-backed but cacheable: dynamic route with no generateStaticParams means no
 // DB access during `next build`; the page is rendered on first request, cached,
 // and revalidated every 5 min or on-demand via revalidateTag(articleTag(slug)).
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
+const resolvePublicArticle = cache(resolveArticlePage);
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,7 +98,7 @@ function catFallback(c: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const resolved = await resolveArticlePage(slug);
+  const resolved = await resolvePublicArticle(slug);
   if (resolved.kind === "redirect") {
     permanentRedirect(`/aktualnosci/${resolved.targetSlug}`);
   }
@@ -419,7 +421,7 @@ function RelatedArticlesStrip({ articles }: { articles: NewsArticle[] }) {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const resolved = await resolveArticlePage(slug);
+  const resolved = await resolvePublicArticle(slug);
   if (resolved.kind === "redirect") {
     permanentRedirect(`/aktualnosci/${resolved.targetSlug}`);
   }

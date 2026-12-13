@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle } from "@/lib/auth/permissions";
-import { prisma } from "@/lib/prisma";
+import { cmsPrisma } from "@/lib/prisma";
 import { parseMediaMetadata } from "@/lib/media/r2";
 import { getMediaStorage } from "@/lib/media/storage";
 import { jsonError } from "@/lib/server/http";
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const media = await prisma.media.create({ data: {
+    const media = await cmsPrisma.media.create({ data: {
       url, objectKey: path, type: processed.contentType, width: processed.width,
       height: processed.height, ...metadata,
     }, select: { id: true } });
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
   } catch {
     // Delete the object only after confirming that the insert did not commit.
     try {
-      if (!await prisma.media.findUnique({ where: { objectKey: path }, select: { id: true } })) {
+      if (!await cmsPrisma.media.findUnique({ where: { objectKey: path }, select: { id: true } })) {
         await storage.remove(path);
       }
     } catch { console.error("[cover-upload] could not reconcile media entry", path); }

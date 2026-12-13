@@ -2,6 +2,8 @@ import "server-only";
 
 import { after } from "next/server";
 import { unstable_cache } from "next/cache";
+import { publicData, workerContext } from "@/lib/cache/public-data";
+import { decodeArticleData } from "@/lib/cache/public-data-codec";
 import { revalidatePublicArticleCaches } from "@/lib/cache/revalidate-public-articles";
 import { prisma, cmsPrisma } from "@/lib/prisma";
 import { ArticleContentOrigin, ArticleStatus, Prisma, Role } from "@prisma/client";
@@ -198,14 +200,16 @@ const articleAdminListSelect = {
 } satisfies Prisma.ArticleSelect;
 
 const stagingReadOnly = process.env.WSS_CF_STAGING === "1";
-const publicAuthorSelect = stagingReadOnly
+// The restricted public Hyperdrive role must remain separate from CMS on production.
+const restrictedPublicRead = stagingReadOnly || process.env.WSS_CF_PUBLIC_RESTRICTED === "1";
+const publicAuthorSelect = restrictedPublicRead
   ? { bylineUser: false as const, author: false as const, bylineUserId: false as const }
   : { bylineUser: articleSelect.bylineUser, author: articleSelect.author, bylineUserId: true as const };
 
 const publicArticleSelect = {
   ...articleSelect,
   ...publicAuthorSelect,
-  ...(stagingReadOnly && {
+  ...(restrictedPublicRead && {
     facebookPostId: false,
     facebookPostedAt: false,
     instagramPostId: false,
@@ -324,8 +328,20 @@ export type CategoryRecord = Prisma.CategoryGetPayload<{
 // `revalidateTag` (see app/api/articles & app/api/categories).
 
 // Keep entries generated before the RSS retirement out of the public cache.
-const cachePublishedArticles: typeof unstable_cache = (read, keyParts, options) =>
-  unstable_cache(read, ["editorial-articles-v1", ...(keyParts ?? [])], options);
+function cachePublishedArticles<T>(read: () => Promise<T>, keyParts: string[], options: {tags?: string[]; revalidate?: number | false}) {
+  const key = ["editorial-articles-v2", ...keyParts];
+  return () => {
+    if (workerContext()?.ctx) {
+      // Avoid high-cardinality pagination and free-form tag cache pollution.
+      const page = keyParts[0] === "published-articles-page" ? Number(keyParts[1]) :
+        keyParts[0] === "category-articles-page" || keyParts[0] === "tag-articles-page" ? Number(keyParts[2]) : 1;
+      if (page > 10 || keyParts[0] === "tag-articles-page") return read();
+      const ttl = keyParts[0] === "published-article" ? 60 : 120;
+      return publicData(key, ttl, read, { decode: decodeArticleData<T> });
+    }
+    return unstable_cache(read, key, options)();
+  };
+}
 
 async function querySitemapArticlesFromDb(strict = false): Promise<SitemapArticleEntry[]> {
   try {
@@ -618,6 +634,7 @@ export async function getPublishedArticleBySlug(
         });
       } catch (error) {
         console.error("[getPublishedArticleBySlug]", error);
+        if (workerContext()?.ctx) throw error;
         return null;
       }
     },
@@ -638,6 +655,7 @@ export async function getPublishedSlugRedirect(
     return row?.slug ?? null;
   } catch (error) {
     console.error("[getPublishedSlugRedirect]", error);
+    if (workerContext()?.ctx) throw error;
     return null;
   }
 }
@@ -1464,7 +1482,9 @@ const scheduledPublishTick = unstable_cache(
 );
 
 export async function maybeTickScheduledPublish(): Promise<SchedulePublishRunResult | null> {
-  if (stagingReadOnly) return null;
+  // Never perform a privileged scheduling mutation from public Worker traffic.
+  // Use the existing authenticated cron route / explicit CMS action instead.
+  if (stagingReadOnly || workerContext()?.ctx) return null;
   try {
     return await scheduledPublishTick();
   } catch (error) {

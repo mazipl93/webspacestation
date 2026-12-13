@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import StationHome from "@/components/home/StationHome";
@@ -48,15 +47,13 @@ export const metadata: Metadata = {
 // revalidateTag(ARTICLES_TAG) after a publish. Reads are wrapped in
 // unstable_cache and are build-safe (return [] if the DB is unreachable).
 // On-demand revalidatePath("/") on publish; ISR aligned with department pages (300 s).
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 function card({ title, slug, image, category, publishedAt }: NewsArticle) {
   return { title, slug, image, category, publishedAt };
 }
 
 export default async function HomePage() {
-  // Preview is an editorial test environment: read published Atlas entries at request time.
-  if (process.env.VERCEL_ENV === "preview") await connection();
   const [allPublished, atlasObjects] = await Promise.all([loadStationHomepageArticles(), getHomepageAtlasObjects()]);
   return (
     <>
