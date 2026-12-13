@@ -15,7 +15,9 @@ import {DeepSkyIndex,parseDeepSkyCatalogue} from "@/lib/planetarium/engine/deep-
 import {cameraPose,dragCamera,zoomCamera,MIN_FOV,direction,type CameraPose} from "@/lib/planetarium/geometry";
 import {EMPTY_CATALOGUE} from "@/lib/astronomy/sky-engine";
 import {DEFAULT_BRIGHTNESS,clampBrightness,DEFAULT_BORTLE,clampBortle} from "@/lib/planetarium/sky-appearance";
+import {loadTables,outerIds} from "@/lib/planetarium/outer-moons";
 import {GALILEAN_IDS} from "@/lib/planetarium/jupiter-moons";
+import {between,moveDiscs} from "@/lib/planetarium/motion";
 import {advanceSimulation,MIN_SIM_TIME,MAX_SIM_TIME} from "@/lib/planetarium/clock";
 import {MESSIER_PHOTOS} from "@/lib/planetarium/messier-photos";
 import {STAR_BY_ID} from "@/lib/planetarium/named-stars";
@@ -23,7 +25,7 @@ import {catalogueDirection,horizontalAngles,horizonBasis,type Vec3} from "@/lib/
 import {dayInPoland,localClock,localClockSeconds,localTimeAt} from "@/lib/astronomy/warsaw-time";
 import type {SkyCatalogue,SkyObject} from "@/lib/astronomy/sky-types";
 import {OBSERVATION_CITIES,isObservationCity,type ObservationCity} from "@/lib/ops/observation-weather";
-import {followAim} from "@/lib/planetarium/aim";
+import {headingGuard,followAim} from "@/lib/planetarium/aim";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
 import {validLocation} from "@/lib/planetarium/engine/touch";
 import type {SkyPosition} from "@/lib/astronomy/sky-types";
@@ -32,13 +34,14 @@ import ObservatoryTime from "./ObservatoryTime";
 import {ChevronDown,ZoomIn,X} from "lucide-react";
 import s from "./Planetarium3D.module.css";
 import {SkyPreview,ObservatoryHub,LargePhoto} from "./ObservatoryHub";
-import {deferCatalogue,skyFetch,syncSky,origin,networkMode,mergeLibrary,preview,allowed} from "@/lib/planetarium/sky-network";
+import {offerDetails,deferCatalogue,skyFetch,syncSky,origin,networkMode,mergeLibrary,preview,allowed} from "@/lib/planetarium/sky-network";
 import {orbitObjects,loadOrbits,type Orbits} from "@/lib/planetarium/sky-orbits";
 const webPlatform=createBrowserPlatform({assetBase:process.env.NEXT_PUBLIC_OBSERVATORY_ASSET_BASE,infraredBase:process.env.NEXT_PUBLIC_OBSERVATORY_IR_BASE});
 function standalonePlatform(){const native=nativeBridge(),browser=createBrowserPlatform({fetch:skyFetch,device:native?{mobile:true}:undefined});let nativeActive=true;return {...browser,isActive:()=>nativeActive&&browser.isActive(),onActiveChange:(cb:(active:boolean)=>void)=>{let stopped=false,removeNative:(()=>void)|undefined;const sync=()=>cb(nativeActive&&browser.isActive());const removeBrowser=browser.onActiveChange(sync);if(native)void native.onActiveChange(active=>{if(!stopped){nativeActive=active;sync()}}).then(remove=>{if(stopped)remove();else removeNative=remove}).catch(()=>{});return()=>{stopped=true;removeBrowser();removeNative?.()}}}}
 const initialPose={az:180,alt:25,fov:65};
 const directions=["N","NE","E","SE","S","SW","W","NW"];
 const angle=(n:number)=>n.toFixed(1)+"°";
+import {moonImages} from "@/lib/planetarium/moon-images";
 const norm=(s:string)=>s.toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");
 const atLocal=localTimeAt;
 export default function Planetarium3D({standalone=false}:{standalone?:boolean}={}){
@@ -125,7 +128,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      setAiming(false);
      setAimNote("Brak odczytu kompasu. Przesuwaj mapę palcem.");
    };
-   let weakSince=0;
+   let weakSince=0;const guard=headingGuard();
    let timer=window.setTimeout(fail,4000);
    const remove=platform.onActiveChange(active=>{if(!active)stopAim()});
    if(!bridge?.watchSky)fail();
@@ -133,6 +136,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      if(closed||!Number.isFinite(az)||!Number.isFinite(alt))return;
      window.clearTimeout(timer);
      timer=window.setTimeout(fail,5000);
+     if(!guard(az,alt,performance.now()))return;
      lastAz.current=az;
      targetAz=az+bias;
      targetAlt=alt;
@@ -148,6 +152,8 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
  const nearbyObjects=useMemo(()=>{if(!help||!nearbyNgc||!ngcIndex||time===null)return null;const dir=direction(pose.alt,pose.az),basis=horizonBasis(new Date(time),loc),eq=basis.map(b=>b.reduce((n,x,i)=>n+x*dir[i],0)) as Vec3;const aspect=Math.max(.1,(host.current?.clientWidth??1)/Math.max(1,host.current?.clientHeight??1));return ngcIndex.query(eq,Math.atan(Math.tan(pose.fov*Math.PI/360)*Math.hypot(1,aspect)),12)},[help,nearbyNgc,ngcIndex,time,loc,pose]);
  const [issOn,issSwitch]=useState(true),[starOn,starSwitch]=useState(false),[issRows,setIss]=useState<Orbits>([]),[starRows,setStar]=useState<Orbits>([]);
  const [syncStatus,report]=useState("Katalog lokalny"),[refresh,request]=useState(0);
+ const [night,setNight]=useState(false),[haptic,setHaptic]=useState(false);
+ useEffect(()=>{try{setNight(localStorage.getItem("wss-red")==="1");setHaptic(localStorage.getItem("wss-vibrate")==="1")}catch{}},[]);
  const [offer,setOffer]=useState(""),[notice,setNotice]=useState("");
  const approved=useRef("");
  const [desktop,setDesktop]=useState(false);
@@ -187,17 +193,23 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
   window.addEventListener("online",wake);
   return ()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("online",wake)};
  },[refresh,issOn,starOn]);
+ const [ephemeris,loaded]=useState(false);
+ useEffect(()=>{
+  const controller=new AbortController();
+  void fetch("/observatory-moons/2026-12.bin",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>{loadTables(b);loaded(true)}).catch(()=>{if(!controller.signal.aborted)setNotice("Dodatkowe efemerydy księżyców niedostępne")});
+  return ()=>controller.abort();
+ },[]);
  const sky=useMemo(()=>{
    if(time===null)return null;
    const result=planetariumAt(new Date(time),loc,catalogue);
    result.objects.push(...orbitObjects([...(issOn?issRows:[]),...(starOn?starRows:[])],time,loc));
    return result;
- },[time,loc,catalogue,issOn,starOn,issRows,starRows]);
+ },[ephemeris,time,loc,catalogue,issOn,starOn,issRows,starRows]);
  useEffect(()=>{
   let live=true;
-  if(baseLibrary)void allowed().then(ok=>{
+  if(baseLibrary)void Promise.resolve().then(()=>{
    if(!live)return;
-   const merged=mergeLibrary(baseLibrary,ok?catalogue:{fixed:[],limited:false,solarLinks:{}});
+   const merged=mergeLibrary(baseLibrary,catalogue);
    scene.current?.setOpticalLibrary(merged);setOpticalFields(merged.fields);
   });
   return ()=>{live=false};
@@ -303,7 +315,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
    }
    m.frame=requestAnimationFrame(step);
  }
- function center(p:SkyObject){stopAim();if(standalone)setGround(p.alt>=0 && groundPreference);else if(p.alt<0)setGround(false);move(cameraPose(p.az,p.alt,GALILEAN_IDS.has(p.id)?Math.min(poseRef.current.fov,.35):Math.min(poseRef.current.fov,50)))}
+ function center(p:SkyObject){stopAim();if(standalone)setGround(p.alt>=0 && groundPreference);else if(p.alt<0)setGround(false);move(cameraPose(p.az,p.alt,(GALILEAN_IDS.has(p.id)||outerIds.has(p.id))?Math.min(poseRef.current.fov,.35):Math.min(poseRef.current.fov,50)))}
  function choose(p:SkyObject){setMobilePanel(standalone?"object":null);const named=STAR_BY_ID.get(p.id);const row=named?baseStars.current?.find(r=>Math.abs(r[0]-named.ra)<.00001&&Math.abs(r[1]-named.dec)<.00001&&Math.abs(r[2]-named.mag)<.001):undefined;setPickedStar(row??null);setStarMeta(undefined);setPhotoOpen(false);setSelected(p.id);setQuery("");setTracking(true);center(p)}
  function chooseNgc(row:NgcEntry){activeNgc.current=row;if(time===null)return;const existing=sky?.objects.find(p=>p.aliases?.toUpperCase().split(" · ").includes(row.id.toUpperCase())&&Math.hypot(p.alt-horizontalAngles(catalogueDirection(row.ra,row.dec,horizonBasis(new Date(time),loc))).alt)<.2);if(existing){choose(existing);return}const id="wss-ngc-"+row.id.toLowerCase().replace(/\s+/g,"-"),name=row.id+(row.name?" · "+row.name:"");const position=horizontalAngles(catalogueDirection(row.ra,row.dec,horizonBasis(new Date(time),loc)));setCatalogue(c=>({...c,fixed:[...c.fixed.filter(p=>!p.slug.startsWith("wss-ngc-")),{slug:id,name,category:"deep",href:"",ra:row.ra,dec:row.dec,constellation:"",equipment:"telescope",note:"OpenNGC · pozycja J2000",source:"https://github.com/mattiaverga/OpenNGC",angularSize:row.size?.toString(),magnitude:row.mag??undefined}]}));choose({id,name,kind:"deep",equipment:"telescope",...position,mag:row.mag??undefined,angularSize:row.size?.toString()})}
  function chooseCatalogue(row:StarRow,follow=false){setMobilePanel(standalone?"object":null);if(time===null)return;const p=starObject(row,new Date(time),loc);const named=sky?.objects.find(o=>{const s=STAR_BY_ID.get(o.id);return s&&Math.abs(s.ra-row[0])<.00001&&Math.abs(s.dec-row[1])<.00001&&Math.abs(s.mag-row[2])<.001});setPhotoOpen(false);setStarMeta(undefined);setPickedStar(row);setSelected(named?.id??p.id);setQuery("");setTracking(follow);if(follow)center(named??p)}
@@ -327,7 +339,39 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
   catalogueLoader.supplemental(base,ctl.signal).then(result=>{if(disposed||!scene.current)return;scene.current.setStars(result.rows);if(result.manifest)scene.current.setStarManifest(result.manifest);setStreamCount(result.manifest?.count??0);setStarCount(result.rows.length);setFaintError(result.faintError);setDeepError(result.deepError);setDeepSettled(true)}).catch(()=>{if(!disposed&&!ctl.signal.aborted){setDeepError(true);setDeepSettled(true)}});
   return()=>{disposed=true;ctl.abort()};
  },[ready,baseReady,faintRequested]);
- useEffect(()=>{if(!ready||!sky||time===null)return;scene.current?.setSky(new Date(time),loc,sky.sunAlt,pickedObject&&pickedObject.id===selected?[...sky.objects,pickedObject]:sky.objects,selected,sky.sunAz,sky.discs,sky.satellites);if(tracking&&chosen&&(!ground||chosen.alt>=0)){const p=cameraPose(chosen.az,chosen.alt,poseRef.current.fov);poseRef.current=p;setPose(p);scene.current?.setPose(p)}},[ready,sky,time,loc,selected,tracking,chosen,starCount,ground,pickedObject]);
+ const clockAnchor=useRef(0);
+ useEffect(()=>{
+  if(!ready||!sky||time===null)return;
+  const objects=pickedObject&&pickedObject.id===selected?[...sky.objects,pickedObject]:sky.objects;
+  const follow=(target:typeof chosen,notify:boolean)=>{
+   if(!tracking||!target||(ground&&target.alt<0))return;
+   const p=cameraPose(target.az,target.alt,poseRef.current.fov);
+   poseRef.current=p;if(notify)setPose(p);scene.current?.setPose(p);
+  };
+  follow(chosen,true);
+  scene.current?.setSky(new Date(time),loc,sky.sunAlt,objects,selected,sky.sunAz,sky.discs,sky.satellites);
+  if(!standalone||Math.abs(speed)<=1||!platform.isActive())return;
+  const end=advanceSimulation(time,100,speed);
+  if(end===time)return;
+  const next=planetariumAt(new Date(end),loc,catalogue);
+  if(pickedStar&&pickedObject?.id===selected)next.objects.push(starObject(pickedStar,new Date(end),loc,starMeta));
+  const animate=between(objects,next.objects);
+  const anchor=clockAnchor.current||performance.now();
+  let frame=0;
+  function paint(now:number){
+   if(!platform.isActive()||!sky||time===null)return;
+   const t=Math.min(1,Math.max(0,(now-anchor)/100));
+   const date=new Date(time+(end-time)*t);
+   const current=animate(t).filter(p=>p.id!=="iss"&&!p.id.startsWith("sat-"));
+   current.push(...orbitObjects([...(issOn?issRows:[]),...(starOn?starRows:[])],date.getTime(),loc));
+   const sun=current[0];
+   scene.current?.setSky(date,loc,sun.alt,current,selected,sun.az,moveDiscs(sky.discs,next.discs,t),sky.satellites);
+   if(tracking)follow(current.find(o=>o.id===selected),false);
+   if(t<1)frame=platform.requestFrame(paint);
+  }
+  frame=platform.requestFrame(paint);
+  return ()=>platform.cancelFrame(frame);
+ },[ready,sky,time,loc,selected,tracking,chosen,starCount,ground,pickedObject,standalone,speed,platform,catalogue,pickedStar,starMeta,issOn,issRows,starOn,starRows]);
  useEffect(()=>{if(ready)scene.current?.setGround(ground)},[ground,ready]);useEffect(()=>{if(ready)scene.current?.setAtmosphere(atmosphere)},[atmosphere,ready]);
  useEffect(()=>{if(ready)scene.current?.setBortle(bortle)},[bortle,ready]);useEffect(()=>{if(ready)scene.current?.setTerrain(terrain)},[terrain,ready]);
  useEffect(()=>{if(ready)scene.current?.setBrightness(brightness)},[brightness,ready]);useEffect(()=>{if(ready)scene.current?.setMilkyWay(milkyWay)},[milkyWay,ready]);
@@ -339,13 +383,13 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
    function update(){
      if(!platform.isActive())return;
      const now=performance.now(),elapsed=now-last;
-     last=now;
+     last=now;clockAnchor.current=now;
      setTime(t=>t===null?null:advanceSimulation(t,elapsed,speed));
      id=window.setTimeout(update,step);
    }
    function resume(active:boolean){
      window.clearTimeout(id);
-     if(active){last=performance.now();id=window.setTimeout(update,step)}
+     if(active){last=performance.now();clockAnchor.current=last;id=window.setTimeout(update,step)}
    }
    resume(platform.isActive());
    const unsubscribe=platform.onActiveChange(resume);
@@ -411,14 +455,14 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
  const changeTime=(delta:number)=>{setSpeed(0);setTime(t=>t===null?null:advanceSimulation(t,Math.abs(delta)*60000,Math.sign(delta)))};
  function setInstant(t:number){if(!Number.isFinite(t))return;setSpeed(0);setDateError("");setTime(Math.max(MIN_SIM_TIME,Math.min(MAX_SIM_TIME,t)))}
  async function fullscreen(){if(standalone)return;try{if(document.fullscreenElement)await document.exitFullscreen();else await root.current?.requestFullscreen()}catch{setHelp(true)}}
- return <main ref={root} className={s.app} data-standalone={standalone} data-desktop={desktop&&standalone} data-ready={revealed} data-search-open={!!query.trim()} data-clean={cleanView} data-mobile-panel={mobilePanel??"none"} data-photo-open={photoOpen} aria-label="Planetarium WSS 3D" aria-busy={!revealed} onDragStart={e=>e.preventDefault()}>
+ return <main ref={root} className={s.app} data-night={night} onClickCapture={e=>{if(haptic&&e.target instanceof Element&&e.target.closest("button"))navigator.vibrate?.(9)}} data-standalone={standalone} data-desktop={desktop&&standalone} data-ready={revealed} data-search-open={!!query.trim()} data-clean={cleanView} data-mobile-panel={mobilePanel??"none"} data-photo-open={photoOpen} aria-label="Planetarium WSS 3D" aria-busy={!revealed} onDragStart={e=>e.preventDefault()}>
  {!revealed&&<section className={s.startup} aria-label="Uruchamianie obserwatorium">{standalone&&<img className={s.launchSky} src={assetUrl("optical/m31/512.webp")} alt=""/>}
  <div className={s.startupContent}><div className={s.startupMark} role="img" aria-label="Web Space Station"><WssLogoWordmark height={112}/></div><h1>{standalone?"Observatory":"Obserwatorium"}</h1><p>{error||frameError?"Nie udało się uruchomić widoku nieba.":starError?"Nie udało się pobrać katalogu gwiazd.":!catalogueSettled?"Wczytywanie katalogu gwiazd":!assets.done?"Przygotowywanie tekstur i panoramy":!atlasSettled?"Łączenie z Atlasem kosmosu":"Przygotowywanie widoku nieba"}</p><div className={s.startupProgress} role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Postęp ładowania"><i style={{width:progress+"%"}}/></div><div className={s.startupMetrics}><span>{starCount.toLocaleString("pl-PL")} GWIAZD</span><span>{progress}%</span></div>{(assets.failed>0||faintError||deepError||catalogueError)&&<small>Nie wszystkie zasoby są dostępne. Wyświetlimy dostępny widok.</small>}{(loadSlow||error||frameError||starError)&&<div className={s.startupActions}><button type="button" onClick={()=>window.location.reload()}>Spróbuj ponownie</button>{ready&&!frameError&&!error&&<button type="button" onClick={()=>{try{if(scene.current?.engineStats().active){if(scene.current.prepareFirstFrame())setRevealed(true);else setFrameError(true)}}catch{setFrameError(true)}}}>Otwórz z dostępnymi zasobami</button>}<Link href="/">Wróć do WSS</Link></div>}</div><div className={s.startupBottom}>{standalone&&<>M31 · Galaktyka Andromedy<br/><a href="https://esahubble.org/images/heic1502b/">NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)</a> · CC BY 4.0 · kadr</>}</div></section>}
  <div className={s.instrument} inert={!revealed}>
  {notice&&<div role="status" className={s.syncToast}>{notice}</div>}
  {offer&&<section className={s.syncOffer} role="dialog" aria-label="Aktualizacja katalogu">
    <strong>Nowa wersja katalogu nieba</strong>
-   <p>Pobrać nowe lub poprawione obiekty? Pełne zdjęcia pobierzesz dopiero przy zbliżeniu.</p>
+   <p>{offerDetails.photos>0?"Nowe kadry: "+offerDetails.photos+". ":""}Pobrać zmiany w katalogu{offerDetails.bytes?" ("+Math.ceil(offerDetails.bytes/1024)+" KiB, pierwsza strona)":""}? Pełne zdjęcia pobierzesz dopiero przy zbliżeniu.</p>
    <small>{networkMode()==="wifi"?"Tylko Wi-Fi":"Wi-Fi i dane komórkowe"}</small>
    <div><button type="button" onClick={()=>{void deferCatalogue(offer).catch(()=>{});setOffer("");report("Aktualizacja odłożona")}}>Później</button>
    <button type="button" onClick={()=>{approved.current=offer;setOffer("");request(x=>x+1);setNotice("Pobieranie katalogu…")}}>Pobierz</button></div>
@@ -463,6 +507,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      <circle cx="3" cy="16" r="1.7"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="1.8"/><circle cx="21" cy="5" r="1.5"/><circle cx="18" cy="19" r="1.5"/>
    </svg>
  </button>
+ <button type="button" aria-label="Atmosfera" title={atmosphere?"Wyłącz atmosferę":"Włącz atmosferę"} aria-pressed={atmosphere} onClick={()=>setAtmosphere(v=>!v)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2 19Q12 11 22 19M2 14Q12 5 22 14M5 7Q12 2 19 7"/></svg></button>
  <button type="button" aria-label="Horyzont i grunt" title="Horyzont i grunt" aria-pressed={ground} onClick={()=>changeGround(!ground)}><Mountain size={21}/></button>
  <button type="button" aria-pressed={infrared} onClick={()=>setInfrared(v=>!v)} aria-label={infrared?"Wyłącz podczerwień":"Włącz podczerwień"}>IR</button></div>}
  {!standalone&&!ground&&<div className={s.groundNotice}>Grunt ukryty · widok symulacyjny <button type="button" onClick={()=>changeGround(true)}>Przywróć grunt</button></div>}
@@ -497,6 +542,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
  <div className={s.navActions}>
  <a href={origin()+(chosen.href?.startsWith("/atlas/")?chosen.href:"/atlas")} target="_blank" rel="noreferrer">Przejdź do Atlasu <ArrowUpRight size={17}/></a>
  {standalone&&<div className={s.targetTools}>
+   <button type="button" aria-pressed={tracking} onClick={()=>{if(!tracking)center(chosen);setTracking(!tracking)}}><Crosshair size={18}/>{tracking?"Przestań śledzić":"Śledź"}</button>
    <button type="button" onClick={toggleFavorite} aria-pressed={favorite} aria-label={favorite?"Usuń z ulubionych":"Dodaj do ulubionych"}>
      <Bookmark size={18} fill={favorite?"currentColor":"none"}/>{favorite?"W ulubionych":"Zapisz"}
    </button>
@@ -505,16 +551,17 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
    </button>}
  </div>}
 </div>
+ {moonImages[chosen.id]&&<figure className={s.moonPlate}><img src={moonImages[chosen.id].url} alt={chosen.name}/><figcaption><a href={moonImages[chosen.id].source} target="_blank" rel="noreferrer">{moonImages[chosen.id].credit}</a></figcaption></figure>}
  {fieldNote(chosen,starMeta)&&<p className={s.fieldNote}>{fieldNote(chosen,starMeta)}</p>}
  <dl><div><dt>Wysokość</dt><dd>{angle(chosen.alt)}</dd></div><div><dt>Azymut</dt><dd>{angle(chosen.az)}</dd></div>{chosen.mag!==undefined&&<div><dt>Magnitudo</dt><dd>{chosen.mag.toFixed(2)}</dd></div>}{eqInfo&&<><div><dt>RA ({eqInfo.epoch})</dt><dd>{eqInfo.ra.toFixed(4)} h</dd></div><div><dt>Deklinacja ({eqInfo.epoch})</dt><dd>{angle(eqInfo.dec)}</dd></div>{eqInfo.distanceAu!==undefined&&<div><dt>Odległość od obserwatora</dt><dd>{chosen.id==="ksiezyc"?Math.round(eqInfo.distanceAu*149597870.7).toLocaleString("pl-PL")+" km":eqInfo.distanceAu.toFixed(3)+" au"}</dd></div>}</>}{pickedStar&&<>{pickedStar[3]!==null&&<div><dt>Indeks B−V</dt><dd>{pickedStar[3].toFixed(2)}</dd></div>}{starMeta?.hyg&&<div><dt>HYG</dt><dd>{starMeta.hyg}</dd></div>}{starMeta?.spectrum&&<div><dt>Typ widmowy</dt><dd>{starMeta.spectrum}</dd></div>}{starMeta?.distance!==undefined&&<div><dt>Odległość</dt><dd>{(starMeta.distance*3.26156).toFixed(1)} l.św.</dd></div>}</>}{disc&&<div><dt>Średnica</dt><dd>{disc.diameter<1/60?(disc.diameter*3600).toFixed(2)+"″":(disc.diameter*60).toFixed(2)+"′"}</dd></div>}</dl>{pickedStar&&<p>{starMeta?[starMeta.hip?"HIP "+starMeta.hip:"",starMeta.hd?"HD "+starMeta.hd:"",starMeta.hr?"HR "+starMeta.hr:"",starMeta.bayer,starMeta.flam,starMeta.con].filter(Boolean).join(" · "):"HYG v41 · pozycja i jasność katalogowa; dodatkowy identyfikator niedostępny."}</p>}{chosen.constellation&&<p>Gwiazdozbiór: {chosen.constellation}</p>}{events.state!=="unavailable"&&<div className={s.riseSet}><strong>Widoczność w ciągu doby</strong><span>Wschód: {events.rise!==undefined?localClock(events.rise)+(dayInPoland(events.rise)!==day?" (+1 dzień)":""):"Brak"}</span><span>Zachód: {events.set!==undefined?localClock(events.set)+(dayInPoland(events.set)!==day?" (+1 dzień)":""):"Brak"}</span><small>{events.state==="above"?"Całą dobę nad horyzontem.":events.state==="below"?"Całą dobę pod horyzontem.":"Przybliżone przejścia przez 0°; bez lokalnych przeszkód."}</small></div>}{chosen.messier&&<p>{chosen.aliases} {chosen.mag!==undefined?" · "+chosen.mag.toFixed(1)+" mag":""}{chosen.angularSize?" · "+chosen.angularSize+"′":""}</p>}{!standalone&&chosen.kind==="deep"&&<button type="button" className={s.photoButton} onClick={()=>{setSpeed(0);if(chosen.alt<0)setGround(false);setTracking(true);move(cameraPose(chosen.az,chosen.alt,objectFov(chosen.angularSize)));setMobilePanel(null)}}>Zbliż w planetarium</button>}{!standalone&&selectedPhoto&&<button type="button" className={s.photoButton} onClick={()=>setPhotoOpen(true)}>Zobacz zdjęcie teleskopowe</button>}{disc&&<p>Oświetlenie tarczy: {Math.round(disc.phase*100)}%</p>}<div className={s.actions}>{!standalone&&<><button type="button" onClick={()=>{center(chosen);setTracking(true);setMobilePanel(null)}}><Crosshair size={15}/> Wycentruj</button><button type="button" aria-pressed={pathOn} onClick={()=>setPathOn(v=>!v)}><Route size={15}/> {pathOn?"Ukryj trasę":"Pokaż trasę"}</button></>}{!standalone&&disc&&<button type="button" onClick={()=>{if(chosen.alt<0)setGround(false);setTracking(true);move(cameraPose(chosen.az,chosen.alt,Math.max(MIN_FOV,disc.diameter*(chosen.id==="saturn"?6:2.7))))}}>Zbliż tarczę</button>}</div>{satellite&&<p>{satellite.occulted?"Aktualnie za tarczą Jowisza (model przybliżony).":"Księżyc galileuszowy Jowisza."}</p>}{chosen.id==="jowisz"&&<button className={s.moonsView} type="button" onClick={()=>{if(chosen.alt<0)setGround(false);setTracking(true);move(cameraPose(chosen.az,chosen.alt,1.2))}}>Zobacz księżyce Jowisza</button>}{!orbital&&pathOn&&<small>Tor od południa do następnego południa{ground?", tylko nad horyzontem":", również pod horyzontem"}.</small>}</section>}
  {photoOpen&&selectedPhoto&&chosen&&<section className={s.photoOverlay} role="dialog" aria-label="Fotografia astronomiczna"><div><header><div><small>FOTOGRAFIA ASTRONOMICZNA</small><h2>{chosen.name}</h2></div><button type="button" onClick={()=>setPhotoOpen(false)} aria-label="Zamknij fotografię">×</button></header><a href={selectedPhoto.source} target="_blank" rel="noreferrer">{localField?<LargePhoto key={localField.id} id={localField.id} preview={selectedPhoto.url} name={chosen.name}/>:<img src={selectedPhoto.url} alt={chosen.name} referrerPolicy="no-referrer"/>}</a><p>{selectedPhoto.note} Długa ekspozycja odsłania szczegóły niewidoczne gołym okiem.</p><p><a href={selectedPhoto.source} target="_blank" rel="noreferrer">{selectedPhoto.credit}</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p><button className={s.photoButton} onClick={()=>setPhotoOpen(false)}>Powrót do obserwacji</button></div></section>}
  {appearance&&<section className={s.appearance} aria-label="Wygląd nieba"><div><h2>Wygląd nieba</h2><button type="button" onClick={()=>setAppearance(false)} aria-label="Zamknij ustawienia wyglądu">×</button></div><label htmlFor="sky-brightness">Jasność wizualna <strong>{Math.round(brightness*100)}%</strong></label><input id="sky-brightness" type="range" min=".7" max="2" step=".05" value={brightness} onChange={e=>setBrightness(clampBrightness(Number(e.target.value)))}/><div className={s.exposurePresets}>{[{label:"Ciemne",v:.8},{label:"Czytelne",v:DEFAULT_BRIGHTNESS},{label:"Jasne",v:1.85}].map(p=><button type="button" key={p.label} aria-pressed={Math.abs(p.v-brightness)<.01} onClick={()=>setBrightness(p.v)}>{p.label}</button>)}</div><label htmlFor="sky-bortle">Zanieczyszczenie światłem <strong>{bortle}/9</strong></label><input id="sky-bortle" type="range" min="1" max="9" step="1" value={bortle} onChange={e=>setBortle(clampBortle(Number(e.target.value)))}/><div className={s.exposurePresets}>{[{label:"Ciemne niebo",v:1},{label:"Wieś",v:4},{label:"Miasto",v:8}].map(p=><button type="button" key={p.v} aria-pressed={bortle===p.v} onClick={()=>setBortle(p.v)}>{p.label}</button>)}</div><label>Krajobraz <select aria-label="Krajobraz" value={terrain} onChange={e=>setTerrain(e.target.value==="flat"?"flat":"natural")}><option value="natural">Fotograficzny (Tatry)</option><option value="flat">Płaski horyzont</option></select></label><label className={s.milkyToggle}><input type="checkbox" checked={milkyWay} onChange={e=>setMilkyWay(e.target.checked)}/> Pas Drogi Mlecznej</label><label className={s.milkyToggle}><input type="checkbox" checked={ground} onChange={e=>setGround(e.target.checked)}/> Widoczny grunt</label><label className={s.milkyToggle}><input type="checkbox" checked={atmosphere} onChange={e=>setAtmosphere(e.target.checked)}/> Atmosfera i światło dzienne</label><p>Księżyc i zmierzch rozjaśniają niebo automatycznie. Skala Bortle jest przybliżonym ustawieniem wizualnym, nie pomiarem dla miasta. {landReady?"Krajobraz: Stara Lesna / Ľubomír Hambálek, panorama z przezroczystym horyzontem, nie zdjęcie wybranego miasta.":"Krajobraz: tekstura zastępcza (panorama niedostępna)."} Jasność ekranu nie jest prognozą widoczności. {detailReady?"Droga Mleczna: mapa NASA SVS / Gaia DR2 (do 8K) lub fotograficzne tło zastępcze ESO.":photoReady?"Droga Mleczna: starsza, rozmyta panorama zastępcza ESO.":"Tło zastępcze: ilustracyjny pas Galaktyki."}</p></section>}
- {help&&<section className={s.help}><button type="button" onClick={()=>setHelp(false)} aria-label="Zamknij pomoc">×</button><h2>Jak obserwować?</h2><button className={s.namesToggle} type="button" aria-expanded={nearbyNgc} onClick={()=>setNearbyNgc(v=>!v)}>Obiekty NGC/IC w kierunku obserwacji</button>{nearbyNgc&&<div>{ngcError?<p>Katalog niedostępny.</p>:!nearbyObjects?<p>Wczytywanie katalogu…</p>:<><p>{nearbyObjects.total} obiektów w przybliżonym stożku widzenia. Najbliższe środka:</p>{nearbyObjects.matches.map(({object:r,distanceDeg})=><button className={s.namesToggle} type="button" key={r.id} onClick={()=>{chooseNgc(r);setHelp(false)}}>{r.id} {r.name} · {distanceDeg.toFixed(2)}°</button>)}</>}</div>}<p>Wyszukanie obiektu pod horyzontem automatycznie ukrywa grunt, bez zmiany daty ani położenia. Możesz go przywrócić ikoną krajobrazu. Księżyce Jowisza są oznaczane przy zbliżeniu; zakrycia są przybliżone, zaćmienia i cienie nie są modelowane. Pierścienie Saturna mają obliczane nachylenie, a pasma są ilustracyjne. Przeciągnij niebo, użyj kółka myszy lub dwóch palców, aby przybliżyć. Wyszukaj planetę albo obiekt Atlasu. Zmień datę, godzinę i miasto. Tarcze Słońca, Księżyca i planet mają obliczane rozmiary kątowe i oświetlenie; małe znaczniki ułatwiają odnalezienie. Tekstury są statycznymi mapami ilustracyjnymi, nie bieżącymi fotografiami; Wenus pokazuje chmury, a Słońce obraz poglądowy. Orientacja szczegółów powierzchni jest przybliżona. Nigdy nie obserwuj Słońca przez teleskop bez właściwego filtra.</p><p>Linie i polskie nazwy obejmują wszystkie 88 gwiazdozbiorów (d3-celestial / Olaf Frohn, BSD-3-Clause), w tym obie części Węża. Linie są umownymi figurami, nie oficjalnymi granicami IAU. Trójkąt Letni jest dodatkowym asteryzmem WSS. Nazwy są ukrywane przy bardzo dużym zbliżeniu; nakładające się etykiety są pomijane. Atmosfera i krajobraz są przybliżonym modelem wizualnym; skala Bortle jest ustawieniem użytkownika, nie pomiarem lokalnym. Wpływ Księżyca uwzględnia fazę i wysokość. Tło Drogi Mlecznej: NASA Goddard SVS / ESA Gaia DR2 (mapa bez jasnego katalogu Hipparcos/Tycho), alternatywnie ESO/S. Brunier CC BY 4.0. Katalog HYG dostarcza klikalne gwiazdy; słabsze źródła w mapie tła nie są osobnymi znacznikami. Krajobraz: Stara Lesna Meadows / Ľubomír Hambálek, CC BY-SA 4.0, z maską przezroczystości; oświetlenie symulowane. Zastępcza panorama: Poly Haven, CC0. Nie odwzorowuje wybranego miasta. W razie błędu ładowania używamy tła zastępczego. Katalog HYG zawiera 5 070 jasnych, 36 417 słabszych do 8 mag oraz dodatkowe źródła do 12 mag, jeśli dostępne; kliknij dowolną widoczną gwiazdę, aby sprawdzić jej dane. Granica jasności zależy od pola widzenia i jest ustawieniem graficznym, nie przewidywaniem zasięgu teleskopu. Katalog gwiazd nie uwzględnia jeszcze ruchu własnego ani refrakcji atmosferycznej. Pozycje oblicza Astronomy Engine. Gwiazdy: HYG v41, David Nash / Astronexus, CC BY-SA 4.0. Tekstury planet: Solar System Scope, CC BY 4.0.</p><button className={s.namesToggle} type="button" aria-pressed={starNames} onClick={()=>setStarNames(v=>!v)}>Nazwy jasnych gwiazd: {starNames?"włączone":"wyłączone"}</button><a href={assetUrl("CREDITS.txt")} target="_blank" rel="noreferrer">Źródła i licencja katalogu</a> · <Link href="/#niebo">Planer obserwacji</Link></section>}
+ {help&&<section className={s.help}><button type="button" onClick={()=>setHelp(false)} aria-label="Zamknij pomoc">×</button><h2>Jak obserwować?</h2><button className={s.namesToggle} type="button" aria-expanded={nearbyNgc} onClick={()=>setNearbyNgc(v=>!v)}>Obiekty NGC/IC w kierunku obserwacji</button>{nearbyNgc&&<div>{ngcError?<p>Katalog niedostępny.</p>:!nearbyObjects?<p>Wczytywanie katalogu…</p>:<><p>{nearbyObjects.total} obiektów w przybliżonym stożku widzenia. Najbliższe środka:</p>{nearbyObjects.matches.map(({object:r,distanceDeg})=><button className={s.namesToggle} type="button" key={r.id} onClick={()=>{chooseNgc(r);setHelp(false)}}>{r.id} {r.name} · {distanceDeg.toFixed(2)}°</button>)}</>}</div>}<p>Wyszukanie obiektu pod horyzontem automatycznie ukrywa grunt, bez zmiany daty ani położenia. Możesz go przywrócić ikoną krajobrazu. Pozycje 16 dodatkowych księżyców są dostępne od 1.12.2026 do 1.02.2027 (czas TDB, NASA/JPL Horizons). Poza tym okresem ich znaczniki znikają. Księżyce Jowisza są oznaczane przy zbliżeniu; zakrycia są przybliżone, zaćmienia i cienie nie są modelowane. Pierścienie Saturna mają obliczane nachylenie, a pasma są ilustracyjne. Przeciągnij niebo, użyj kółka myszy lub dwóch palców, aby przybliżyć. Wyszukaj planetę albo obiekt Atlasu. Zmień datę, godzinę i miasto. Tarcze Słońca, Księżyca i planet mają obliczane rozmiary kątowe i oświetlenie; małe znaczniki ułatwiają odnalezienie. Tekstury są statycznymi mapami ilustracyjnymi, nie bieżącymi fotografiami; Wenus pokazuje chmury, a Słońce obraz poglądowy. Orientacja szczegółów powierzchni jest przybliżona. Nigdy nie obserwuj Słońca przez teleskop bez właściwego filtra.</p><p>Linie i polskie nazwy obejmują wszystkie 88 gwiazdozbiorów (d3-celestial / Olaf Frohn, BSD-3-Clause), w tym obie części Węża. Linie są umownymi figurami, nie oficjalnymi granicami IAU. Trójkąt Letni jest dodatkowym asteryzmem WSS. Nazwy są ukrywane przy bardzo dużym zbliżeniu; nakładające się etykiety są pomijane. Atmosfera i krajobraz są przybliżonym modelem wizualnym; skala Bortle jest ustawieniem użytkownika, nie pomiarem lokalnym. Wpływ Księżyca uwzględnia fazę i wysokość. Tło Drogi Mlecznej: NASA Goddard SVS / ESA Gaia DR2 (mapa bez jasnego katalogu Hipparcos/Tycho), alternatywnie ESO/S. Brunier CC BY 4.0. Katalog HYG dostarcza klikalne gwiazdy; słabsze źródła w mapie tła nie są osobnymi znacznikami. Krajobraz: Stara Lesna Meadows / Ľubomír Hambálek, CC BY-SA 4.0, z maską przezroczystości; oświetlenie symulowane. Zastępcza panorama: Poly Haven, CC0. Nie odwzorowuje wybranego miasta. W razie błędu ładowania używamy tła zastępczego. Katalog HYG zawiera 5 070 jasnych, 36 417 słabszych do 8 mag oraz dodatkowe źródła do 12 mag, jeśli dostępne; kliknij dowolną widoczną gwiazdę, aby sprawdzić jej dane. Granica jasności zależy od pola widzenia i jest ustawieniem graficznym, nie przewidywaniem zasięgu teleskopu. Katalog gwiazd nie uwzględnia jeszcze ruchu własnego ani refrakcji atmosferycznej. Pozycje oblicza Astronomy Engine. Gwiazdy: HYG v41, David Nash / Astronexus, CC BY-SA 4.0. Tekstury planet: Solar System Scope, CC BY 4.0.</p><button className={s.namesToggle} type="button" aria-pressed={starNames} onClick={()=>setStarNames(v=>!v)}>Nazwy jasnych gwiazd: {starNames?"włączone":"wyłączone"}</button><a href={assetUrl("CREDITS.txt")} target="_blank" rel="noreferrer">Źródła i licencja katalogu</a> · <Link href="/#niebo">Planer obserwacji</Link></section>}
  {(error||starError)&&<div className={s.warning}>{error||(starError?"Katalog gwiazd niedostępny.":"")} <Link href="/#niebo">Planer</Link></div>}{catalogueError&&<span className={s.atlasNotice}>Atlas offline · katalogi lokalne aktywne</span>}
  {standalone&&mobilePanel==="time"&&<ObservatoryTime time={time} speed={speed} onSpeed={setSpeed} onNow={()=>{setDateError("");setTime(Date.now());setSpeed(1)}} onLocal={setLocal} onInstant={setInstant} onShift={seconds=>changeTime(seconds/60)} onClose={openSky} error={dateError}/>}
  {!standalone&&<footer className={s.footer}>{milkyWay&&photoReady&&<div className={s.skyCredit}><a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">NASA SVS / ESA Gaia</a> · <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noreferrer">ESO/S. Brunier (CC BY 4.0, zapas)</a>{landReady&&ground&&terrain==="natural"&&<> · <a href="https://stellarium.org/landscapes-europe.html" target="_blank" rel="noreferrer">Ľ. Hambálek / CC BY-SA 4.0</a></>}</div>}<div className={s.hint}>{starCount?(starCount+streamCount).toLocaleString("pl-PL")+" gwiazd w katalogu"+(faintError||deepError?" (częściowy katalog)":faintRequested&&starCount===5070?" · Doczytywanie słabszych…":""):"Ładowanie katalogu"} · Przeciągnij, aby rozejrzeć się <span>· Kółko / gest szczypania: zoom</span></div><div className={s.clock}><label>Obserwator<select value={gpsLoc?"GPS":city} onChange={e=>{if(isObservationCity(e.target.value)){setCity(e.target.value);setGpsLoc(null);setGpsStatus("")}}}>{gpsLoc&&<option value="GPS">GPS</option>}{Object.keys(OBSERVATION_CITIES).map(c=><option key={c}>{c}</option>)}</select></label><label>Data<input type="date" min="1900-01-01" max="2100-12-31" value={day} onChange={e=>{if(time!==null)setLocal(e.target.value,localClockSeconds(time))}}/></label><label>Godzina PL<input type="time" step="1" value={time===null?"":localClockSeconds(time)} onChange={e=>setLocal(day,e.target.value)}/></label><div className={s.play}><button type="button" aria-label="Cofnij godzinę" onClick={()=>changeTime(-60)}><ChevronLeft size={18}/></button><button type="button" aria-label={speed?"Pauza":"Przyspiesz czas"} onClick={()=>setSpeed(v=>v?0:600)}>{speed?<Pause size={18}/>:<Play size={18}/>}</button><button type="button" aria-label="Przesuń o godzinę" onClick={()=>changeTime(60)}><ChevronRight size={18}/></button><button type="button" onClick={()=>{setSpeed(1);setTime(Date.now())}}>Teraz</button></div><label>Tempo<select aria-label="Tempo symulacji" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={0}>Pauza</option><option value={1}>1×</option><option value={60}>60×</option><option value={600}>600×</option><option value={-600}>−600×</option></select></label>{standalone&&<div className={s.nativeLocation}><button type="button" disabled={gpsBusy} onClick={()=>void requestGps()}><Crosshair size={15}/> {gpsBusy?"Ustalanie…":"Użyj GPS"}</button>{gpsStatus&&<small role="status">{gpsStatus}</small>}</div>}</div>{dateError&&<p role="alert">{dateError}</p>}</footer>}
- {standalone&&mobilePanel==="settings"&&<ObservatorySettings page={settingsPage} onPage={setSettingsPage} onClose={openSky} city={city} gps={!!gpsLoc} gpsStatus={gpsStatus} gpsBusy={gpsBusy} onGps={()=>void requestGps()} onCity={c=>{setCity(c);setGpsLoc(null);setGpsStatus("")}} setGround={changeGround} atmosphere={atmosphere} setAtmosphere={setAtmosphere} setFigures={setFigures} grid={grid} setGrid={setGrid} starNames={starNames} setStarNames={setStarNames} milkyWay={milkyWay} setMilkyWay={setMilkyWay} brightness={brightness} setBrightness={v=>setBrightness(clampBrightness(v))} bortle={bortle} setBortle={v=>setBortle(clampBortle(v))} terrain={terrain} setTerrain={setTerrain} infrared={infrared} setInfrared={setInfrared} optical={opticalDetail} setOptical={setOpticalDetail} fieldCount={opticalFields.length} starCount={starCount+streamCount} onReset={()=>{setTracking(false);move(initialPose);openSky()}} onClean={toggleClean} onHelp={()=>{setMobilePanel(null);setHelp(true)}} credits={assetUrl("CREDITS.txt")}/>}
- {standalone&&mobilePanel==="tools"&&<ObservatoryHub fields={opticalFields} objects={sky?.objects??[]} choose={choose} close={openSky} iss={issOn} star={starOn} toggle={k=>{const next=k==="iss"?!issOn:!starOn;if(k==="iss")issSwitch(next);else starSwitch(next);try{localStorage.setItem("wss-"+k,next?"1":"0")}catch{}}} sync={()=>{report("Odświeżanie…");request(n=>n+1)}} status={syncStatus}/>}
+ {standalone&&mobilePanel==="settings"&&<ObservatorySettings night={night} haptic={haptic} onNight={v=>{setNight(v);try{localStorage.setItem("wss-red",v?"1":"0")}catch{}}} onHaptic={v=>{setHaptic(v);try{localStorage.setItem("wss-vibrate",v?"1":"0")}catch{}}} page={settingsPage} onPage={setSettingsPage} onClose={openSky} city={city} gps={!!gpsLoc} gpsStatus={gpsStatus} gpsBusy={gpsBusy} onGps={()=>void requestGps()} onCity={c=>{setCity(c);setGpsLoc(null);setGpsStatus("")}} setGround={changeGround} atmosphere={atmosphere} setAtmosphere={setAtmosphere} setFigures={setFigures} grid={grid} setGrid={setGrid} starNames={starNames} setStarNames={setStarNames} milkyWay={milkyWay} setMilkyWay={setMilkyWay} brightness={brightness} setBrightness={v=>setBrightness(clampBrightness(v))} bortle={bortle} setBortle={v=>setBortle(clampBortle(v))} terrain={terrain} setTerrain={setTerrain} infrared={infrared} setInfrared={setInfrared} optical={opticalDetail} setOptical={setOpticalDetail} fieldCount={opticalFields.length} starCount={starCount+streamCount} onReset={()=>{setTracking(false);move(initialPose);openSky()}} onClean={toggleClean} onHelp={()=>{setMobilePanel(null);setHelp(true)}} credits={assetUrl("CREDITS.txt")}/>}
+ {standalone&&mobilePanel==="tools"&&<ObservatoryHub time={time??Date.now()} loc={loc} catalogue={catalogue} fields={opticalFields} objects={sky?.objects??[]} choose={choose} close={openSky} iss={issOn} star={starOn} toggle={k=>{const next=k==="iss"?!issOn:!starOn;if(k==="iss")issSwitch(next);else starSwitch(next);try{localStorage.setItem("wss-"+k,next?"1":"0")}catch{}}} sync={()=>{report("Odświeżanie…");request(n=>n+1)}} status={syncStatus}/>}
  {standalone?<nav className={s.mobileDock} aria-label="Sterowanie niebem">
    <button type="button" aria-expanded={mobilePanel==="search"&&(!!chosen||shelf!=="favorites")} onClick={()=>{
      if(mobilePanel==="search"&&shelf==="favorites"){setShelf("discover");setQuery("")}

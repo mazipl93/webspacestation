@@ -1,3 +1,4 @@
+import {outerMoons,outerIds} from "./outer-moons";
 import {Body,Equator,Horizon,Observer} from "astronomy-engine";
 import {skyAt,objectNightPath,type SkyPathSample} from "@/lib/astronomy/sky-engine";
 import {midnight,moveDay} from "@/lib/astronomy/warsaw-time";
@@ -13,19 +14,20 @@ export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  // Use that same projection for fixed objects in the 3D view, not the planner\u0027s refracted positions.
  const fixedById=new Map(combined.fixed.map(p=>[p.slug,p]));
  sky.objects=sky.objects.map(p=>{const f=fixedById.get(p.id);return f?{...p,...horizontalAngles(catalogueDirection(f.ra,f.dec,basis))}:p});
- const named:SkyObject[]=NAMED_STARS.map(s=>({...horizontalAngles(catalogueDirection(s.ra,s.dec,basis)),id:s.id,name:s.name,kind:"star",equipment:"eye",constellation:s.con,mag:s.mag,href:sky.objects.find(p=>p.id===s.id)?.href}));
+ const links=new Map(sky.objects.map(o=>[o.id,o.href]));
+ const named:SkyObject[]=NAMED_STARS.map(s=>({...horizontalAngles(catalogueDirection(s.ra,s.dec,basis)),id:s.id,name:s.name,kind:"star",equipment:s.mag>9?"telescope":s.mag>6?"binoculars":"eye",constellation:s.con,mag:s.mag,href:links.get(s.id)}));
  const ids=new Set(named.map(p=>p.id));
  const obs=new Observer(loc.lat,loc.lon,0),eq=Equator(Body.Sun,time,obs,true,true),sun=Horizon(time,obs,eq.ra,eq.dec);
  const objects:SkyObject[]=[{id:"slonce",name:"Słońce",kind:"solar",equipment:"eye",alt:sun.altitude,az:sun.azimuth},...sky.objects.filter(p=>!ids.has(p.id)),...named];
  const satellites=galileanMoons(time,loc);
- return {...sky,objects:[...objects,...satellites],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
+ return {...sky,objects:[...objects,...satellites,...outerMoons(time,loc)],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
 }
 export function planetariumPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue):SkyPathSample[]{
  // Photographs and their nightly paths must share the same geometric horizon.
  const combined=withMessierCatalogue(catalogue);
  const s=STAR_BY_ID.get(id)??combined.fixed.find(row=>row.slug===id);
- if(!s&&id!=="slonce"&&!GALILEAN_IDS.has(id))return objectNightPath(id,day,loc,combined);
+ if(!s&&id!=="slonce"&&!GALILEAN_IDS.has(id)&&!outerIds.has(id))return objectNightPath(id,day,loc,combined);
  const start=midnight(day)+12*3600000,end=midnight(moveDay(day,1))+12*3600000;
  const out:SkyPathSample[]=[];const obs=new Observer(loc.lat,loc.lon,0);
- for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);const sun=Horizon(date,obs,eq.ra,eq.dec);const moon=GALILEAN_IDS.has(id)?galileanMoons(date,loc).find(m=>m.id===id):null;out.push({time:t,...(s?horizontalAngles(catalogueDirection(s.ra,s.dec,horizonBasis(date,loc))):moon?{alt:moon.alt,az:moon.az}:{alt:sun.altitude,az:sun.azimuth}),sunAlt:sun.altitude})}return out;
+ for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);const sun=Horizon(date,obs,eq.ra,eq.dec);const moon=outerIds.has(id)?outerMoons(date,loc,id)[0]:GALILEAN_IDS.has(id)?galileanMoons(date,loc).find(m=>m.id===id):null;if(!moon&&outerIds.has(id))continue;out.push({time:t,...(s?horizontalAngles(catalogueDirection(s.ra,s.dec,horizonBasis(date,loc))):moon?{alt:moon.alt,az:moon.az}:{alt:sun.altitude,az:sun.azimuth}),sunAlt:sun.altitude})}return out;
 }

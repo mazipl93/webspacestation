@@ -2,12 +2,12 @@
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
     <path android:strokeColor="#E3B374" android:strokeWidth="1.25"
-        android:pathData="M30,61 C17,87 90,47 80,36 C76,31 64,36 59,38" />
+        android:pathData="M28,59 C14,76 91,51 81,45 L78,45" />
     <path android:strokeColor="#F4F7FF" android:strokeWidth="4"
         android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M35,43 L44,64 L54,46 L64,64 L72,44" />
+        android:pathData="M34,72 H74 M39,66 H69" />
     <path android:fillColor="#F6FAFF"
-        android:pathData="M31.8,43 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0 M40.8,64 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0 M50.8,46 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0 M60.8,64 a3.2,3.2 0,1 0,6.4 0 a3.2,3.2 0,1 0,-6.4 0" />
+        android:pathData="M32,60 A22,22 0,0 1,62,39 L48,55 L53,59 L68,43 Q76,49 76,60 Z M47,48 L50,43 Q40,45 37,56 L40,55 Q42,50 47,48 Z" />
     <path android:fillColor="#FFCF87" android:strokeColor="#091324" android:strokeWidth="1.5"
-        android:pathData="M67,44 a5,5 0,1 0,10 0 a5,5 0,1 0,-10 0" />
+        android:pathData="M73,24 Q74,33 82,34 Q74,35 73,44 Q72,35 64,34 Q72,33 73,24 Z" />
 </vector>

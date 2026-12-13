@@ -1,0 +1,1754 @@
+[
+ {
+  "id": "ngc1015",
+  "plate": {
+   "asset": "potw1811a",
+   "credit": "ESA/Hubble & NASA, A. Riess (STScl/JHU)",
+   "sha256": "e2574d8da30797f2f1e49e441994bd77d10140ec5be843b0d6b3ecec27f54870",
+   "w": 3928.0,
+   "h": 4538.0,
+   "x": 1964.0,
+   "y": 2269.0,
+   "ra": 39.548802881,
+   "dec": -1.31862171693,
+   "sx": -8.3382087883e-06,
+   "sy": 8.3382087883e-06,
+   "rot": -21.979999999999997
+  },
+  "target": {
+   "ra": 39.5481667,
+   "dec": -1.3186944,
+   "size": 1.98,
+   "mag": 12.47
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1084",
+  "plate": {
+   "asset": "potw1413a",
+   "credit": "NASA, ESA, and S. Smartt (Queen's University Belfast)Acknowledgement: Brian Campbell",
+   "sha256": "a57a35d6d50612943481718366461e2e686bea2c102c083857f2d5b04af49845",
+   "w": 2134.0,
+   "h": 1953.0,
+   "x": 1067.0,
+   "y": 976.0,
+   "ra": 41.4973343594,
+   "dec": -7.58011532811,
+   "sx": -1.40713879548e-05,
+   "sy": 1.40713879548e-05,
+   "rot": 43.840000000000025
+  },
+  "target": {
+   "ra": 41.499625,
+   "dec": -7.5784722,
+   "size": 3.4,
+   "mag": 10.6
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1277",
+  "plate": {
+   "asset": "potw1812a",
+   "credit": "NASA, ESA, and M. Beasley (Instituto de Astrofísica de Canarias)",
+   "sha256": "f085cd66063aaecb4aa48459eb30163bacfeea2fc3f6504cb001ae312125f544",
+   "w": 3954.0,
+   "h": 1988.0,
+   "x": 1977.0,
+   "y": 994.0,
+   "ra": 49.9602540387,
+   "dec": 41.5748590159,
+   "sx": -1.38803564328e-05,
+   "sy": 1.38803564328e-05,
+   "rot": -61.56000000000001
+  },
+  "target": {
+   "ra": 49.9645417,
+   "dec": 41.5735278,
+   "size": 0.97,
+   "mag": 13.51
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1365",
+  "plate": {
+   "asset": "opo9621a2",
+   "credit": "W. Freedman (Carnegie Observatories), the Hubble Space Telescope Key Project team, and NASA/ESA",
+   "sha256": "7d565f67c7f33366729c7b8b1e7adc2eaf38fee5199d2f1729e8c629d4d66b05",
+   "w": 2830.0,
+   "h": 2268.0,
+   "x": 1415.0,
+   "y": 1134.0,
+   "ra": 53.4019509571,
+   "dec": -36.139495853,
+   "sx": -0.000105083704193,
+   "sy": 0.000105083704193,
+   "rot": 91.12000000000008
+  },
+  "target": {
+   "ra": 53.4015417,
+   "dec": -36.1403889,
+   "size": 12.02,
+   "mag": 10.1
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1376",
+  "plate": {
+   "asset": "opo1000a",
+   "credit": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA). Acknowledgment: R. Thompson (University of Arizona)",
+   "sha256": "1865d1647f40665ba01986dc898f1d89360eee139dcf85b8e92fe1e440fbb655",
+   "w": 1280.0,
+   "h": 852.0,
+   "x": 640.0,
+   "y": 426.0,
+   "ra": 54.2730067171,
+   "dec": -5.04565571038,
+   "sx": -3.21708865475e-05,
+   "sy": 3.21708865475e-05,
+   "rot": 0.0
+  },
+  "target": {
+   "ra": 54.2746667,
+   "dec": -5.04275,
+   "size": 1.86,
+   "mag": null
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1510",
+  "plate": {
+   "asset": "heic1712b",
+   "credit": "NASA, ESA, Digitized Sky Survey 2 Acknowledgement: Davide De Martin",
+   "sha256": "13cb8077c9aad61d892a173d0509316c0714eda6e39278459c3974e355d51592",
+   "w": 8352.0,
+   "h": 7371.0,
+   "x": 4176.0,
+   "y": 3685.5,
+   "ra": 60.976981363,
+   "dec": -43.3497031222,
+   "sx": -0.000279980857989,
+   "sy": 0.000279980857989,
+   "rot": -1.6599999999999988
+  },
+  "target": {
+   "ra": 60.886,
+   "dec": -43.4001111,
+   "size": 1.32,
+   "mag": 13.02
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1569",
+  "plate": {
+   "asset": "opo0838a",
+   "credit": "Credit for Advanced Camera Data: NASA, ESA, A. Aloisi (STScI/ESA), J. Mack and A. Grocholski (STScI), M. Sirianni (STScI/ESA), R. van der Marel (STScI), L. Angeretti, D. Romano, and M. Tosi (INAF-OAB), and F. Annibali, L. Greggio, and E. Held (INAF-OAP)Credit for Wide Field Planetary Camera 2 Data: NASA, ESA, P. Shopbell (California Institute of Technology), R. Dufour (Rice University), D. Walter (South Carolina State University, Orangeburg), and A. Wilson (University of Maryland, College Park)",
+   "sha256": "9a13ea69791883317cf5bcf1e349861e17dcfde324e4ef7a9fa2695d7bcc2591",
+   "w": 3258.0,
+   "h": 1960.0,
+   "x": 1630.0,
+   "y": 981.0,
+   "ra": 67.6997052,
+   "dec": 64.8420125,
+   "sx": -1.40857e-05,
+   "sy": 1.4085717e-05,
+   "rot": -24.41
+  },
+  "target": {
+   "ra": 67.7044167,
+   "dec": 64.8479444,
+   "size": 3.91,
+   "mag": 11.11
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1600",
+  "plate": {
+   "asset": "heic1607b",
+   "credit": "NASA, ESA, Digitized Sky Survey 2",
+   "sha256": "7bd56db553da6eb7d4376d68470da201239f914cdfaf2da077338b7b00414f57",
+   "w": 891.0,
+   "h": 893.0,
+   "x": 445.5,
+   "y": 446.5,
+   "ra": 67.9169421302,
+   "dec": -5.08700630258,
+   "sx": -0.00028043665487,
+   "sy": 0.00028043665487,
+   "rot": 0.1
+  },
+  "target": {
+   "ra": 67.9164167,
+   "dec": -5.08625,
+   "size": 3.33,
+   "mag": 10.97
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1651",
+  "plate": {
+   "asset": "potw2413a",
+   "credit": "ESA/Hubble & NASA, L. Girardi, F. Niederhofer",
+   "sha256": "deda2d22c6272e4d6bef5aec633ce5332e9ff7ad09aac0cccab7d9aca71f6cc2",
+   "w": 3736.0,
+   "h": 3839.0,
+   "x": 1868.0,
+   "y": 1919.5,
+   "ra": 69.38509867244679,
+   "dec": -70.58470522047465,
+   "sx": -1.1002872984227839e-05,
+   "sy": 1.1002872984227839e-05,
+   "rot": -0.019999999999995594
+  },
+  "target": {
+   "ra": 69.3844583,
+   "dec": -70.5858611,
+   "size": 2.7,
+   "mag": 12.28
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc1792",
+  "plate": {
+   "asset": "potw2049a",
+   "credit": "ESA/Hubble & NASA, J. LeeAcknowledgement: Leo Shatz",
+   "sha256": "7f446584718d1bd48926120ba53722b032d30e7475e3d5890b0e250767bb613f",
+   "w": 4040.0,
+   "h": 3802.0,
+   "x": 2020.0,
+   "y": 1901.0,
+   "ra": 76.3082669089,
+   "dec": -37.9802159732,
+   "sx": -1.10055742728e-05,
+   "sy": 1.10055742728e-05,
+   "rot": -208.88000000000034
+  },
+  "target": {
+   "ra": 76.3102083,
+   "dec": -37.98075,
+   "size": 5.52,
+   "mag": 10.16
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc1805",
+  "plate": {
+   "asset": "potw2036a",
+   "credit": "ESA/Hubble & NASA, J. Kalirai",
+   "sha256": "aac2d452031c59b67d53580157022db86ccecefe6f98cd2b6c7b6e05b87160d3",
+   "w": 3930.0,
+   "h": 3815.0,
+   "x": 1965.0,
+   "y": 1907.5,
+   "ra": 75.5871672962,
+   "dec": -66.1162306376,
+   "sx": -1.09976386624e-05,
+   "sy": 1.09976386624e-05,
+   "rot": 177.6999999999999
+  },
+  "target": {
+   "ra": 75.5888333,
+   "dec": -66.11225,
+   "size": 1.8,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc1841",
+  "plate": {
+   "asset": "potw2409a",
+   "credit": "ESA/Hubble & NASA, A. Sarajedini, F. Niederhofer",
+   "sha256": "6d903f75d9eb8199ef467717bb2fccc7c925d3e667b2f05e1ec80e82ded68ae5",
+   "w": 3909.0,
+   "h": 3046.0,
+   "x": 1954.5,
+   "y": 1523.0,
+   "ra": 71.33637911942613,
+   "dec": -83.99765205550412,
+   "sx": -1.1016322739875971e-05,
+   "sy": 1.1016322739875971e-05,
+   "rot": 129.39999999999972
+  },
+  "target": {
+   "ra": 71.3472917,
+   "dec": -83.9990556,
+   "size": 4,
+   "mag": 11.43
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc1866",
+  "plate": {
+   "asset": "potw1847a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "8639bc9d9f340c92dca9f65814c7f857727df5f15fa919a94781f603853f96ef",
+   "w": 4073.0,
+   "h": 3965.0,
+   "x": 2036.5,
+   "y": 1982.5,
+   "ra": 78.4108476823,
+   "dec": -65.4647222538,
+   "sx": -1.10089773762e-05,
+   "sy": 1.10089773762e-05,
+   "rot": 140.98000000000002
+  },
+  "target": {
+   "ra": 78.4129167,
+   "dec": -65.4655833,
+   "size": 5.5,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc2005",
+  "plate": {
+   "asset": "potw2424a",
+   "credit": "ESA/Hubble & NASA, F. Niederhofer, L. Girardi",
+   "sha256": "9acd7d0cd08a6a446da4f27228a2b9537cef8be00cf759a5aa3b6555c6790e6d",
+   "w": 3860.0,
+   "h": 2938.0,
+   "x": 1930.0,
+   "y": 1469.0,
+   "ra": 82.54182991938258,
+   "dec": -69.75306210166761,
+   "sx": -1.1013331089249402e-05,
+   "sy": 1.1013331089249402e-05,
+   "rot": 15.26000000000006
+  },
+  "target": {
+   "ra": 82.5452083,
+   "dec": -69.7524167,
+   "size": 1.6,
+   "mag": 11.57
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc2008",
+  "plate": {
+   "asset": "potw2006a",
+   "credit": "ESA/Hubble & NASA, A. Bellini",
+   "sha256": "e265611a26aeef6d81f4a4d15f4de28744dbad8848c5912884b4e979dbb0c180",
+   "w": 3130.0,
+   "h": 1886.0,
+   "x": 1565.0,
+   "y": 943.0,
+   "ra": 83.7662738226,
+   "dec": -50.9663813134,
+   "sx": -1.38792581502e-05,
+   "sy": 1.38792581502e-05,
+   "rot": 176.98000000000022
+  },
+  "target": {
+   "ra": 83.765875,
+   "dec": -50.9667778,
+   "size": 1.23,
+   "mag": 14
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc2014",
+  "plate": {
+   "asset": "heic2007b",
+   "credit": "ESA/Hubble, Digitized Sky Survey 2. Acknowledgement: Davide De Martin",
+   "sha256": "8cf1bcb82530a6fb0c046ce375ab55120f96aa9ad476e895eb27b9cc9c835462",
+   "w": 4000.0,
+   "h": 3054.0,
+   "x": 2000.0,
+   "y": 1527.0,
+   "ra": 83.0684085736,
+   "dec": -67.7116119472,
+   "sx": -0.00050862525099,
+   "sy": 0.00050862525099,
+   "rot": 4.720000000000005
+  },
+  "target": {
+   "ra": 83.0827917,
+   "dec": -67.6898333,
+   "size": 5.1,
+   "mag": 8.97
+  },
+  "kind": "Neb"
+ },
+ {
+  "id": "ngc2080",
+  "plate": {
+   "asset": "heic0114a",
+   "credit": "ESA, NASA, & Mohammad Heydari-Malayeri (Observatoire de Paris, France)",
+   "sha256": "fd51e8be80c163733bf68ca4f43a255939d187f7eba005b20567d0353d86b844",
+   "w": 1348.0,
+   "h": 1348.0,
+   "x": 674.0,
+   "y": 674.0,
+   "ra": 84.9310222113,
+   "dec": -69.645665267,
+   "sx": -1.38139246971e-05,
+   "sy": 1.38139246971e-05,
+   "rot": -146.9999999999998
+  },
+  "target": {
+   "ra": 84.9409167,
+   "dec": -69.6441111,
+   "size": 1.7,
+   "mag": 10.42
+  },
+  "kind": "HII"
+ },
+ {
+  "id": "ngc2207",
+  "plate": {
+   "asset": "heic2414a",
+   "credit": "NASA, ESA, CSA, STScI",
+   "sha256": "dd8c2d8bd607d424111a139f7ba0c79b50938a3f9ad6307d17602a68f23e770a",
+   "w": 6353.0,
+   "h": 2983.0,
+   "x": 3176.5,
+   "y": 1491.5,
+   "ra": 94.10520793069556,
+   "dec": -21.374790938828156,
+   "sx": -1.2626850188341243e-05,
+   "sy": 1.2626850188341243e-05,
+   "rot": -11.880000000000006
+  },
+  "target": {
+   "ra": 94.0917917,
+   "dec": -21.3726667,
+   "size": 4.86,
+   "mag": 11.06
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc2210",
+  "plate": {
+   "asset": "potw2349a",
+   "credit": "ESA/Hubble & NASA, A. Sarajedini, F. Niederhofer",
+   "sha256": "d5331e3ea597e5b4ff148d5ab36aefd8171dabf678d49554f927bb9f9925dca2",
+   "w": 4854.0,
+   "h": 3298.0,
+   "x": 2427.0,
+   "y": 1649.0,
+   "ra": 92.88132222649712,
+   "dec": -69.1220350171515,
+   "sx": -1.110994723442241e-05,
+   "sy": 1.110994723442241e-05,
+   "rot": -46.62000000000005
+  },
+  "target": {
+   "ra": 92.8806667,
+   "dec": -69.1213889,
+   "size": 3.3,
+   "mag": 10.94
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc2440",
+  "plate": {
+   "asset": "heic0703a",
+   "credit": "NASA, ESA, and K. Noll (STScI)",
+   "sha256": "4141e68bb0b83bf2023791c7f99fec1e5f21208ac75d7ad7bbdb6380a0a1c573",
+   "w": 1241.0,
+   "h": 1207.0,
+   "x": 599.051441611,
+   "y": 630.343002095,
+   "ra": 115.480667,
+   "dec": -18.208472,
+   "sx": -1.666282e-05,
+   "sy": 1.666282e-05,
+   "rot": 8.893
+  },
+  "target": {
+   "ra": 115.4806667,
+   "dec": -18.2084722,
+   "size": 0.27,
+   "mag": 9.4
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc247",
+  "plate": {
+   "asset": "potw1640a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "fa5e65c52a6cc63a8a309fe41dfee685059dccfa2f5c2a326eb6200bb52227a3",
+   "w": 4092.0,
+   "h": 3790.0,
+   "x": 2046.0,
+   "y": 1895.0,
+   "ra": 11.7935913238,
+   "dec": -20.7685181331,
+   "sx": -1.38933689039e-05,
+   "sy": 1.38933689039e-05,
+   "rot": -80.5599999999999
+  },
+  "target": {
+   "ra": 11.785625,
+   "dec": -20.7603889,
+   "size": 19.68,
+   "mag": 9.21
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc253",
+  "plate": {
+   "asset": "opo9510b",
+   "credit": "Jay Gallagher (University of Wisconsin-Madison), Alan Watson (Lowell Observatory, Flagstaff, AZ), and NASA/ESA",
+   "sha256": "40af4f0144349802ee832878feef9ee85972f6dae5e1715caef7c48144bc4677",
+   "w": 800.0,
+   "h": 659.0,
+   "x": 400.0,
+   "y": 329.5,
+   "ra": 11.8911023837,
+   "dec": -25.2924181469,
+   "sx": -0.000446542483992,
+   "sy": 0.000446542483992,
+   "rot": 0.0
+  },
+  "target": {
+   "ra": 11.888,
+   "dec": -25.2882222,
+   "size": 26.79,
+   "mag": 11.11
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc2768",
+  "plate": {
+   "asset": "potw1314a",
+   "credit": "ESA/Hubble & NASAAcknowledgment: Judy Schmidt ",
+   "sha256": "f5e19a47048cdef7ae51e27e0b9fcb38b5092cca03e71857bd64c5351a50f839",
+   "w": 2584.0,
+   "h": 2562.0,
+   "x": 1292.0,
+   "y": 1281.0,
+   "ra": 137.88910632,
+   "dec": 60.0319715222,
+   "sx": -1.38965038e-05,
+   "sy": 1.38965038e-05,
+   "rot": -0.14
+  },
+  "target": {
+   "ra": 137.90625,
+   "dec": 60.0372222,
+   "size": 5.64,
+   "mag": 9.87
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc2775",
+  "plate": {
+   "asset": "potw2026a",
+   "credit": "ESA/Hubble & NASA, J. Lee and the PHANGS-HST TeamAcknowledgement: Judy Schmidt (Geckzilla)",
+   "sha256": "e4f33b2f657075e89adee94644880bbb05f3a639389dd377a2e55d2349713704",
+   "w": 3913.0,
+   "h": 3345.0,
+   "x": 1956.5,
+   "y": 1672.5,
+   "ra": 137.584277628,
+   "dec": 7.03807486525,
+   "sx": -1.10056585255e-05,
+   "sy": 1.10056585255e-05,
+   "rot": -60.08000000000005
+  },
+  "target": {
+   "ra": 137.5838333,
+   "dec": 7.0379444,
+   "size": 4.25,
+   "mag": 10.24
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc2787",
+  "plate": {
+   "asset": "opo0207a",
+   "credit": "NASA/ESA and The Hubble Heritage Team",
+   "sha256": "178ef961bb8fb8c5a16ad25f8fdd3f842286def2e3c91ffe1cc6276d51b803b4",
+   "w": 753.0,
+   "h": 736.0,
+   "x": 376.5,
+   "y": 368.0,
+   "ra": 139.827791126,
+   "dec": 69.2033648736,
+   "sx": -1.25679518108e-05,
+   "sy": 1.25679518108e-05,
+   "rot": 125.09999999999987
+  },
+  "target": {
+   "ra": 139.8275,
+   "dec": 69.20325,
+   "size": 3.24,
+   "mag": 11.25
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc281",
+  "plate": {
+   "asset": "opo0613b",
+   "credit": "T.A. Rector/University of Alaska Anchorage and WIYN/AURA/NSF",
+   "sha256": "d3713da5ebf58860eca5550c084a88969be273e753d43cba7f4ab37b3a37ef6c",
+   "w": 5500.0,
+   "h": 7000.0,
+   "x": 2751.0,
+   "y": 3501.0,
+   "ra": 13.1739163369,
+   "dec": 56.6239797012,
+   "sx": -0.000117836891692,
+   "sy": 0.000117836891692,
+   "rot": -0.7200000000000006
+  },
+  "target": {
+   "ra": 13.2472917,
+   "dec": 56.6218889,
+   "size": 35,
+   "mag": null
+  },
+  "kind": "HII"
+ },
+ {
+  "id": "ngc2867",
+  "plate": {
+   "asset": "opo9738c11",
+   "credit": "Howard Bond (ST ScI) and NASA/ESA",
+   "sha256": "2fb31278cc9e4519335d592ba33dab7274deee36b11dc24e8bb37acfb019d710",
+   "w": 754.0,
+   "h": 755.0,
+   "x": 377.0,
+   "y": 377.5,
+   "ra": 140.355867226,
+   "dec": -58.310856556,
+   "sx": -1.25764036506e-05,
+   "sy": 1.25764036506e-05,
+   "rot": -34.52
+  },
+  "target": {
+   "ra": 140.3540417,
+   "dec": -58.3116667,
+   "size": 0.23,
+   "mag": 9.7
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc2985",
+  "plate": {
+   "asset": "potw1928a",
+   "credit": "ESA/Hubble & NASA, L. Ho",
+   "sha256": "a449446c4f967fa532e0d825d8da75e7ceaa926ccc43671786637825ca852d91",
+   "w": 1889.0,
+   "h": 2100.0,
+   "x": 944.5,
+   "y": 1050.0,
+   "ra": 147.591887035,
+   "dec": 72.2788079028,
+   "sx": -1.38905597766e-05,
+   "sy": 1.38905597766e-05,
+   "rot": -47.940000000000005
+  },
+  "target": {
+   "ra": 147.592625,
+   "dec": 72.2786389,
+   "size": 3.61,
+   "mag": 10.51
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3059",
+  "plate": {
+   "asset": "potw2423a",
+   "credit": "ESA/Hubble & NASA, D. Thilker",
+   "sha256": "b567895fe317f63a2a46edbf8932fff5caaaa18e32419ebfc810b62f5e5d2030",
+   "w": 4183.0,
+   "h": 3817.0,
+   "x": 2091.5,
+   "y": 1908.5,
+   "ra": 147.5352079799939,
+   "dec": -73.92189700567248,
+   "sx": -1.100898579084415e-05,
+   "sy": 1.100898579084415e-05,
+   "rot": 39.11999999999992
+  },
+  "target": {
+   "ra": 147.534,
+   "dec": -73.9221944,
+   "size": 3.8,
+   "mag": 11.3
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3077",
+  "plate": {
+   "asset": "heic0819d",
+   "credit": "NASA, ESA, J. Dalcanton and B. Williams (University of Washington)",
+   "sha256": "2f1f6d896e5d2d660628b7020cfc55930d7985d7acdc0e82722ecd6253aca21b",
+   "w": 1491.0,
+   "h": 830.0,
+   "x": 746.5,
+   "y": 416.0,
+   "ra": 150.83936,
+   "dec": 68.73424,
+   "sx": -2.42936e-05,
+   "sy": 2.429361e-05,
+   "rot": 27.15
+  },
+  "target": {
+   "ra": 150.8294583,
+   "dec": 68.7339167,
+   "size": 5.21,
+   "mag": 9.88
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3169",
+  "plate": {
+   "asset": "potw1929a",
+   "credit": "ESA/Hubble & NASA, L. Ho",
+   "sha256": "f89b8d1709816f3584ce647c01ed76a8bdcd414763c49fc165f9b08a377db4aa",
+   "w": 3952.0,
+   "h": 2528.0,
+   "x": 1976.0,
+   "y": 1264.0,
+   "ra": 153.559137614,
+   "dec": 3.46790663516,
+   "sx": -1.38775272131e-05,
+   "sy": 1.38775272131e-05,
+   "rot": -112.66
+  },
+  "target": {
+   "ra": 153.5627083,
+   "dec": 3.4660833,
+   "size": 4.34,
+   "mag": 10.89
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3201",
+  "plate": {
+   "asset": "potw1804a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "761c87c203a1ef90d801e9f7984a007faef6d756810f3b8782270e278c0da98c",
+   "w": 3007.0,
+   "h": 3106.0,
+   "x": 1503.5,
+   "y": 1553.0,
+   "ra": 154.404048142,
+   "dec": -46.4108640935,
+   "sx": -1.38983241941e-05,
+   "sy": 1.38983241941e-05,
+   "rot": 20.400000000000027
+  },
+  "target": {
+   "ra": 154.4031667,
+   "dec": -46.4112222,
+   "size": 9.6,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc3242",
+  "plate": {
+   "asset": "opo9738c3",
+   "credit": "Bruce Balick and Jason Alexander (University of Washington), Arsen Hajian (U.S. Naval Observatory), Yervant Terzian (Cornell University ), , Mario Perinotto (University of Florence), Patrizio Patriarchi (Arcetri Observatory) and NASA/ESA",
+   "sha256": "ce3b6fec91c6f4cc37212414b63c9320b4dc0bd71b11a7c9173968208ed03938",
+   "w": 737.0,
+   "h": 737.0,
+   "x": 368.5,
+   "y": 368.5,
+   "ra": 156.191535239,
+   "dec": -18.6427589804,
+   "sx": -1.25448105441e-05,
+   "sy": 1.25448105441e-05,
+   "rot": -26.72000000000002
+  },
+  "target": {
+   "ra": 156.192,
+   "dec": -18.6422222,
+   "size": 0.42,
+   "mag": 7.7
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc3310",
+  "plate": {
+   "asset": "opo0104b",
+   "credit": "Rogier Windhorst (Arizona State University, Tempe, AZ), the Hubble mid-UV team and NASA/ESA",
+   "sha256": "b4bb47a71ba5bd4564a241854d7a2b16b700a6e54dcb3c2e5ee06330b9a49837",
+   "w": 766.0,
+   "h": 748.0,
+   "x": 383.0,
+   "y": 374.0,
+   "ra": 159.692819327,
+   "dec": 53.4993672969,
+   "sx": -2.76039634786e-05,
+   "sy": 2.76039634786e-05,
+   "rot": -209.78000000000011
+  },
+  "target": {
+   "ra": 159.6910833,
+   "dec": 53.5033889,
+   "size": 1.8,
+   "mag": 11.61
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3521",
+  "plate": {
+   "asset": "potw1538a",
+   "credit": "ESA/Hubble & NASA and S. Smartt (Queen's University Belfast) Acknowledgement: Robert Gendler",
+   "sha256": "37a17f8d65abb9dca4d6868e1e9037a2c93864a285fb45b76f9270841556b086",
+   "w": 1270.0,
+   "h": 1038.0,
+   "x": 635.0,
+   "y": 519.0,
+   "ra": 166.45316957,
+   "dec": -0.0375839174817,
+   "sx": -2.77963374175e-05,
+   "sy": 2.77963374175e-05,
+   "rot": -65.66
+  },
+  "target": {
+   "ra": 166.4524167,
+   "dec": -0.0358611,
+   "size": 8.32,
+   "mag": 9.11
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc3603",
+  "plate": {
+   "asset": "heic1009a",
+   "credit": "NASA, ESA and Wolfgang Brandner (MPIA), Boyke Rochau (MPIA) and Andrea Stolte (University of Cologne)",
+   "sha256": "f20ec22a644902ce82997acdd38bacce4699bd9ebfb8bf57b4061b3a168fbe4c",
+   "w": 978.0,
+   "h": 978.0,
+   "x": 489.0,
+   "y": 489.0,
+   "ra": 168.78050281,
+   "dec": -61.2606540248,
+   "sx": -6.34101837999e-06,
+   "sy": 6.34101837999e-06,
+   "rot": 0.0
+  },
+  "target": {
+   "ra": 168.7774583,
+   "dec": -61.2612222,
+   "size": 3.3,
+   "mag": null
+  },
+  "kind": "Cl+N"
+ },
+ {
+  "id": "ngc3717",
+  "plate": {
+   "asset": "potw1940a",
+   "credit": "ESA/Hubble & NASA, D. Rosario",
+   "sha256": "19828a411b317a5b679f541a8635a02969d578f19c685e8fe390ed41da9bbac5",
+   "w": 4079.0,
+   "h": 3789.0,
+   "x": 2039.5,
+   "y": 1894.5,
+   "ra": 172.88191748,
+   "dec": -30.3063753415,
+   "sx": -1.10163782607e-05,
+   "sy": 1.10163782607e-05,
+   "rot": -134.45999999999972
+  },
+  "target": {
+   "ra": 172.8832917,
+   "dec": -30.30775,
+   "size": 6.52,
+   "mag": 11.23
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc376",
+  "plate": {
+   "asset": "potw2249a",
+   "credit": "ESA/Hubble & NASA, A. Nota, G. De Marchi",
+   "sha256": "b77d5dfd9da74df08989c07502df344b2a7ff486b051b703425c3e8ef9c3dbc8",
+   "w": 2682.0,
+   "h": 1840.0,
+   "x": 1341.0,
+   "y": 920.0,
+   "ra": 15.973483626557671,
+   "dec": -72.82437985954255,
+   "sx": -1.390697045260141e-05,
+   "sy": 1.390697045260141e-05,
+   "rot": 26.719999999999985
+  },
+  "target": {
+   "ra": 15.9727083,
+   "dec": -72.8236667,
+   "size": 1.8,
+   "mag": 10.9
+  },
+  "kind": "OCl"
+ },
+ {
+  "id": "ngc3918",
+  "plate": {
+   "asset": "opo9738e",
+   "credit": "Howard Bond ( Space Telescope Science Institute), Robin Ciardullo (Pennsylvania State University) and NASA/ESA",
+   "sha256": "be9a9a6459bbc7b94541902740a5a7bba02fd5cc5fa6abde56bec736279db19c",
+   "w": 750.0,
+   "h": 748.0,
+   "x": 375.0,
+   "y": 374.0,
+   "ra": 177.574547753,
+   "dec": -57.1824002479,
+   "sx": -1.2608086141e-05,
+   "sy": 1.2608086141e-05,
+   "rot": 101.94000000000003
+  },
+  "target": {
+   "ra": 177.5747917,
+   "dec": -57.1823333,
+   "size": 0.32,
+   "mag": 8.1
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc4217",
+  "plate": {
+   "asset": "potw1503a",
+   "credit": "Credit: ESA/Hubble & NASAAcknowledgement: R. Schoofs",
+   "sha256": "dbef5a5319df352c484622baa5db4ccdede54946a39c8b359a44ebd69d17cf91",
+   "w": 1079.0,
+   "h": 1093.0,
+   "x": 539.0,
+   "y": 546.0,
+   "ra": 183.9541458,
+   "dec": 47.0850597777,
+   "sx": -2.77371194375e-05,
+   "sy": 2.77371194375e-05,
+   "rot": 10.680000000000003
+  },
+  "target": {
+   "ra": 183.9620833,
+   "dec": 47.0917778,
+   "size": 5.43,
+   "mag": 11.23
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4237",
+  "plate": {
+   "asset": "potw2011a",
+   "credit": "ESA/Hubble & NASA, P. Erwin et al.",
+   "sha256": "6e2c5fc0afac7a822a865350a6d966e0e9d9f8491bc5b47ec8e2c9083d737c43",
+   "w": 1149.0,
+   "h": 1111.0,
+   "x": 574.5,
+   "y": 555.5,
+   "ra": 184.297617236,
+   "dec": 15.3238778301,
+   "sx": -9.78673129474e-06,
+   "sy": 9.78673129474e-06,
+   "rot": -163.44000000000028
+  },
+  "target": {
+   "ra": 184.2975833,
+   "dec": 15.3239722,
+   "size": 1.82,
+   "mag": 11.83
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4314",
+  "plate": {
+   "asset": "opo9821b",
+   "credit": "G. Fritz Benedict, Andrew Howell, Inger Jorgensen, David Chapell (University of Texas), Jeffery Kenney (Yale University), and Beverly J. Smith (CASA, University of Colorado), and NASA/ESA .",
+   "sha256": "7a3adb1b9645a0b2984296e64ecc694fb58843a717ea50fa9de706ee6d647eab",
+   "w": 684.0,
+   "h": 684.0,
+   "x": 343.0,
+   "y": 343.0,
+   "ra": 185.633300788,
+   "dec": 29.8956726241,
+   "sx": -1.26243833605e-05,
+   "sy": 1.26243833605e-05,
+   "rot": 5.080000000000012
+  },
+  "target": {
+   "ra": 185.6325833,
+   "dec": 29.8958889,
+   "size": 3.7,
+   "mag": 10.57
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4395",
+  "plate": {
+   "asset": "opo9319a",
+   "credit": "Allan Sandage, Carnegie Institution",
+   "sha256": "2b96663156c142087ebd1236d13cf6bae59a82ea27aff8b15ea35e4b1e18d278",
+   "w": 2960.0,
+   "h": 2384.0,
+   "x": 1480.0,
+   "y": 1192.0,
+   "ra": 186.451146722,
+   "dec": 33.5464659759,
+   "sx": -7.23878030264e-05,
+   "sy": 7.23878030264e-05,
+   "rot": 0.24000000000000007
+  },
+  "target": {
+   "ra": 186.4535833,
+   "dec": 33.5469167,
+   "size": 4.17,
+   "mag": 10.29
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4438",
+  "plate": {
+   "asset": "opo0021c",
+   "credit": "NASA/ESA, Jeffrey Kenney (Yale University), Elizabeth Yale (Yale University)",
+   "sha256": "c425c5fd43bfc329c165ee2e3d10a5ed33ec627bbfde3282ec6479fa557e43f2",
+   "w": 1269.0,
+   "h": 747.0,
+   "x": 634.5,
+   "y": 373.5,
+   "ra": 186.932191084,
+   "dec": 12.9969292018,
+   "sx": -2.7632495959e-05,
+   "sy": 2.7632495959e-05,
+   "rot": 80.62000000000006
+  },
+  "target": {
+   "ra": 186.9399583,
+   "dec": 13.0088333,
+   "size": 9.16,
+   "mag": 10.92
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4490",
+  "plate": {
+   "asset": "heic1910b",
+   "credit": "NASA, ESA, Digitized Sky Survey 2 (Acknowledgement: Davide De Martin)",
+   "sha256": "e79625823208fc2e675aa307644ed48f181e5eb742a8f806df5a4635fe7b70d4",
+   "w": 10416.0,
+   "h": 8244.0,
+   "x": 5208.0,
+   "y": 4122.0,
+   "ra": 187.639098999,
+   "dec": 41.6716404616,
+   "sx": -0.000280092853052,
+   "sy": 0.000280092853052,
+   "rot": 1.159999999999999
+  },
+  "target": {
+   "ra": 187.651,
+   "dec": 41.6438889,
+   "size": 6.71,
+   "mag": 9.72
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4631",
+  "plate": {
+   "asset": "potw1146a",
+   "credit": "NASA & ESA",
+   "sha256": "c8d228043b51b7416b7b738e2e2af71eab932b4cc24cc6af61896a7b3957e483",
+   "w": 8933.0,
+   "h": 2434.0,
+   "x": 4466.0,
+   "y": 1217.0,
+   "ra": 190.492445473,
+   "dec": 32.5392292964,
+   "sx": -1.38793555937e-05,
+   "sy": 1.38793555937e-05,
+   "rot": 1.7799999999999998
+  },
+  "target": {
+   "ra": 190.533375,
+   "dec": 32.5415,
+   "size": 14.45,
+   "mag": 9.24
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4656",
+  "plate": {
+   "asset": "potw1731a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "4f6747349c710a7a8cd4b17b7a6c9bd6e396dcdde2ddba5ad0a71a78e30ec073",
+   "w": 4169.0,
+   "h": 3909.0,
+   "x": 2084.5,
+   "y": 1954.5,
+   "ra": 190.996479974,
+   "dec": 32.1762561368,
+   "sx": -1.10140245779e-05,
+   "sy": 1.10140245779e-05,
+   "rot": 82.16
+  },
+  "target": {
+   "ra": 190.9905417,
+   "dec": 32.1681389,
+   "size": 8,
+   "mag": null
+  },
+  "kind": "GPair"
+ },
+ {
+  "id": "ngc4689",
+  "plate": {
+   "asset": "potw2007a",
+   "credit": "ESA/Hubble & NASA, P. Erwin",
+   "sha256": "afdd96028223957d50bb87e23ccafdba02e77cf71280d49e417af28e7cdc33ba",
+   "w": 1025.0,
+   "h": 964.0,
+   "x": 512.5,
+   "y": 482.0,
+   "ra": 191.939856933,
+   "dec": 13.7627944362,
+   "sx": -1.10173317832e-05,
+   "sy": 1.10173317832e-05,
+   "rot": -73.6399999999999
+  },
+  "target": {
+   "ra": 191.9398333,
+   "dec": 13.7628056,
+   "size": 3.82,
+   "mag": 10.93
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4762",
+  "plate": {
+   "asset": "potw1443a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "2d1e1b216e4d7187c97119b521626b73031d82c4b5468bd7dfc33d6cf52962b1",
+   "w": 3024.0,
+   "h": 3024.0,
+   "x": 1512.0,
+   "y": 1512.0,
+   "ra": 193.232683378,
+   "dec": 11.2317308026,
+   "sx": -1.38788010194e-05,
+   "sy": 1.38788010194e-05,
+   "rot": 42.55999999999997
+  },
+  "target": {
+   "ra": 193.2335417,
+   "dec": 11.2308056,
+   "size": 8.26,
+   "mag": 10.17
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc4874",
+  "plate": {
+   "asset": "potw1138a",
+   "credit": "ESA/Hubble & NASA ",
+   "sha256": "2d29aadcdd1acd76f27ab9d655ce2564a546b4e64614ad4970035eae2c8de5c9",
+   "w": 3864.0,
+   "h": 4010.0,
+   "x": 1932.0,
+   "y": 2005.0,
+   "ra": 194.905976511,
+   "dec": 27.9754730554,
+   "sx": -1.39205535009e-05,
+   "sy": 1.39205535009e-05,
+   "rot": 77.95999999999991
+  },
+  "target": {
+   "ra": 194.8987917,
+   "dec": 27.9592778,
+   "size": 2.29,
+   "mag": 11.83
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc5253",
+  "plate": {
+   "asset": "potw1248a",
+   "credit": "ESA/Hubble & NASA Acknowledgement: N. Sulzenauer",
+   "sha256": "d8b53508d6d189c43f5395641a9c115e6cec4219c4c59bf639378361dfdaff0d",
+   "w": 5377.0,
+   "h": 2737.0,
+   "x": 2688.0,
+   "y": 1368.0,
+   "ra": 204.980539128,
+   "dec": -31.6409700093,
+   "sx": -1.38929753088e-05,
+   "sy": 1.38929753088e-05,
+   "rot": 78.14000000000003
+  },
+  "target": {
+   "ra": 204.9831667,
+   "dec": -31.6401111,
+   "size": 5.01,
+   "mag": 10.28
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc5548",
+  "plate": {
+   "asset": "heic1413a",
+   "credit": "ESA/Hubble and NASA. Acknowledgement: Davide de Martin.",
+   "sha256": "36e014b3329fd4c691de953e42043e88bae0624b44754ebf2f955241df1314fc",
+   "w": 1159.0,
+   "h": 907.0,
+   "x": 579.5,
+   "y": 453.5,
+   "ra": 214.498093911,
+   "dec": 25.1368417042,
+   "sx": -6.92667719445e-06,
+   "sy": 6.92667719445e-06,
+   "rot": -37.03999999999995
+  },
+  "target": {
+   "ra": 214.4980417,
+   "dec": 25.1367778,
+   "size": 1.33,
+   "mag": 13.37
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc5689",
+  "plate": {
+   "asset": "heic9902i",
+   "credit": "Allan Sandage (The Observatories of the Carnegie Institution of Washington) and John Bedke (Computer Sciences Corporation and the  Space Telescope Science Institute )",
+   "sha256": "d97018e0529aea0c84a70302a6c3c390845633d32bda2d1af9e13b93fbdc63af",
+   "w": 1193.0,
+   "h": 1193.0,
+   "x": 596.5,
+   "y": 596.5,
+   "ra": 218.873985602,
+   "dec": 48.7407368393,
+   "sx": -3.28177527856e-05,
+   "sy": 3.28177527856e-05,
+   "rot": 39.17999999999997
+  },
+  "target": {
+   "ra": 218.8737083,
+   "dec": 48.7416389,
+   "size": 3.66,
+   "mag": 11.8
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc5806",
+  "plate": {
+   "asset": "potw1235a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "00755c5de431c345a690b1ea07e9d36a084b1666f9fdb7098274d0005b5400d5",
+   "w": 3519.0,
+   "h": 1582.0,
+   "x": 1759.0,
+   "y": 791.0,
+   "ra": 224.998298682,
+   "dec": 1.89228128669,
+   "sx": -1.3908900363e-05,
+   "sy": 1.3908900363e-05,
+   "rot": -95.34000000000006
+  },
+  "target": {
+   "ra": 225.0016667,
+   "dec": 1.8913056,
+   "size": 3.03,
+   "mag": 11.65
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc5965",
+  "plate": {
+   "asset": "heic9902k",
+   "credit": "Allan Sandage (The Observatories of the Carnegie Institution of Washington) and John Bedke (Computer Sciences Corporation and the  Space Telescope Science Institute )",
+   "sha256": "a4adc0e7a8d5d52e45bb376f297b1c1e8a411c0838bbfdc17928f07016188594",
+   "w": 669.0,
+   "h": 669.0,
+   "x": 334.5,
+   "y": 334.5,
+   "ra": 233.509275757,
+   "dec": 56.6862250266,
+   "sx": -0.000169571245903,
+   "sy": 0.000169571245903,
+   "rot": 87.90000000000003
+  },
+  "target": {
+   "ra": 233.51025,
+   "dec": 56.6856111,
+   "size": 5.08,
+   "mag": 11.78
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc6050",
+  "plate": {
+   "asset": "heic0810ap",
+   "credit": "NASA, ESA, the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration and K. Noll (STScI)",
+   "sha256": "9d07f41fb14fbbf14e583c5ca817ca3663d0c035044647bd5d608b6830dcd6f0",
+   "w": 1052.0,
+   "h": 1052.0,
+   "x": 527.0,
+   "y": 527.0,
+   "ra": 241.345821,
+   "dec": 17.7564004,
+   "sx": -1.67009e-05,
+   "sy": 1.6700863e-05,
+   "rot": 31.8
+  },
+  "target": {
+   "ra": 241.347375,
+   "dec": 17.7571667,
+   "size": 0.86,
+   "mag": 14.71
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc6325",
+  "plate": {
+   "asset": "potw2320a",
+   "credit": "ESA/Hubble & NASA, E. Noyola, R. Cohen",
+   "sha256": "27d030a96c725523b1ce92ea6051f1598d5a5d8ae43c6d48be62794b47b06300",
+   "w": 4094.0,
+   "h": 3192.0,
+   "x": 2047.0,
+   "y": 1596.0,
+   "ra": 259.4905397548931,
+   "dec": -23.757631658932763,
+   "sx": -1.3874778971484857e-05,
+   "sy": 1.3874778971484857e-05,
+   "rot": -67.42000000000019
+  },
+  "target": {
+   "ra": 259.4969583,
+   "dec": -23.7660278,
+   "size": 4.02,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc6369",
+  "plate": {
+   "asset": "opo9738c16",
+   "credit": "Howard Bond (ST ScI) and NASA/ESA",
+   "sha256": "62ec1e6e647efbc6ca9a817b12037218d4141c988e2278443122f75ad032449b",
+   "w": 695.0,
+   "h": 754.0,
+   "x": 347.5,
+   "y": 377.0,
+   "ra": 262.335242987,
+   "dec": -23.7595188044,
+   "sx": -1.26095955713e-05,
+   "sy": 1.26095955713e-05,
+   "rot": 222.39999999999986
+  },
+  "target": {
+   "ra": 262.3354167,
+   "dec": -23.7594444,
+   "size": 0.63,
+   "mag": 11.4
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc6384",
+  "plate": {
+   "asset": "potw1108a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "388edb15790f0d03620af608e667ae834ae4877fdc42f559f8c928cc6a6cebdd",
+   "w": 3871.0,
+   "h": 1836.0,
+   "x": 1935.0,
+   "y": 918.0,
+   "ra": 263.099191015,
+   "dec": 7.06206003587,
+   "sx": -1.38875962478e-05,
+   "sy": 1.38875962478e-05,
+   "rot": 67.0
+  },
+  "target": {
+   "ra": 263.10125,
+   "dec": 7.0602778,
+   "size": 2.45,
+   "mag": 10.63
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc6401",
+  "plate": {
+   "asset": "potw1131a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "698a0709159bea9076afc593ddb0ca8c17db208c27e3bd8a15282d67ab9cdddf",
+   "w": 3938.0,
+   "h": 1802.0,
+   "x": 1969.0,
+   "y": 901.0,
+   "ra": 264.652670119,
+   "dec": -23.9075202158,
+   "sx": -1.39157269085e-05,
+   "sy": 1.39157269085e-05,
+   "rot": -91.06000000000009
+  },
+  "target": {
+   "ra": 264.653875,
+   "dec": -23.9087778,
+   "size": 4.5,
+   "mag": 10.71
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc6441",
+  "plate": {
+   "asset": "potw2022a",
+   "credit": "ESA/Hubble & NASA, G. Piotto",
+   "sha256": "92220868d5dde4379e13b5da5e145197801d74022391c8eb55bc99ebc98fc16b",
+   "w": 3643.0,
+   "h": 3660.0,
+   "x": 1821.5,
+   "y": 1830.0,
+   "ra": 267.554819109,
+   "dec": -37.0514205242,
+   "sx": -1.1002442393e-05,
+   "sy": 1.1002442393e-05,
+   "rot": 32.559999999999995
+  },
+  "target": {
+   "ra": 267.5535,
+   "dec": -37.0510833,
+   "size": 4.8,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc6540",
+  "plate": {
+   "asset": "potw2233a",
+   "credit": "ESA/Hubble & NASA, R. Cohen",
+   "sha256": "96aa677ab53716f68f279fda443b99d7863f56bf38dce7fcba655bc0ae5f93f0",
+   "w": 2896.0,
+   "h": 2589.0,
+   "x": 1448.0,
+   "y": 1294.5,
+   "ra": 271.5385844756399,
+   "dec": -27.764674293102402,
+   "sx": -1.3891371294633112e-05,
+   "sy": 1.3891371294633112e-05,
+   "rot": -131.22000000000054
+  },
+  "target": {
+   "ra": 271.533125,
+   "dec": -27.7628056,
+   "size": 4.08,
+   "mag": null
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc6544",
+  "plate": {
+   "asset": "potw2325a",
+   "credit": "ESA/Hubble & NASA, W. Lewin, F. R. Ferraro",
+   "sha256": "dd42d233864c174e6c47e78524bde6987d401ceb078e6cc3bf75b6367da68bb3",
+   "w": 5020.0,
+   "h": 3789.0,
+   "x": 2510.0,
+   "y": 1894.5,
+   "ra": 271.840294483813,
+   "dec": -25.00071092962996,
+   "sx": -1.1110036833155089e-05,
+   "sy": 1.1110036833155089e-05,
+   "rot": 1.1200000000000006
+  },
+  "target": {
+   "ra": 271.8333333,
+   "dec": -24.9983611,
+   "size": 6,
+   "mag": 9.9
+  },
+  "kind": "GCl"
+ },
+ {
+  "id": "ngc6744",
+  "plate": {
+   "asset": "heic1810a",
+   "credit": "NASA, ESA, and the LEGUS team",
+   "sha256": "445a46e0376cfe144487891c51d4562fb992c7eacc840218d1024d15f4ea82f3",
+   "w": 4052.0,
+   "h": 3899.0,
+   "x": 2110.12455213,
+   "y": 1940.21013809,
+   "ra": 287.43065,
+   "dec": -63.851997,
+   "sx": -1.100147e-05,
+   "sy": 1.100147e-05,
+   "rot": -59.34563781075
+  },
+  "target": {
+   "ra": 287.4420833,
+   "dec": -63.8575278,
+   "size": 15.67,
+   "mag": 9.25
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc6753",
+  "plate": {
+   "asset": "potw1738a",
+   "credit": "  ESA/Hubble & NASAAcknowledgement: Judy Schmidt   ",
+   "sha256": "9f3da22269fb3b3d5743d4597cbc4b9ee607c93b2ddef6f6f8d560891f804a2c",
+   "w": 1103.0,
+   "h": 1101.0,
+   "x": 551.5,
+   "y": 550.5,
+   "ra": 287.848705885,
+   "dec": -57.047858744,
+   "sx": -2.7765735253e-05,
+   "sy": 2.7765735253e-05,
+   "rot": -18.84
+  },
+  "target": {
+   "ra": 287.8485,
+   "dec": -57.0495556,
+   "size": 2.97,
+   "mag": 11.04
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc6791",
+  "plate": {
+   "asset": "opo0825b",
+   "credit": "NASA, ESA, DSS, and L. Bedin (STScI)",
+   "sha256": "181a4f6af825ed67ed1cc9cef75a76cfb5b63be920585cefb9d8fa0a9dc5480f",
+   "w": 1799.0,
+   "h": 2315.0,
+   "x": 900.710632571,
+   "y": 1159.03311258,
+   "ra": 290.235098659,
+   "dec": 37.7462011808,
+   "sx": -0.000280381809645,
+   "sy": 0.000280381809645,
+   "rot": -1.1399999999999797
+  },
+  "target": {
+   "ra": 290.22175,
+   "dec": 37.7718889,
+   "size": 6.3,
+   "mag": 9.5
+  },
+  "kind": "OCl"
+ },
+ {
+  "id": "ngc7027",
+  "plate": {
+   "asset": "heic2011e",
+   "credit": "NASA, ESA, Digitized Sky Survey 2",
+   "sha256": "08c123213b39b8376d8d3d480a6b9053d9811775e7599972f0f68395aad1672a",
+   "w": 9076.0,
+   "h": 6698.0,
+   "x": 4538.0,
+   "y": 3349.0,
+   "ra": 316.758208443,
+   "dec": 42.2349790111,
+   "sx": -0.000280125309211,
+   "sy": 0.000280125309211,
+   "rot": 1.4600000000000004
+  },
+  "target": {
+   "ra": 316.756375,
+   "dec": 42.2365278,
+   "size": 0.23,
+   "mag": 8.5
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc7329",
+  "plate": {
+   "asset": "potw2149a",
+   "credit": "ESA/Hubble & NASA, A. Riess et al.",
+   "sha256": "2df22918e04666097edea780541b504b986433024888b14ae611476b62d8ac2b",
+   "w": 3582.0,
+   "h": 3469.0,
+   "x": 1791.0,
+   "y": 1734.5,
+   "ra": 340.10162944477577,
+   "dec": -66.47985458009909,
+   "sx": -1.1008714674239002e-05,
+   "sy": 1.1008714674239002e-05,
+   "rot": 22.660000000000025
+  },
+  "target": {
+   "ra": 340.1009167,
+   "dec": -66.4789722,
+   "size": 3.12,
+   "mag": 11.7
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc7331",
+  "plate": {
+   "asset": "potw1805a",
+   "credit": "ESA/Hubble & NASA/D. Milisavljevic (Purdue University)",
+   "sha256": "43a512e5a3bdbc27e02eacda9d4552f5a0005e6d3b0006f82a79bc6ffd938181",
+   "w": 4061.0,
+   "h": 3038.0,
+   "x": 2030.5,
+   "y": 1519.0,
+   "ra": 339.272234733,
+   "dec": 34.4087283825,
+   "sx": -1.10171197421e-05,
+   "sy": 1.10171197421e-05,
+   "rot": -56.33999999999995
+  },
+  "target": {
+   "ra": 339.2667083,
+   "dec": 34.4155278,
+   "size": 9.27,
+   "mag": 9.41
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc7662",
+  "plate": {
+   "asset": "opo9738c20",
+   "credit": "Bruce Balick and Jason Alexander (University of Washington), Arsen Hajian (S. Naval Observatory), Yervant Terzian (Cornell University), Mario Perinotto (University of Florence), Patrizio Patriarchi (Arcetri Observatory) and NASA/ESA",
+   "sha256": "be54a6b3e876e3b64379bff2f4d92f0a4a76bb40845cf3cc6a1cda31616ac0aa",
+   "w": 737.0,
+   "h": 737.0,
+   "x": 368.5,
+   "y": 368.5,
+   "ra": 351.474054072,
+   "dec": 42.5349980219,
+   "sx": -1.25643891566e-05,
+   "sy": 1.25643891566e-05,
+   "rot": -106.92000000000007
+  },
+  "target": {
+   "ra": 351.4745833,
+   "dec": 42.5349444,
+   "size": 0.28,
+   "mag": 8.3
+  },
+  "kind": "PN"
+ },
+ {
+  "id": "ngc7673",
+  "plate": {
+   "asset": "heic0205a",
+   "credit": "European Space Agency & Nicole Homeier (European Southern Observatory and University of Wisconsin-Madison)",
+   "sha256": "22c863a3e2532e024eadd97ac6e078c5885ecc862a2ab08b9f3e08f6832d6b9e",
+   "w": 1594.0,
+   "h": 1248.0,
+   "x": 797.0,
+   "y": 624.0,
+   "ra": 351.921631846,
+   "dec": 23.590847451,
+   "sx": -1.38366886776e-05,
+   "sy": 1.38366886776e-05,
+   "rot": -67.74000000000004
+  },
+  "target": {
+   "ra": 351.9209167,
+   "dec": 23.5890278,
+   "size": 1.04,
+   "mag": 12.79
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc949",
+  "plate": {
+   "asset": "potw1518a",
+   "credit": "ESA/Hubble & NASA",
+   "sha256": "844d0ab7cbe39fecc504639d5aaf0c4ccda10e00ebd3b4bb6d5fe58c7e426262",
+   "w": 808.0,
+   "h": 814.0,
+   "x": 404.0,
+   "y": 407.0,
+   "ra": 37.7032101947,
+   "dec": 37.1372563572,
+   "sx": -2.79013897585e-05,
+   "sy": 2.79013897585e-05,
+   "rot": 95.41999999999999
+  },
+  "target": {
+   "ra": 37.7027083,
+   "dec": 37.1367778,
+   "size": 3.1,
+   "mag": 11.89
+  },
+  "kind": "G"
+ },
+ {
+  "id": "ngc972",
+  "plate": {
+   "asset": "potw1926a",
+   "credit": "ESA/Hubble, NASA, L. Ho",
+   "sha256": "03b8d271fe3c1d8597213ed73fdd03626186ab5e308c07ea4419446d4a50cc71",
+   "w": 3586.0,
+   "h": 1978.0,
+   "x": 1793.0,
+   "y": 989.0,
+   "ra": 38.5560646773,
+   "dec": 29.3111866058,
+   "sx": -1.38906861981e-05,
+   "sy": 1.38906861981e-05,
+   "rot": -62.66
+  },
+  "target": {
+   "ra": 38.55575,
+   "dec": 29.3112778,
+   "size": 3.31,
+   "mag": 11.33
+  },
+  "kind": "G"
+ }
+]
