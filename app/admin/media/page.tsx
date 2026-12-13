@@ -4,7 +4,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import { prisma } from "@/lib/prisma";
 import { getAuthContext } from "@/lib/auth/user";
 import { canAccessCms, canCreateArticle } from "@/lib/auth/permissions";
-import { getR2MediaStorage } from "@/lib/media/r2";
+import { getMediaStorage } from "@/lib/media/storage";
 
 export default async function MediaPage() {
   const { user, authenticated } = await getAuthContext();
@@ -16,11 +16,11 @@ export default async function MediaPage() {
     select: { id:true, url:true, caption:true, credit:true, license:true, sourceUrl:true },
   }).catch(() => null);
   const canUpload = canCreateArticle(user?.role);
-  const connected = Boolean(getR2MediaStorage());
+  const connected = Boolean(getMediaStorage());
 
   return <div className="space-y-4">
-    <PageHeader overline="Zasoby" title="Media" description="Zdjęcia artykułów i Atlasu w Cloudflare R2." />
-    {!connected && <p role="status">Cloudflare R2 oczekuje na podłączenie.</p>}
+    <PageHeader overline="Zasoby" title="Media" description="Zdjęcia artykułów i Atlasu." />
+    {!connected && <p role="status">Magazyn mediów oczekuje na podłączenie.</p>}
     {items ? <MediaLibrary items={items} canUpload={canUpload && connected}/> : <p>Biblioteka mediów jest niedostępna.</p>}
   </div>;
 }

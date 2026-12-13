@@ -31,6 +31,8 @@ export const SEO_SITEMAP_PATHS = [
   "/stacja-kosmiczna",
   "/polityka-prywatnosci",
   "/kontakt",
+  "/apk",
+  // Observatory remains noindex until its public release gate passes.
   "/starty",
   "/mapa",
   "/galeria",

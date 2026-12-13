@@ -3,7 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requirePermission } from "@/lib/auth/guard";
 import { canCreateArticle } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
-import { getR2MediaStorage, parseMediaMetadata } from "@/lib/media/r2";
+import { parseMediaMetadata } from "@/lib/media/r2";
+import { getMediaStorage } from "@/lib/media/storage";
 import { jsonError } from "@/lib/server/http";
 import {
   COVER_MAX_INPUT_BYTES,
@@ -24,9 +25,9 @@ export async function POST(request: NextRequest) {
   const guard = await requirePermission(canCreateArticle);
   if (!guard.ok) return guard.response;
 
-  const storage = getR2MediaStorage();
+  const storage = getMediaStorage();
   if (!storage) {
-    return jsonError(503, "STORAGE_NOT_CONFIGURED", "Biblioteka Cloudflare R2 nie została jeszcze podłączona.");
+    return jsonError(503, "STORAGE_NOT_CONFIGURED", "Biblioteka mediów nie została jeszcze podłączona.");
   }
 
   let formData: FormData;
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
     await storage.upload(path, new Uint8Array(processed.buffer), processed.contentType);
   } catch (error) {
     console.error("[cover-upload] unable to store image", error instanceof Error ? error.name : "");
-    return jsonError(502, "UPLOAD_FAILED", "Cloudflare R2 nie przyjął pliku.");
+    return jsonError(502, "UPLOAD_FAILED", "Magazyn mediów nie przyjął pliku.");
   }
 
   try {

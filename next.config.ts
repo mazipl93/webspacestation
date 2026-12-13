@@ -26,6 +26,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Only redirect the page itself. /planetarium/* contains assets used by installed APKs.
+      { source: "/planetarium", destination: "/obserwatorium", permanent: true },
+      { source: "/aplikacja", destination: "/apk", permanent: true },
       {
         source: "/index",
         destination: "/",

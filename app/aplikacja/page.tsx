@@ -99,7 +99,7 @@ export default function AppDownloadPage() {
             <h2>Pomóż nam rozwijać aplikację</h2>
             <p>Twoje uwagi są istotne. Jeżeli zauważysz błąd, opisz model telefonu, wersję Androida, wersję aplikacji i okoliczności jego wystąpienia. Nie przesyłaj danych osobowych ani dokładnej lokalizacji, jeśli nie są niezbędne.</p>
             <p><Link href="/kontakt">Zgłoś błąd lub sugestię →</Link></p>
-            <p>Nie masz telefonu z Androidem? Wypróbuj <Link href="/planetarium">obserwatorium w przeglądarce</Link>.</p>
+            <p>Nie masz telefonu z Androidem? Wypróbuj <Link href="/obserwatorium">obserwatorium w przeglądarce</Link>.</p>
           </section>
         </div>
         <div className="checksum">SHA-256 pliku APK (kontrola integralności)<code>{sha256}</code></div>

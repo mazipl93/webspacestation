@@ -292,7 +292,7 @@ export default function Navbar({home = false}: {home?: boolean} = {}) {
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <Link
-              href="/planetarium"
+              href="/obserwatorium"
               prefetch={false}
               className="wss-observatory-launch"
               aria-label="Otwórz WSS Observatory"
