@@ -540,3 +540,21 @@
 .frames small{font:12px monospace;color:#ffe1b5;margin-bottom:7px}
 @keyframes rise18{from{transform:translateY(12px);opacity:.5}}
 @media(prefers-reduced-motion:reduce){.app[data-standalone=true] :is(.nativeSettings,.nativeTime,.results,.detail,.hub,.hubPage){animation:none}.frames img{transition:none}}
+
+.app[data-standalone=true] .nativeQuick {
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+}
+.app[data-standalone=true] .nativeQuick button[aria-pressed=true] {
+  color:#ffda99;
+  background:#67472280;
+  box-shadow:inset 3px 0 #f3c37e;
+}
+@media (max-height:610px) {
+  .app[data-standalone=true] .nativeQuick {grid-template-columns:repeat(2,44px)}
+  .bearing {max-width:calc(100% - 140px)}
+}
+@media (max-height:415px) and (orientation:landscape) {
+  .app[data-standalone=true] .nativeQuick {grid-template-columns:repeat(3,44px);bottom:calc(var(--dock-height) + 6px);max-height:calc(100dvh - var(--dock-height) - 78px)}
+}
