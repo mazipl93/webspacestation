@@ -121,26 +121,37 @@ const starVertex=`attribute float mag;attribute vec3 tint;uniform float pixelRat
  vec4 world=modelMatrix*vec4(position,1.);vTint=tint;
  float visibility=1.-smoothstep(-15.,-3.,sunAlt)*atmosphere;
  float altitude=groundVisible>.5?max(0.,world.y/90.):abs(world.y/90.);
- float extinction=mix(1.,mix(.53,1.,smoothstep(0.,.45,altitude)),atmosphere);
- float flux=pow(10.,-.4*mag);
- float cutoff=smoothstep(-.05,.65,magLimit-mag);
+ float air=1./max(.045,altitude+.025*exp(-altitude*18.));
+ float loss=atmosphere*min(3.5,.16*max(0.,air-1.));
+ float apparent=mag+loss;
+ float bright=1.-smoothstep(-1.6,5.6,apparent);
+ float cutoff=smoothstep(-.1,.85,magLimit-apparent);
  float skyContrast=1.-atmosphere*(.23*pollution+.18*moonGlow);
- vAlpha=visibility*extinction*skyContrast*cutoff*min(1.7,(.26+1.55*pow(flux,.16))*exposure)*(groundVisible>.5?smoothstep(0.,.025,altitude):1.);
- if(mag>6.)vAlpha*=smoothstep(0.,.3,magLimit-mag)*pow(10.,-.24*(mag-6.));
+ // Reduce chroma at low light and warm the starlight near the horizon.
+ vec3 chroma=tint*vec3(1.,1.-loss*.036,1.-loss*.078);
+ vTint=mix(vec3(.94,.965,1.),chroma,.10+.59*bright);
+ float intensity=exp2(-.43*(apparent-2.));
+ vAlpha=visibility*skyContrast*cutoff*exposure*min(2.7,intensity)*(groundVisible>.5?smoothstep(0.,.025,altitude):1.);
+ if(apparent>6.)vAlpha*=exp2(-.36*(apparent-6.));
  gl_Position=projectionMatrix*viewMatrix*world;
- float bright=clamp((6.-mag)/7.5,0.,1.);
- vSigma=(.46+1.12*pow(bright,1.65))*clamp(pow(zoom,.07),1.,1.38)*pixelRatio;
- vHalo=.016+.20*pow(bright,2.4);
- // Keep the entire PSF in the sprite, including the faint halo; fractional coverage is integrated in the fragment shader.
- vSize=ceil(max(5.,vSigma*10.));gl_PointSize=vSize;
+ float seeing=clamp(pow(zoom,.055),1.,1.24);
+ vSigma=(.56+.73*bright)*seeing*pixelRatio;
+ vHalo=bright*bright;
+ vSize=ceil(max(6.,vSigma*(7.+19.*vHalo)));gl_PointSize=vSize;
 }`;
 const starFragment=`varying vec3 vTint;varying float vAlpha;varying float vSigma;varying float vHalo;varying float vSize;
-float psf(vec2 p){float q=dot(p,p)/max(.10,vSigma*vSigma);return exp(-.5*q)+vHalo*exp(-q/10.);}
-void main(){vec2 p=(gl_PointCoord-.5)*vSize;
- // Integrate over four subpixel samples rather than clipping a hard circular point.
- float light=.25*(psf(p+vec2(-.25,-.25))+psf(p+vec2(.25,-.25))+psf(p+vec2(-.25,.25))+psf(p+vec2(.25,.25)));
- float edge=1.-smoothstep(.76,1.,2.*length(p)/vSize);
- gl_FragColor=vec4(mix(vTint,vec3(1.),smoothstep(.65,1.3,light*vAlpha)*.45),clamp(light*vAlpha*edge,0.,1.));
+void main(){
+ vec2 p=(gl_PointCoord-.5)*vSize;
+ // Approximate pixel integration with added variance and Moffat wings.
+ float variance=vSigma*vSigma;
+ float q=dot(p,p)/(variance+.0833333);
+ float core=exp(-.5*q)*variance/(variance+.0833333);
+ float wing=1./(1.+q*.119);
+ float glow=(.06+.20*vHalo)*wing*wing+.039*vHalo*exp(-q*.018);
+ float edge=1.-smoothstep(.65,1.,4.*dot(p,p)/(vSize*vSize));
+ float light=1.-exp(-(core+glow)*vAlpha*1.22);
+ vec3 colour=mix(vTint,vec3(1.),smoothstep(.22,1.9,core*vAlpha)*.91);
+ gl_FragColor=vec4(colour,light*edge);
 }`;
 export class SkyScene{
  readonly renderer:THREE.WebGLRenderer;readonly camera=new THREE.PerspectiveCamera(65,1,.1,1200);readonly scene=new THREE.Scene();

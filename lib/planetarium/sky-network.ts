@@ -13,20 +13,36 @@ export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
  appendNgc(fixed,remote.fields.filter(f=>!Object.hasOwn(hashes,f.id)&&!f.tiled&&f.calibration!=="approximate"));
  return {...c,fixed};
 }
+import {type Avm,checkAvm,avmTarget,avmGrid,hubbleUrl} from "./avm";
+const calibrated=new Map<string,Avm>();
 const extra=new Map<string,LibraryField>();
 export function mergeLibrary(base:OpticalLibrary,catalogue:SkyCatalogue):OpticalLibrary{
  const remote=parseLibrary((catalogue as SkyCatalogue&{plates?:unknown}).plates);
+ extra.clear();calibrated.clear();
  if(!remote)return base;
- extra.clear();
  for(const f of remote.fields){
-  if(Object.hasOwn(hashes,f.id)||f.calibration==="approximate"||f.tiled)continue;
-  if(!/^m[0-9]+$/.test(f.id)&&!catalogue.fixed.some(o=>o.slug===f.id))continue;
+  if((hashes as Record<string,string>)[f.id]===f.sha256||f.calibration==="approximate"||f.tiled)continue;
+  if(!Object.hasOwn(hashes,f.id)&&!/^m[0-9]+$/.test(f.id)&&!catalogue.fixed.some(o=>o.slug===f.id))continue;
   extra.set(f.id,f);
  }
- return extra.size?{schema:1,revision:remote.revision,fields:[...base.fields,...extra.values()]}:base;
+ for(const row of catalogue.fixed){
+  if(!("plate" in row)||!row.plate)continue;
+  try{
+   const a=checkAvm(row.plate);
+   avmTarget(a,row.ra,row.dec);
+   const id=row.slug.replace(/^ngc-([0-9]+)$/,"ngc$1").replace(/^messier-([0-9]+)$/,"m$1");
+   const bundled=base.fields.find(f=>f.asset===a.asset);
+   if(bundled&&bundled.id!==id)continue;
+   calibrated.set(id,a);
+   extra.set(id,{id,asset:a.asset,name:row.name,ra:a.ra,dec:a.dec,width:-a.sx*a.w,height:a.sy*a.h,northRight:a.rot,source:"https://esahubble.org/images/"+a.asset+"/",download:hubbleUrl(a.asset),license:"CC BY 4.0",credit:a.credit,sha256:a.sha256,calibration:"avm",tiled:false});
+  }catch{continue}
+ }
+ const revision=remote.revision+[...calibrated].map(([id,a])=>id+a.sha256).join("");
+ return extra.size?{schema:1,revision,fields:[...base.fields.filter(f=>!extra.has(f.id)),...extra.values()]}:base;
 }
 export function preview(id:string){
- return (extra.has(id)?origin():"")+"/planetarium/optical/"+id+"/512.webp";
+ const a=calibrated.get(id);if(a)return hubbleUrl(a.asset,true);
+ return (extra.has(id)?origin():"")+"/planetarium/optical/"+id+"/512.webp"+(extra.has(id)?"?v="+extra.get(id)!.sha256:"");
 }
 export const portal="https://webspacestation-free-staging.dawidm948.workers.dev";
 export const origin=()=>nativeBridge()?portal:"";
@@ -49,23 +65,44 @@ export async function sha256(bytes:ArrayBuffer){
 }
 export function validCatalogue(value:unknown):value is SkyCatalogue{
  const v=value as SkyCatalogue;
- return !!v&&typeof v.limited==="boolean"&&v.solarLinks!==null&&typeof v.solarLinks==="object"&&Object.values(v.solarLinks).every(p=>typeof p==="string"&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(p))&&Array.isArray(v.fixed)&&v.fixed.length<=240&&v.fixed.every(f=>f&&typeof f.slug==="string"&&/^[a-z0-9-]+$/.test(f.slug)&&typeof f.name==="string"&&f.name.length<250&&Number.isFinite(f.ra)&&f.ra>=0&&f.ra<360&&Number.isFinite(f.dec)&&Math.abs(f.dec)<=90&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(f.href)&&typeof f.constellation==="string"&&typeof f.note==="string"&&["eye","binoculars","telescope"].includes(f.equipment));
+ return !!v&&typeof v.limited==="boolean"&&v.solarLinks!==null&&typeof v.solarLinks==="object"&&Object.values(v.solarLinks).every(p=>typeof p==="string"&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(p))&&Array.isArray(v.fixed)&&v.fixed.length<=12000&&v.fixed.every(f=>f&&typeof f.slug==="string"&&/^[a-z0-9-]+$/.test(f.slug)&&typeof f.name==="string"&&f.name.length<250&&Number.isFinite(f.ra)&&f.ra>=0&&f.ra<360&&Number.isFinite(f.dec)&&Math.abs(f.dec)<=90&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(f.href)&&typeof f.constellation==="string"&&typeof f.note==="string"&&["eye","binoculars","telescope"].includes(f.equipment));
 }
-const key="wss-sky-v18";
+const key="wss-sky-v21";
+let inFlight:Promise<string>|null=null;
+const subscribers=new Set<(c:SkyCatalogue)=>void>();
+let snapshot:SkyCatalogue|undefined;
+function broadcast(c:SkyCatalogue){snapshot=c;for(const listener of subscribers)listener(c)}
+async function saved(){
+ try{const item=await (await caches.open(key)).match("/catalogue-v21");if(item)return await item.json()}catch{}
+ return JSON.parse(localStorage.getItem(key)??"null");
+}
+async function save(value:unknown){
+ const text=JSON.stringify(value);
+ try{await (await caches.open(key)).put("/catalogue-v21",new Response(text));return}catch{}
+ localStorage.setItem(key,text);
+}
 export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false){
+ subscribers.add(apply);
+ if(!inFlight){
+  snapshot=undefined;
+  inFlight=runSync(broadcast,force).finally(()=>{inFlight=null;snapshot=undefined;subscribers.clear()});
+ }else if(snapshot)apply(snapshot);
+ return inFlight;
+}
+async function runSync(apply:(c:SkyCatalogue)=>void,force=false){
  let old;
- try{old=JSON.parse(localStorage.getItem(key)??"null");if(!validCatalogue(old?.data))old=null}catch{old=null}
+ try{old=await saved();if(!validCatalogue(old?.data))old=null}catch{old=null}
  if(old)apply(withRemoteTargets(old.data));
  if(!force&&old&&Date.now()-old.checked>=0&&Date.now()-old.checked<1800000)return "Zapisany katalog";
- const path="/api/atlas/sky-catalogue";
+ const path="/api/atlas/sky-catalogue?v=21";
  const signal=AbortSignal.timeout(10000);
  try{
    if(!await allowed())return "Tryb lokalny";
    if(old){
-     const result=await publicRequest(path+"?version=1",signal);
+     const result=await publicRequest(path+"&version=1",signal);
      if(!result.ok)throw Error();
      if((await result.json()).version===old.version){
-       try{localStorage.setItem(key,JSON.stringify({...old,checked:Date.now()}))}catch{}
+       try{await save({...old,checked:Date.now()})}catch{}
        return "Katalog aktualny";
      }
    }
@@ -76,8 +113,18 @@ export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false){
    const data=JSON.parse(new TextDecoder().decode(bytes));
    if(!validCatalogue(data))throw Error();
    const version=await sha256(bytes);
+   for(let page=1;data.limited&&page<50;page++){
+    const r=await publicRequest(path+"&page="+page,AbortSignal.timeout(12000));
+    if(!r.ok)throw Error();
+    const part=await r.json();
+    if(!validCatalogue(part)||part.fixed.length>240)throw Error("Invalid page");
+    data.fixed.push(...part.fixed);
+    Object.assign(data.solarLinks,part.solarLinks);
+    data.limited=part.limited;
+   }
+   if(new Set(data.fixed.map(f=>f.slug)).size!==data.fixed.length)throw Error("Page overlap");
    apply(withRemoteTargets(data));
-   try{localStorage.setItem(key,JSON.stringify({data,version,checked:Date.now()}))}catch{return "Brak miejsca na zapis katalogu"}
+   try{await save({data,version,checked:Date.now()})}catch{return "Brak miejsca na zapis katalogu"}
    return data.limited?"Katalog częściowy":"Katalog aktualny";
  }catch{return old?"Ostatnia kopia Atlasu":"Katalog lokalny"}
 }
@@ -109,7 +156,7 @@ export async function photo(id:string,signal:AbortSignal){
  if(!await allowed())throw Error("Offline");
  let bytes:ArrayBuffer;
  try{
-   const r=await publicRequest(path,signal);
+   const r=calibrated.has(id)?await fetch(hubbleUrl(field.asset),{signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"}):await publicRequest(path,signal);
    if(!r.ok||!r.headers.get("content-type")?.startsWith("image/"))throw Error();
    bytes=await r.arrayBuffer();
  }catch(e){
@@ -150,7 +197,14 @@ export async function skyFetch(input:RequestInfo|URL,init?:RequestInit){
  }
  if(path.endsWith("/tiles/index.json"))return new Response(null,{status:404});
  const meta=/^\/planetarium\/optical\/([a-z0-9-]+)\/(512\.webp|wcs\.json|source\.json)$/.exec(path);
- if(meta&&extra.has(meta[1]))return publicRequest(path,init?.signal??AbortSignal.timeout(10000));
+ if(meta&&calibrated.has(meta[1])){
+   const a=calibrated.get(meta[1])!;
+   if(meta[2]==="wcs.json")return Response.json(avmGrid(a));
+   if(meta[2]==="source.json")return Response.json(extra.get(meta[1]));
+   if(!await allowed())throw Error("Offline");
+   return fetch(hubbleUrl(a.asset,true),{signal:init?.signal,credentials:"omit",referrerPolicy:"no-referrer",redirect:"error"});
+ }
+ if(meta&&extra.has(meta[1]))return publicRequest(path+"?v="+extra.get(meta[1])!.sha256,init?.signal??AbortSignal.timeout(10000));
  if(path.startsWith("https:")&&!await allowed())throw Error("Offline");
  return fetch(input,init);
 }

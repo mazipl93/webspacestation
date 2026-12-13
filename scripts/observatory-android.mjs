@@ -52,7 +52,7 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 12").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.20"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 13").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.21"');await writeFile(gradle,gradleText);
 const javaDir=path.join(android,"app/src/main/java/pl/webspacestation/observatory");
 await copyFile(path.join(template,"SkyAim.java"),path.join(javaDir,"SkyAim.java"));
 const activity=path.join(javaDir,"MainActivity.java");
@@ -80,6 +80,15 @@ await writeFile(styles, launchTheme);
 const mf=path.join(android,"app/src/main/AndroidManifest.xml");
 let xml=await readFile(mf,"utf8");
 for(const permission of ["android.permission.ACCESS_NETWORK_STATE","android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
+if(!xml.includes('android:scheme="wssobservatory"')){
+ if(!xml.includes("</activity>"))throw Error("MainActivity missing");
+ xml=xml.replace("</activity>",`<intent-filter>
+ <action android:name="android.intent.action.VIEW"/>
+ <category android:name="android.intent.category.DEFAULT"/>
+ <category android:name="android.intent.category.BROWSABLE"/>
+ <data android:scheme="wssobservatory" android:host="sky"/>
+ </intent-filter></activity>`);
+}
 await writeFile(mf,xml);
 run(process.execPath,[cap,"sync","android"],workspace);
 console.log("[WSS Android] Project:",android);

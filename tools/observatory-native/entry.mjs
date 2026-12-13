@@ -3,6 +3,17 @@ import {App} from "@capacitor/app";
 import {Geolocation} from "@capacitor/geolocation";
 const platform=Capacitor.getPlatform();
 if(Capacitor.isNativePlatform()){
+ const launch=({url}={})=>{
+  if(!url)return;
+  try{
+   const u=new URL(url),id=u.searchParams.get("target");
+   if(u.protocol!=="wssobservatory:"||u.host!=="sky"||!id||!/^[a-z0-9-]{1,160}$/.test(id))return;
+   history.replaceState(null,"","?target="+encodeURIComponent(id));
+   window.dispatchEvent(new Event("wss-open-sky"));
+  }catch{}
+ };
+ void App.addListener("appUrlOpen",launch);
+ void App.getLaunchUrl().then(launch).catch(()=>{});
  const aim=registerPlugin("SkyAim");
  globalThis.wssNative={
   async watchSky(loc,callback){

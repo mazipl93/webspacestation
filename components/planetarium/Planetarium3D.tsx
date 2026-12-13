@@ -123,17 +123,21 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      setAiming(false);
      setAimNote("Brak odczytu kompasu. Przesuwaj mapę palcem.");
    };
-   const timer=window.setTimeout(fail,4000);
+   let weakSince=0;
+   let timer=window.setTimeout(fail,4000);
    const remove=platform.onActiveChange(active=>{if(!active)stopAim()});
    if(!bridge?.watchSky)fail();
    else bridge.watchSky(loc,({az,alt,weak})=>{
      if(closed||!Number.isFinite(az)||!Number.isFinite(alt))return;
      window.clearTimeout(timer);
+     timer=window.setTimeout(fail,5000);
      lastAz.current=az;
      targetAz=az+bias;
      targetAlt=alt;
      if(!frame)frame=platform.requestFrame(sample);
-     setAimNote(weak?"Słaby sygnał. Zakreśl telefonem ósemkę.":"");
+     const now=performance.now();
+     weakSince=weak?(weakSince||now):0;
+     setAimNote(weak&&now-weakSince>2000?(now-weakSince<8500?"Odsuń telefon od magnesów i metalu":"Kierunek przybliżony"):"");
    }).then(fn=>{if(closed)fn();else release=fn}).catch(fail);
    return ()=>{closed=true;platform.cancelFrame(frame);window.clearTimeout(timer);remove();release?.()};
  },[aiming,platform,loc,bias]);
@@ -168,7 +172,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
   let live=true;
   if(baseLibrary)void allowed().then(ok=>{
    if(!live)return;
-   const merged=ok?mergeLibrary(baseLibrary,catalogue):baseLibrary;
+   const merged=mergeLibrary(baseLibrary,ok?catalogue:{fixed:[],limited:false,solarLinks:{}});
    scene.current?.setOpticalLibrary(merged);setOpticalFields(merged.fields);
   });
   return ()=>{live=false};
@@ -178,9 +182,14 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
   if(!sky||targetDone.current)return;
   const target=new URLSearchParams(location.search).get("target");
   if(!target){targetDone.current=true;return}
-  const item=sky.objects.find(o=>o.id===target);
+  const item=sky.objects.find(o=>o.id===target||o.id===target.replace(/^ngc-/,"ngc")||o.href?.endsWith("/"+target));
   if(item){targetDone.current=true;choose(item)}
- },[sky]);
+ },[sky,refresh]);
+ useEffect(()=>{
+  const wake=()=>{targetDone.current=false;request(x=>x+1)};
+  window.addEventListener("wss-open-sky",wake);
+  return ()=>window.removeEventListener("wss-open-sky",wake);
+ },[]);
  const pickedObject=useMemo(()=>pickedStar&&time!==null?starObject(pickedStar,new Date(time),loc,starMeta):undefined,[pickedStar,time,loc,starMeta]);
  const chosen=sky?.objects.find(p=>p.id===selected)??(pickedObject?.id===selected?pickedObject:undefined),disc=sky?.discs.find(p=>p.id===selected),satellite=sky?.satellites.find(p=>p.id===selected),day=time===null?"":dayInPoland(time);
  const favorite = favorites.some(item=>item.id===selected);
