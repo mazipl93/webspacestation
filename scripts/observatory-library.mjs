@@ -9,7 +9,7 @@ const compact=process.argv.includes("--compact");
 if(compact)await buildSkyBand(root);
 const source=JSON.parse(await readFile("data/planetarium/optical-fields.json","utf8"));
 const sha=v=>createHash("sha256").update(v).digest("hex");
-const fields=[],problems=[],keys=new Set(["CREDITS.txt","openngc.json","stars-hyg-v41.json","stars-hyg-v41-faint.json","stars-hyg-v41-deep.json"]);
+const fields=[],problems=[],keys=new Set(["CREDITS.txt","CONSTELLATIONS-LICENSE.txt","openngc.json","stars-hyg-v41.json","stars-hyg-v41-faint.json","stars-hyg-v41-deep.json"]);
 const json=async key=>JSON.parse(await readFile(path.join(root,key),"utf8"));
 const file=async key=>{const s=await stat(path.join(root,key));if(!s.isFile()||!s.size)throw Error("Missing or empty "+key);return s};
 const atomic=async (key,data)=>{const f=path.join(root,key);await mkdir(path.dirname(f),{recursive:true});await writeFile(f+".tmp",JSON.stringify(data,null,2)+"\n");await rename(f+".tmp",f)};
@@ -81,6 +81,19 @@ if(process.argv.includes("--compact"))for(const f of fields)f.tiled=false;
 fields.sort((a,b)=>a.id.localeCompare(b.id,"en"));const library={schema:1,revision:sha(JSON.stringify(fields)),fields};
 await atomic("optical/library.json",library);keys.add("optical/library.json");
 if(process.argv.includes("--compact")){for(const key of keys)if(key.startsWith("optical/")&&(key.includes("/tiles/")||key.endsWith("/4096.webp")||key.endsWith("/2048.webp")))keys.delete(key)}
+// Survey photographs remain separate from the WCS-calibrated rendering library.
+try{
+ const manifest=await json("survey/manifest.json");
+ if(manifest.schema!==1||manifest.layer!=="ls-dr10"||manifest.credit!=="Legacy Surveys / D. Lang (Perimeter Institute)"||manifest.license!=="CC BY 4.0"||!Array.isArray(manifest.images)||manifest.images.length!==manifest.count||manifest.count>300||manifest.count<1)throw Error("Invalid survey manifest");
+ const seen=new Set(),digests=new Set();
+ for(const entry of manifest.images){
+  if(!/^ngc[1-9]\d{0,3}$/.test(entry.id)||seen.has(entry.id)||digests.has(entry.sha256)||! /^[a-f0-9]{64}$/.test(entry.sha256)||!Number.isSafeInteger(entry.bytes)||entry.bytes<=2000||entry.bytes>500000)throw Error("Invalid survey image");
+  const key="survey/"+entry.id+".jpg",bytes=await readFile(path.join(root,key));
+  if(bytes.length!==entry.bytes||sha(bytes)!==entry.sha256||bytes[0]!==255||bytes[1]!==216)throw Error("Survey integrity "+key);
+  keys.add(key);seen.add(entry.id);digests.add(entry.sha256);
+ }
+ keys.add("survey/manifest.json");
+}catch(e){if(strict)problems.push("Survey photos: "+e.message)}
 const files=[];
 for(const key of [...keys].sort()){try{const s=await file(key);const h=createHash("sha256");for await(const chunk of createReadStream(path.join(root,key)))h.update(chunk);files.push({key,bytes:s.size,sha256:h.digest("hex")})}catch(e){problems.push(key+": "+e.message)}}
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
