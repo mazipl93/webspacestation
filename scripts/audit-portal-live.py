@@ -54,7 +54,8 @@ def sitemap(path,minimum=1):
     locs=[e.text for e in root.findall(".//{*}loc")]
     assert len(locs)>=minimum,(path,len(locs))
     assert len(set(locs))==len(locs),"duplicate URLs"
-    assert all(x and x.startswith(BASE+"/") and "/test-produkcji" not in x for x in locs),"invalid URLs"
+    invalid=[x for x in locs if not x or not (x==BASE or x.startswith(BASE+"/")) or "/test-produkcji" in x]
+    assert not invalid,("invalid URLs",invalid[:10])
     print(path,len(locs),"URLs",flush=True)
     return locs
 def sitemaps():
