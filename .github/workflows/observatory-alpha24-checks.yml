@@ -18,6 +18,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --no-audit --no-fund
+      - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+      - run: node scripts/prepare-star-pages.mjs
       - run: npm run type-check
       - run: npm run test:observatory-all
       - run: node --import tsx --test lib/astronomy/observer-time.test.ts
