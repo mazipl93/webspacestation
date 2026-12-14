@@ -1,0 +1,22 @@
+name: Observatory ALPHA.24 candidate checks
+on:
+  push:
+    branches: [experiment/observatory-alpha24]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: observatory-alpha24-candidate
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run type-check
+      - run: npm run test:observatory-all
