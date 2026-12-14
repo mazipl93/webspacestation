@@ -35,6 +35,19 @@ for(const f of source){
 }
 for(const dir of ["sky","textures"]){try{for(const entry of await readdir(path.join(root,dir),{withFileTypes:true}))if(!(compact&&entry.name==="nasa-milkyway-8k.webp")&&entry.name!=="milkyway-natural-v2.webp"&&entry.isFile()&&/\.(webp|jpg|jpeg|png)$/i.test(entry.name))keys.add(dir+"/"+entry.name)}catch(e){problems.push(dir+": "+e.message)}}
 try{const m=await json("stars/index.json");if(![1,2].includes(m.schema)||! /^[a-f0-9]{64}$/.test(m.revision)||!Array.isArray(m.pages)||!m.pages.length)throw Error("Invalid star manifest");const pages=[];let count=0;for(const p of m.pages){if(!Number.isInteger(p.band)||p.band<0||p.band>17||!Number.isInteger(p.sector)||p.sector<0||p.sector>35||!Number.isInteger(p.part)||p.part<0||!Number.isInteger(p.count)||p.count<1||p.count>2048||! /^[a-f0-9]{64}$/.test(p.sha256))throw Error("Invalid star page");if(m.schema===2&&!["i32le-v1","json"].includes(p.encoding))throw Error("Invalid page encoding");const binary=m.schema===2&&p.encoding==="i32le-v1",key="stars/"+m.revision+"/"+p.band+"-"+p.sector+"-"+p.part+(binary?".bin":".json");const data=await readFile(path.join(root,key));if((binary&&data.length!==p.count*16)||sha(data)!==p.sha256)throw Error("Star page digest "+key);pages.push(key);count+=p.count}if(count!==m.count||new Set(pages).size!==pages.length)throw Error("Invalid star totals");keys.add("stars/index.json");for(const key of pages)keys.add(key)}catch(e){if(strict)problems.push("Star streaming: "+e.message)}
+// The immutable offline location catalogue is included in both full and compact releases.
+try{
+ const manifest=await json("locations/manifest.json");
+ if(manifest.schema!==1||!Number.isInteger(manifest.count)||manifest.count<100000||!Array.isArray(manifest.shards)||manifest.shards.length<100)throw Error("Invalid location manifest");
+ const seen=new Set();
+ for(const entry of manifest.shards){
+  if(!/^[a-f0-9]{2}\.json$/.test(entry.key)||seen.has(entry.key)||! /^[a-f0-9]{64}$/.test(entry.sha256)||!Number.isInteger(entry.bytes)||entry.bytes<1||entry.bytes>2000000)throw Error("Invalid location shard");
+  const key="locations/"+entry.key,bytes=await readFile(path.join(root,key));
+  if(bytes.length!==entry.bytes||sha(bytes)!==entry.sha256)throw Error("Location shard integrity "+key);
+  keys.add(key);seen.add(entry.key);
+ }
+ keys.add("locations/manifest.json");keys.add("locations/CREDITS.txt");
+}catch(e){problems.push("Offline locations: "+e.message)}
 for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
 for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
