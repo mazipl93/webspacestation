@@ -739,3 +739,12 @@
 @media(max-width:480px){.locationPanel header,.locationBody{padding-inline:12px}.app .statusPlace{font-size:13px;max-width:min(68vw,300px)}.app .status>span{font-size:11px}}
 
 .locationOverlay{grid-template-rows:minmax(0,1fr)}
+
+.userTargetForm{display:grid;gap:12px;min-width:0}
+.userTargetForm textarea,.userTargetForm select{width:100%;min-width:0;box-sizing:border-box;padding:10px;background:#09131f;color:#e8eef5;border:1px solid #8aa6c355;border-radius:6px;font-size:16px}
+.userTargetActions{display:flex;flex-wrap:wrap;gap:6px}
+.userTargetActions button,.userTargetForm>button:not(.locationPrimary){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #8aa6c355;border-radius:6px}
+.userTargetActions button{flex:1}
+.userTargetRow{display:grid;gap:8px;background:#18293a;padding:10px;border-radius:6px}
+.userTargetRow>button{display:grid;text-align:left;gap:6px;min-height:44px}
+.userTargetRow strong,.userTargetRow small{overflow-wrap:anywhere}

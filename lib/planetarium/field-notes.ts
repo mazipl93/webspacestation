@@ -31,6 +31,7 @@ const notes:Record<string,string>={
 };
 const kinds:Record<string,string>={s:"Galaktyka spiralna",e:"Galaktyka",i:"Galaktyka nieregularna",gc:"Gromada kulista",oc:"Gromada otwarta",pn:"Mgławica planetarna",sfr:"Obszar powstawania gwiazd",snr:"Pozostałość po supernowej",rn:"Mgławica refleksyjna"};
 export function fieldNote(o:SkyObject,meta?:StarMetadata){
+ if(/^user-[a-f0-9]{32}$/.test(o.id))return o.note||"Własny punkt obserwacji (ICRS/J2000).";
  const key=o.messier?"m"+o.messier:o.id;
  // Published editorial notes take precedence over a local fallback, including edits to an existing ID.
  const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
