@@ -10,7 +10,7 @@ jobs:
   public-http:
     if: github.repository == 'mazipl93/webspacestation' && github.ref == 'refs/heads/audit/portal-production-20261214'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
