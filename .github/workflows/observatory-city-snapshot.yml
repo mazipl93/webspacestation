@@ -1,0 +1,34 @@
+name: Prepare offline GeoNames snapshot for ALPHA.24
+on:
+  push:
+    branches: [data/observatory-alpha24-locations]
+    paths: [.github/workflows/observatory-city-snapshot.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/data/observatory-alpha24-locations'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch authoritative public data only
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --max-filesize 50000000 'https://download.geonames.org/export/dump/cities1000.zip' -o "$RUNNER_TEMP/cities1000.zip"
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 90 --max-filesize 5000000 'https://download.geonames.org/export/dump/admin1CodesASCII.txt' -o "$RUNNER_TEMP/admin1CodesASCII.txt"
+      - name: Generate and validate immutable local dataset
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare-observer-cities.py "$RUNNER_TEMP/cities1000.zip" "$RUNNER_TEMP/admin1CodesASCII.txt" public/planetarium/locations
+          git add -f public/planetarium/locations
+          git diff --cached --stat
+      - name: Save only generated public data to isolated data branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/data/observatory-alpha24-locations'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git diff --cached --name-only | grep -v '^public/planetarium/locations/' || true)"
+          git -c user.name='WSS data snapshot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Snapshot validated GeoNames cities1000 data (CC BY 4.0) [skip ci]'
+          git push origin HEAD:refs/heads/data/observatory-alpha24-locations
