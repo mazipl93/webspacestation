@@ -691,3 +691,6 @@
 .app[data-standalone=true] .detail .navActions .targetTools button{flex:1 1 100px;min-width:0;white-space:normal}
 .app[data-standalone=true] .detail .navActions .targetTools button svg{flex-shrink:0}
 .app[data-standalone=true] .detail .navActions .targetTools button:has(img){display:flex;flex:0 0 45px}
+
+.app[data-standalone=true] .detail .navActions .atlasUnavailable{flex:1 1 100%;padding:8px 0;color:var(--muted);font-size:13px;line-height:1.4}
+@media(pointer:fine){.app[data-standalone=true] .photoStrip{scroll-snap-type:none}}
