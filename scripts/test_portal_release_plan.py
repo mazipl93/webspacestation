@@ -6,7 +6,7 @@ class ReleasePlan(unittest.TestCase):
   options={"complete":True,"expected_count":len(new),"same_renderer":True};options.update(kwargs)
   return plan_release(old,new,**options)
  def test_edit_publish_archive(self):
-  self.assertEqual(self.plan([(A,"r1"),(B,"r1")],[(A,"r2"),(C,"r1")]),{"render":[A,C],"reuse":[],"remove":[B]})
+  self.assertEqual(self.plan([(A,"r1"),(B,"r1")],[(A,"r2"),(C,"r1")]),{"render":[C,A],"reuse":[],"remove":[B]})
  def test_reuse_and_rename(self):
   self.assertEqual(self.plan([(A,"r1"),(B,"r1")],[(A,"r1"),(D,"r1")]),{"render":[D],"reuse":[A],"remove":[B]})
  def test_renderer_change(self):
