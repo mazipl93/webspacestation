@@ -176,7 +176,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  useEffect(()=>{if(!notice)return;const id=setTimeout(()=>setNotice(""),4500);return ()=>clearTimeout(id)},[notice]);
  const lastRefresh=useRef(0),targetDone=useRef(false);
  useEffect(()=>{
-  try{issSwitch(localStorage.getItem("wss-iss")!=="0"||new URLSearchParams(location.search).get("target")==="iss");starSwitch(localStorage.getItem("wss-star")==="1")}catch{}
+  try{issSwitch(localStorage.getItem("wss-iss")!=="0"||new URLSearchParams(window.location.search).get("target")==="iss");starSwitch(localStorage.getItem("wss-star")==="1")}catch{}
  },[]);
  useEffect(()=>{
   let live=true;
@@ -225,7 +225,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  const orbital=selected==="iss"||!!selected?.startsWith("sat-");
  useEffect(()=>{
   if(!sky||targetDone.current)return;
-  const target=new URLSearchParams(location.search).get("target");
+  const target=new URLSearchParams(window.location.search).get("target");
   if(!target){targetDone.current=true;return}
   const item=sky.objects.find(o=>o.id===target||o.id===target.replace(/^ngc-/,"ngc")||o.href?.endsWith("/"+target));
   if(item){targetDone.current=true;choose(item)}
