@@ -2,6 +2,7 @@ import type {SkyObject} from "@/lib/astronomy/sky-types";
 import {STAR_BY_ID} from "./named-stars";
 import {MESSIER} from "./messier";
 import type {StarMetadata} from "./catalogue-star";
+import {englishNotes} from "./english-objects";
 
 // Editorial notes based on NASA Solar System Exploration and Hubble's Messier catalogue.
 // https://science.nasa.gov/solar-system/planets/
@@ -30,7 +31,8 @@ const notes:Record<string,string>={
  m13:"W Wielkiej Gromadzie Herkulesa najpierw dostrzeżesz jasne, zwarte centrum. Pojedyncze gwiazdy najłatwiej rozdzielić na obrzeżach."
 };
 const kinds:Record<string,string>={s:"Galaktyka spiralna",e:"Galaktyka",i:"Galaktyka nieregularna",gc:"Gromada kulista",oc:"Gromada otwarta",pn:"Mgławica planetarna",sfr:"Obszar powstawania gwiazd",snr:"Pozostałość po supernowej",rn:"Mgławica refleksyjna"};
-export function fieldNote(o:SkyObject,meta?:StarMetadata){
+export function fieldNote(o:SkyObject,meta?:StarMetadata,language:"pl"|"en"="pl"){
+ if(language==="en")return englishFieldNote(o,meta);
  if(/^user-[a-f0-9]{32}$/.test(o.id))return o.note||"Własny punkt obserwacji (ICRS/J2000).";
  const key=o.messier?"m"+o.messier:o.id;
  // Published editorial notes take precedence over a local fallback, including edits to an existing ID.
@@ -49,4 +51,21 @@ export function fieldNote(o:SkyObject,meta?:StarMetadata){
  const type=MESSIER.find(m=>m.n===o.messier)?.type;
  if(type&&kinds[type])return kinds[type]+(o.angularSize?" o rozmiarze kątowym "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Zacznij od małego powiększenia, a po odnalezieniu obiektu zwiększ je, żeby dostrzec drobne szczegóły.":"Do pierwszej obserwacji wybierz szerokie pole widzenia.");
  return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?o.note:"";
+}
+
+const englishKinds:Record<string,string>={s:"Spiral galaxy",e:"Galaxy",i:"Irregular galaxy",gc:"Globular cluster",oc:"Open cluster",pn:"Planetary nebula",sfr:"Star-forming region",snr:"Supernova remnant",rn:"Reflection nebula"};
+function englishFieldNote(o:SkyObject,meta?:StarMetadata){
+ if(/^user-[a-f0-9]{32}$/.test(o.id))return o.note||"Custom observing target (ICRS/J2000).";
+ const key=o.messier?"m"+o.messier:o.id;
+ // Published Atlas descriptions remain available in their original language.
+ // Do not pretend that unreviewed editorial translations have been published.
+ if(englishNotes[key])return englishNotes[key];
+ if(o.id.startsWith("sat-"))return "Earth-orbiting satellite. Visibility depends on position, illumination and observing conditions.";
+ if(o.kind==="star"){
+  const star=STAR_BY_ID.get(o.id),pc=star?.pc??meta?.distance,spec=star?.spectrum??meta?.spectrum;
+  return ["Star"+(star?.con?" · "+star.con:"")+(spec?" of spectral type "+spec:"")+".",pc&&pc>0&&pc<10000?"Its light takes about "+Math.round(pc*3.26156).toLocaleString("en-US")+" years to reach us.":""].filter(Boolean).join(" ");
+ }
+ const type=MESSIER.find(m=>m.n===o.messier)?.type;
+ if(type&&englishKinds[type])return englishKinds[type]+(o.angularSize?" with angular size "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Start at low magnification, then increase it to examine details.":"Use a wide field of view for your first observation.");
+ return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?"Original catalogue description: "+o.note:"";
 }
