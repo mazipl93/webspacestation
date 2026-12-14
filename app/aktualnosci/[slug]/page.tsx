@@ -33,6 +33,7 @@ import ArticleOpsLaunchWidget from "@/components/discover/ArticleOpsLaunchWidget
 import RelatedHubsWidget from "@/components/article/RelatedHubsWidget";
 import { getHomepageOpsData } from "@/lib/ops/get-ops-data";
 import { matchLaunchForArticle } from "@/lib/ops/launch-article-bridge";
+import { articleMayHaveLaunch, optionalArticleData } from "@/lib/article/optional-data";
 import type { OpsLaunch } from "@/lib/ops/types";
 import {
   ARTICLE_HERO_SHELL_WRAP,
@@ -43,9 +44,7 @@ import {
 import { ARTICLE_PAGE_MAIN_OFFSET_CLASS } from "@/lib/ui/article-hero-frame";
 import { cn } from "@/lib/cn";
 
-// DB-backed but cacheable: dynamic route with no generateStaticParams means no
-// DB access during `next build`; the page is rendered on first request, cached,
-// and revalidated every 5 min or on-demand via revalidateTag(articleTag(slug)).
+// Dynamic HTML; published database reads use the bounded public data cache.
 export const dynamic = "force-dynamic";
 const resolvePublicArticle = cache(resolveArticlePage);
 
@@ -430,19 +429,23 @@ export default async function ArticlePage({ params }: Props) {
   }
   const article = resolved.article;
 
-  const [all, ops] = await Promise.all([
-    getRelatedArticlePool(),
-    getHomepageOpsData(),
+  const [all, matchedLaunch] = await Promise.all([
+    optionalArticleData<NewsArticle[]>("related", () => getRelatedArticlePool(), []),
+    articleMayHaveLaunch(article.category)
+      ? optionalArticleData<OpsLaunch | null>("launch", async () => {
+          const ops = await getHomepageOpsData();
+          return matchLaunchForArticle({
+            id: article.id,
+            slug: article.slug,
+            title: article.title,
+            tags: article.tags,
+            categorySlug: article.category,
+            publishedAt: article.publishedAt,
+            launches: ops.launches,
+          });
+        }, null)
+      : Promise.resolve(null),
   ]);
-  const matchedLaunch = await matchLaunchForArticle({
-    id: article.id,
-    slug: article.slug,
-    title: article.title,
-    tags: article.tags,
-    categorySlug: article.category,
-    publishedAt: article.publishedAt,
-    launches: ops.launches,
-  });
   const atlasLink = atlasLinkForArticle(article.slug, article.tags);
   const readNextList = await getReadNextArticles(article, undefined, { pool: all });
   const weaveCandidates = await getWeaveInternalLinkCandidates(article, { pool: all });

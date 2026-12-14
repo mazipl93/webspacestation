@@ -1,0 +1,31 @@
+name: Portal stability candidate checks
+on:
+  push:
+    branches:
+      - fix/portal-stability-20261214
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      WSS_CF_STAGING: "1"
+      WSS_CF_PUBLIC_RESTRICTED: "1"
+      NEXT_PUBLIC_SITE_URL: https://webspacestation.pl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run type-check
+      - run: node --import tsx --test lib/article/optional-data.test.ts lib/ops/match-launch-articles.test.ts lib/cache/public-data-codec.test.ts
+      - run: npm run test:articles
+      - run: npm run build:cloudflare
+      - run: npm run check:cloudflare:bundle

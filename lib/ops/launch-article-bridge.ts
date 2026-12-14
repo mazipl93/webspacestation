@@ -12,6 +12,7 @@ import {
 } from "@/lib/ops/match-launch-articles";
 import type { LaunchWssArticleLink } from "@/lib/ops/launch-article-bridge.shared";
 import type { OpsLaunch } from "@/lib/ops/types";
+import { articleMayHaveLaunch } from "@/lib/article/optional-data";
 
 export type { LaunchWssArticleLink } from "@/lib/ops/launch-article-bridge.shared";
 export { linkForLaunch } from "@/lib/ops/launch-article-bridge.shared";
@@ -91,11 +92,7 @@ export async function matchLaunchForArticle(input: {
   launches: OpsLaunch[];
 }): Promise<OpsLaunch | null> {
   if (input.launches.length === 0) return null;
-  if (
-    input.categorySlug !== "misje" &&
-    input.categorySlug !== "iss" &&
-    input.categorySlug !== "technologie"
-  ) {
+  if (!articleMayHaveLaunch(input.categorySlug)) {
     return null;
   }
 

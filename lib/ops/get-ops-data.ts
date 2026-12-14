@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { publicData, workerContext } from "@/lib/cache/public-data";
 import { shouldFetchExternalOpsOnSsr } from "@/lib/ops/ops-ssr-mode";
 import { fetchCoreOpsSnapshot } from "@/lib/ops/fetch-core-snapshot";
 import { fetchGalleryOpsSnapshot } from "@/lib/ops/fetch-gallery-snapshot";
@@ -183,6 +184,13 @@ async function loadVideoFromStore(): Promise<OpsVideoPayload> {
 }
 
 function cachedCoreLoader() {
+  // The current Worker has a read-only Next incremental cache. Reuse the
+  // existing regional public-data cache for read-only snapshots, never refresh
+  // upstream feeds or persist data from this branch of the public read.
+  if (workerContext()?.ctx && !shouldFetchExternalOpsOnSsr()) {
+    return publicData<OpsCorePayload | null>(["ops-core-readonly-v1"], 120, readStoredCore)
+      .then(stored => stored ?? buildEmptyCoreSnapshot());
+  }
   if (process.env.NODE_ENV === "development") {
     return loadCoreFromStore();
   }
