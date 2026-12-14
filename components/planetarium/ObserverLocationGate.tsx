@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState,type ReactNode} from "react";
-import {loadObserverLocations,storeObserverLocations,observerDeviceZone,parseObserverLocation,type ObserverLocation,type ObserverLocations} from "@/lib/planetarium/observer-location";
+import {loadObserverLocations,storeObserverLocations,observerDeviceZone,parseObserverLocation,validCoordinates,type ObserverLocation,type ObserverLocations} from "@/lib/planetarium/observer-location";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
 import LocationPicker,{readDevicePosition} from "./LocationPicker";
 import s from "./Planetarium3D.module.css";
@@ -31,6 +31,7 @@ export default function ObserverLocationGate({assetUrl,children}:{assetUrl:(key:
    try{
     const fix=await readDevicePosition(false);
     if(!live||token!==selectionToken.current)return;
+    if(!validCoordinates(fix.lat,fix.lon))throw Error("Invalid GPS fix");
     const zone=deviceZone?observerDeviceZone():null;
     setState(old=>{
      if(old?.selected?.mode!=="gps"||!old.selected.auto||token!==selectionToken.current)return old;

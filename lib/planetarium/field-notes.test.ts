@@ -20,3 +20,10 @@ test("Offline Atlas fallback and named HYG targets have usable coordinates and d
  assert.ok(planetariumPath(stars[0].id,"2026-12-13",loc,c).length>2);
  assert.equal(sky.objects.find(o=>o.id==="merkury")?.href,"/atlas/planety/merkury");
 });
+
+test("published descriptions replace fallbacks even when the object ID is unchanged",()=>{
+ const object={id:"m31",name:"Andromeda",kind:"deep" as const,equipment:"binoculars" as const,alt:0,az:0,messier:31,href:"/atlas/galaktyki/m31"};
+ assert.equal(fieldNote({...object,note:"Pierwszy zweryfikowany opis."}),"Pierwszy zweryfikowany opis.");
+ assert.equal(fieldNote({...object,note:"Nowa treść po aktualizacji katalogu."}),"Nowa treść po aktualizacji katalogu.");
+ assert.notEqual(fieldNote({...object,href:undefined,note:"Wewnętrzny tekst techniczny"}),"Wewnętrzny tekst techniczny");
+});

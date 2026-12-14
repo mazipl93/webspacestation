@@ -38,8 +38,8 @@ export default function LocationPicker(p:Props){
  const [auto,setAuto]=useState(false),[useDeviceZone,setUseDeviceZone]=useState(false);
  const mounted=useRef(false),request=useRef(0);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current++}},[]);
- const title=useRef<HTMLHeadingElement>(null);
- useEffect(()=>{title.current?.focus()},[]);
+ const title=useRef<HTMLHeadingElement>(null),panel=useRef<HTMLElement>(null);
+ useEffect(()=>{const previous=document.activeElement;title.current?.focus();return()=>{if(previous instanceof HTMLElement&&previous.isConnected)requestAnimationFrame(()=>previous.focus())}},[]);
  const zones=useMemo(()=>{
   try{return [...new Set(["UTC",observerDeviceZone(),...Intl.supportedValuesOf("timeZone")].filter((z):z is string=>!!z))]}
   catch{return ["UTC",observerDeviceZone()].filter((z):z is string=>!!z)}
@@ -79,7 +79,15 @@ export default function LocationPicker(p:Props){
   <input list="wss-observer-zones" value={zone} placeholder="np. Europe/Warsaw" onChange={e=>{setZone(e.target.value);setUseDeviceZone(false)}} autoComplete="off"/>
   <datalist id="wss-observer-zones">{zones.map(z=><option key={z} value={z}/>)}</datalist>
  </label>;
- return <div className={s.locationOverlay}><section className={s.locationPanel} role="dialog" aria-modal="true" aria-labelledby="wss-location-title" onKeyDown={e=>{if(e.key==="Escape"&&p.close){e.stopPropagation();p.close()}}}>
+ return <div className={s.locationOverlay}><section ref={panel} className={s.locationPanel} role="dialog" aria-modal="true" aria-labelledby="wss-location-title" onKeyDown={e=>{
+  if(e.key==="Escape"&&p.close){e.stopPropagation();p.close();return}
+  if(e.key!=="Tab"||!panel.current)return;
+  const items=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href],select:not([disabled])")).filter(x=>x.offsetParent!==null);
+  const first=items[0],last=items.at(-1);
+  if(!first||!last){e.preventDefault();return}
+  if(e.shiftKey&&(document.activeElement===first||document.activeElement===title.current)){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }}>
   <header><MapPin size={24}/><div><small>WSS / OBSERVATORY</small><h2 id="wss-location-title" ref={title} tabIndex={-1}>Miejsce obserwacji</h2></div>{p.close&&<button type="button" aria-label="Zamknij wybór lokalizacji" onClick={p.close}><X size={24}/></button>}</header>
   <div className={s.locationBody}>
    {!p.selected?<p>Wybierz miejsce, z którego chcesz obserwować niebo. Nie ustawiamy żadnego miasta bez Twojej decyzji.</p>:<div className={s.locationCurrent}><div><strong>{locationLabel(p.selected)}</strong><small>{p.selected.lat.toFixed(4)}°, {p.selected.lon.toFixed(4)}° · {p.selected.zone}{p.selected.mode==="gps"&&p.selected.auto?" · automatyczna":""}</small></div>{p.selected.mode!=="gps"&&<button type="button" onClick={()=>p.favorite(p.selected!)} aria-pressed={p.favorites.some(f=>f.id===p.selected!.id)} aria-label="Zapisz lub usuń lokalizację z ulubionych"><Star size={21}/></button>}</div>}

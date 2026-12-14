@@ -7,9 +7,9 @@ import type {StarMetadata} from "./catalogue-star";
 // https://science.nasa.gov/solar-system/planets/
 // https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/
 const notes:Record<string,string>={
- "hip-71683":"Rigil Kentaurus to jaśniejsza gwiazda pary Alfa Centauri AB. Przypomina Słońce typem widmowym. Z Polski nigdy nie wschodzi.",
- "hip-71681":"Toliman to chłodniejszy, pomarańczowy składnik pary Alfa Centauri AB. Obie gwiazdy obiegają wspólny środek masy. Mapa pokazuje ich pozycje katalogowe J2000.",
- "hyg-70666":"Najbliższa Słońcu gwiazda leży około 4,25 roku świetlnego od nas. Ten czerwony karzeł jest zbyt słaby dla gołego oka. Z Polski pozostaje pod horyzontem. Pozycja J2000 bez ruchu własnego.",
+ "hip-71683":"Rigil Kentaurus to jaśniejsza gwiazda pary Alfa Centauri AB. Przypomina Słońce typem widmowym.",
+ "hip-71681":"Toliman to chłodniejszy, pomarańczowy składnik pary Alfa Centauri AB. Obie gwiazdy obiegają wspólny środek masy.",
+ "hyg-70666":"Najbliższa Słońcu gwiazda leży około 4,25 roku świetlnego od nas. Ten czerwony karzeł jest zbyt słaby dla gołego oka. Jej jasność jest zbyt mała, aby zobaczyć ją bez przyrządów optycznych.",
  io:"Wulkany Io czerpią energię z rozciągania i ściskania wnętrza księżyca przez siły pływowe Jowisza.",
  europa:"Pod popękaną skorupą lodu Europy prawdopodobnie kryje się słony ocean. Na powierzchni widać długie, przecinające się pasma.",
  ganimedes:"Największy księżyc Układu Słonecznego ma większą średnicę niż Merkury i wytwarza własne pole magnetyczne.",
@@ -32,15 +32,20 @@ const notes:Record<string,string>={
 const kinds:Record<string,string>={s:"Galaktyka spiralna",e:"Galaktyka",i:"Galaktyka nieregularna",gc:"Gromada kulista",oc:"Gromada otwarta",pn:"Mgławica planetarna",sfr:"Obszar powstawania gwiazd",snr:"Pozostałość po supernowej",rn:"Mgławica refleksyjna"};
 export function fieldNote(o:SkyObject,meta?:StarMetadata){
  const key=o.messier?"m"+o.messier:o.id;
- if(notes[key])return notes[key];
+ // Published editorial notes take precedence over a local fallback, including edits to an existing ID.
+ const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
+ if(published)return published;
+ if(notes[key])return notes[key]+(o.kind==="star"&&o.constellation&&!notes[key].includes(o.constellation)?" Gwiazdozbiór: "+o.constellation+".":"");
+ if(o.id==="iss")return "Międzynarodowa Stacja Kosmiczna to załogowe laboratorium na orbicie Ziemi. Podczas oświetlonego przelotu może być widoczna jako jasny punkt.";
+ if(o.id.startsWith("sat-"))return "Satelita na orbicie okołoziemskiej. Jego widoczność zależy od położenia, oświetlenia i warunków obserwacji.";
  if(o.kind==="star"){
   const star=STAR_BY_ID.get(o.id),pc=star?.pc??meta?.distance,spec=star?.spectrum??meta?.spectrum;
   const place=star?.con||o.constellation;
   return ["Gwiazda"+(place?" · "+place:"")+(spec?" o typie widmowym "+spec:"")+".",
    pc&&pc>0&&pc<10000?"Światło tej gwiazdy dociera do nas po około "+Math.round(pc*3.26156).toLocaleString("pl-PL")+" latach.":"",
-   o.note].filter(Boolean).join(" ");
+   ].filter(Boolean).join(" ");
  }
  const type=MESSIER.find(m=>m.n===o.messier)?.type;
  if(type&&kinds[type])return kinds[type]+(o.angularSize?" o rozmiarze kątowym "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Zacznij od małego powiększenia, a po odnalezieniu obiektu zwiększ je, żeby dostrzec drobne szczegóły.":"Do pierwszej obserwacji wybierz szerokie pole widzenia.");
- return o.note||"";
+ return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?o.note:"";
 }
