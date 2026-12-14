@@ -37,3 +37,11 @@ test("private targets are part of the computed sky and never replace the remote 
   assert.ok(planetariumPath(target.id,"2026-12-14",loc,c,"UTC").length>90);
  }
 });
+
+test("user can create their own target at M31 without replacing the public object",()=>{
+ const custom={...target,name:"M31",ra:10.6847,dec:41.2688};
+ const result=planetariumAt(new Date("2026-12-14T20:00:00Z"),{lat:54,lon:18},withUserTargets(EMPTY_CATALOGUE,[custom]));
+ assert.equal(result.objects.filter(o=>o.id===custom.id).length,1);
+ assert.equal(result.objects.find(o=>o.id===custom.id)?.messier,undefined);
+ assert.ok(result.objects.some(o=>o.messier===31&&o.id!==custom.id));
+});
