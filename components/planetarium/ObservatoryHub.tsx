@@ -4,6 +4,7 @@ import {useEffect,useState} from "react";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
 import {photoLimit,setPhotoLimit,allowed,preview as platePreview,clearPhotos,photoBytes,networkMode,photo,type Mode} from "@/lib/planetarium/sky-network";
 import type {OpticalField} from "@/lib/planetarium/optical-geometry";
+import {surveyCardForObject,surveyImageKey,SURVEY_CREDIT,type SurveyCard} from "@/lib/planetarium/survey-cards";
 import type {SkyObject} from "@/lib/astronomy/sky-types";
 import s from "./Planetarium3D.module.css";
 
@@ -35,8 +36,8 @@ export function LargePhoto({id,preview,name}:{id:string;preview:string;name:stri
  },[id]);
  return <><SkyPreview src={src} alt={name}/>{status&&<small>{status}</small>}</>;
 }
-type Props={zone:string;time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
-export function ObservatoryHub({zone,time,loc,catalogue,fields,objects,choose,close,iss,star,toggle,sync,status}:Props){
+type Props={zone:string;time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];surveyCards:readonly SurveyCard[];assetUrl:(key:string)=>string;objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
+export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,assetUrl,objects,choose,close,iss,star,toggle,sync,status}:Props){
  const [limit,setLimit]=useState(photoLimit);
  const [tab,select]=useState(0),[above,filter]=useState(false),[bytes,size]=useState(0),[mode,change]=useState(networkMode);
  useEffect(()=>{if(tab===2)void photoBytes().then(size).catch(()=>{})},[tab]);
@@ -44,14 +45,16 @@ export function ObservatoryHub({zone,time,loc,catalogue,fields,objects,choose,cl
   const obj=objects.find(o=>o.id===field.id||"m"+o.messier===field.id);
   return obj&&(!above||obj.alt>=0)?[{field,obj}]:[];
  });
+ const surveyMap=new Map(surveyCards.map(c=>[c.id,c]));
+ const surveyList=objects.flatMap(obj=>{const card=surveyCardForObject(obj,surveyMap);return card&&(!above||obj.alt>=0)?[{card,obj}]:[]});
  const sats=objects.filter(o=>o.id==="iss"||o.id.startsWith("sat-"));
  return <section className={s.hub} aria-label="Odkrywaj">
  <header><small>WSS / OBSERVATORY</small><button onClick={close} aria-label="Zamknij galerię">×</button></header>
  <nav>{["Fotografie","Satelity","Dane","Tej nocy"].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</nav>
  <div key={tab} className={s.hubPage}>
- {tab===3?<Tonight zone={zone} time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
+ {tab===3?<Tonight zone={zone} time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length+surveyList.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
  <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
- <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
+ <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong><small>{field.credit}</small></button>)}{surveyList.map(({card,obj})=><button key={"survey-"+card.id} onClick={()=>choose(obj)}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><small>{card.name} · {obj.alt.toFixed(1)}°</small><strong>DESI DR10</strong><small>{SURVEY_CREDIT}</small></button>)}</div></>:tab===1?<>
  <label>Stacja ISS<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
  <label>Starlink · do 24 obiektów<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.</p>
