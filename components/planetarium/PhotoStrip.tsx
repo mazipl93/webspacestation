@@ -1,9 +1,11 @@
 "use client";
+import {useObservatoryLocale} from "./ObservatoryLocale";
 import {useEffect,useRef,type PointerEvent,type ReactNode} from "react";
 import s from "./Planetarium3D.module.css";
 
 /** Keep native touch scrolling and button activation; add horizontal mouse panning. */
 export default function PhotoStrip({children}:{children:ReactNode}){
+ const {language,t}=useObservatoryLocale();
  const ref=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:number;x:number;left:number;active:boolean}|null>(null);
  const suppress=useRef(false);
@@ -38,7 +40,7 @@ export default function PhotoStrip({children}:{children:ReactNode}){
   delete e.currentTarget.dataset.dragging;
   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
  }
- return <div ref={ref} className={s.photoStrip} tabIndex={0} role="region" aria-label="Galeria zdjęć. Przewijaj w lewo i w prawo."
+ return <div ref={ref} className={s.photoStrip} tabIndex={0} role="region" aria-label={t("Galeria zdjęć. Przewijaj w lewo i w prawo.","Photo gallery. Scroll left or right.")}
  onPointerDown={down} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
  onPointerLeave={e=>{if(!drag.current?.active)finish(e)}}
  onDragStart={e=>e.preventDefault()}
