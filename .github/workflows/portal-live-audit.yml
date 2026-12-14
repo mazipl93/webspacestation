@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - audit/portal-production-20261214
+    paths:
+      - scripts/audit-portal-live.py
+      - .github/workflows/portal-live-audit.yml
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,0 +1,20 @@
+name: Portal targeted incident probe
+on:
+  push:
+    branches:
+      - audit/portal-production-20261214
+    paths:
+      - scripts/probe-portal-incident.py
+      - .github/workflows/portal-incident-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/probe-portal-incident.py
