@@ -1,0 +1,34 @@
+import type {SkyObject} from "@/lib/astronomy/sky-types";
+const solar:Record<string,string>={slonce:"Sun",ksiezyc:"Moon",merkury:"Mercury",wenus:"Venus",mars:"Mars",jowisz:"Jupiter",saturn:"Saturn",uran:"Uranus",neptun:"Neptune",ganimedes:"Ganymede",kallisto:"Callisto",io:"Io",europa:"Europa"};
+const common:Record<string,string>={m1:"Crab Nebula",m8:"Lagoon Nebula",m13:"Great Hercules Cluster",m15:"Pegasus Cluster",m16:"Eagle Nebula",m17:"Omega Nebula",m20:"Trifid Nebula",m27:"Dumbbell Nebula",m31:"Andromeda Galaxy",m33:"Triangulum Galaxy",m42:"Orion Nebula",m44:"Beehive Cluster",m45:"Pleiades",m51:"Whirlpool Galaxy",m57:"Ring Nebula",m63:"Sunflower Galaxy",m64:"Black Eye Galaxy",m76:"Little Dumbbell Nebula",m81:"Bode's Galaxy",m82:"Cigar Galaxy",m97:"Owl Nebula",m101:"Pinwheel Galaxy",m104:"Sombrero Galaxy"};
+export function englishObjectName(object:Pick<SkyObject,"id"|"name"|"messier">){
+ if(object.id.startsWith("user-"))return object.name;
+ if(solar[object.id])return solar[object.id];
+ const m=object.messier??(/^m\d+$/.test(object.id)?Number(object.id.slice(1)):undefined);
+ return m?common["m"+m]??"Messier "+m:object.name;
+}
+export function displayObjectName(object:Pick<SkyObject,"id"|"name"|"messier">,language:"pl"|"en"){return language==="en"?englishObjectName(object):object.name}
+export const englishNotes:Record<string,string>={
+ "hip-71683":"Rigil Kentaurus is the brighter star in the Alpha Centauri AB pair. Its spectral type resembles the Sun's.",
+ "hip-71681":"Toliman is the cooler, orange member of Alpha Centauri AB. Both stars orbit their common centre of mass.",
+ "hyg-70666":"The closest star to the Sun is about 4.25 light-years away. This red dwarf is too faint to see with the naked eye.",
+ io:"Io's volcanoes are powered by tidal heating as Jupiter's gravity repeatedly stretches and compresses its interior.",
+ europa:"A salty ocean likely lies beneath Europa's fractured icy crust, which is marked by long intersecting bands.",
+ ganimedes:"The largest moon in the Solar System is wider than Mercury and generates its own magnetic field.",
+ kallisto:"Callisto's ancient cratered surface includes the enormous multi-ring Valhalla impact basin.",
+ merkury:"The smallest planet stays close to the Sun in our sky. Look for it low above an unobstructed horizon after sunset or before sunrise.",
+ wenus:"Its clouds reflect much of the sunlight. A telescope reveals Venus's phases; its apparent disc is generally larger when the crescent is thinner.",
+ mars:"Iron oxides on Mars give it its rusty colour. Around opposition, look for the bright polar caps.",
+ jowisz:"Jupiter's four largest moons change their arrangement even within a single evening. Compare their positions a few hours apart.",
+ saturn:"Saturn's rings consist of countless ice particles and rocky fragments. Their apparent tilt changes as Saturn orbits the Sun.",
+ uran:"Uranus rotates almost on its side, producing exceptionally long polar days and nights.",
+ neptun:"The farthest planet moves slowly against the background stars. Compare its position over several nights.",
+ ksiezyc:"Look along the boundary between light and shadow, where the low Sun casts long shadows from mountains and crater walls.",
+ slonce:"Our nearest star provides Earth with light and heat. Direct viewing requires an appropriate certified solar filter designed for the equipment.",
+ m31:"Under a dark sky, Andromeda appears as an elongated smudge. Binoculars reveal its bright centre; the disc extends far beyond the visible glow.",
+ m42:"The Orion Nebula lies in Orion's sword. Try resolving the Trapezium stars, which illuminate the surrounding gas.",
+ m45:"The Pleiades span a large area of sky. Low magnification helps fit the entire cluster in view. Blue streaks in photographs are light scattered by dust.",
+ m57:"The Ring Nebula is a gaseous shell shed by an ageing star. Look for its darker centre through a telescope.",
+ m13:"The Great Hercules Cluster has a bright, compact centre. Individual stars are easiest to resolve around its edges.",
+ iss:"The International Space Station is a crewed laboratory in Earth orbit. When sunlit during a pass, it can appear as a bright point."
+};
