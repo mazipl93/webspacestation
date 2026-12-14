@@ -28,7 +28,7 @@ const start=b.indexOf("const getPublished = cache("),end=b.indexOf("\nexport asy
 if(start<0||end<0)throw Error("atlas loader changed");
 b=b.slice(0,start)+`const getPublished = cache(async (category:string,slug:string)=>{
  if(category!=="mglawice"||slug!=="wss-offline-fixture")return null;
- return {...ngc595Card,draft:{...ngc595Card.draft,slug,name:"WSS test Atlasu",summary:"WSS_OFFLINE_ATLAS_BODY — syntetyczna karta testowa.",body:"Rozdział testowy\\n\\nTreść wyłącznie do testu.",aliases:[],image:undefined},revision:{createdAt:"2026-01-02T00:00:00Z",measurements:[]}};
+ return {...ngc595Card,draft:{...ngc595Card.draft,slug,name:"WSS test Atlasu",summary:"WSS_OFFLINE_ATLAS_BODY — syntetyczna karta testowa.",body:"Rozdział testowy\\n\\nTreść wyłącznie do testu.",aliases:[],image:null,measurements:[],sources:[],catalogueKey:null},revision:{createdAt:"2026-01-02T00:00:00Z",measurements:[]}};
 });
 `+b.slice(end);
 await writeFile(atlas,b);
