@@ -6,7 +6,8 @@ import {createHash} from "node:crypto";
 import {sharedUiOptions,copySharedUi} from "./observatory-shared-ui.mjs";
 import path from "node:path";
 const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace-cap9");
-const apk=process.argv.includes("--apk"),packOnly=process.argv.includes("--pack-only");
+const unsigned=process.argv.includes("--unsigned-apk"),apk=process.argv.includes("--apk")||unsigned,packOnly=process.argv.includes("--pack-only");
+if((unsigned&&process.argv.includes("--apk"))||(apk&&packOnly))throw Error("Choose exactly one build mode");
 if(Number(process.versions.node.split(".")[0])<(packOnly?22:24))throw Error(packOnly?"Node.js 22+ is required":"Capacitor 9 requires Node.js 24+");
 const exists=async p=>{try{await access(p);return true}catch{return false}};
 const win=process.platform==="win32",npm=win?"npm.cmd":"npm";
@@ -53,7 +54,7 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 16").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.23"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 17").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.24"');await writeFile(gradle,gradleText);
 const javaDir=path.join(android,"app/src/main/java/pl/webspacestation/observatory");
 await copyFile(path.join(template,"SkyAim.java"),path.join(javaDir,"SkyAim.java"));
 const activity=path.join(javaDir,"MainActivity.java");
@@ -93,5 +94,5 @@ if(!xml.includes('android:scheme="wssobservatory"')){
 await writeFile(mf,xml);
 run(process.execPath,[cap,"sync","android"],workspace);
 console.log("[WSS Android] Project:",android);
-if(apk){run(win?path.join(android,"gradlew.bat"):path.join(android,"gradlew"),["assembleDebug"],android);const file=path.join(android,"app/build/outputs/apk/debug/app-debug.apk");const info=await stat(file);const digest=createHash("sha256").update(await readFile(file)).digest("hex");console.log("[WSS Android] DEBUG APK:",file,"bytes:",info.size,"SHA256:",digest)}
+if(apk){run(win?path.join(android,"gradlew.bat"):path.join(android,"gradlew"),[unsigned?"assembleRelease":"assembleDebug"],android);const file=path.join(android,unsigned?"app/build/outputs/apk/release/app-release-unsigned.apk":"app/build/outputs/apk/debug/app-debug.apk");const info=await stat(file);const digest=createHash("sha256").update(await readFile(file)).digest("hex");console.log(unsigned?"[WSS Android] UNSIGNED candidate (not a release):":"[WSS Android] DEBUG APK (not a compatible update):",file,"bytes:",info.size,"SHA256:",digest)}
 else console.log("Prepared native project. Use npm run observatory:android:apk with Android SDK 37/JDK configured, or open the Android project in Android Studio.");
