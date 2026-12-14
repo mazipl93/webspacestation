@@ -3,7 +3,7 @@ export interface NativeObservatoryBridge{
  readonly platform:"android"|"ios";
  wifi?():Promise<boolean>;
  watchSky?(loc:{lat:number;lon:number},callback:(angle:{az:number;alt:number;weak:boolean})=>void):Promise<()=>void>;
- getLocation():Promise<{lat:number;lon:number}>;
+ getLocation(requestPermission?:boolean):Promise<{lat:number;lon:number}>;
  onActiveChange(callback:(active:boolean)=>void):Promise<()=>void>;
 }
 export function nativeBridge():NativeObservatoryBridge|undefined{return (globalThis as typeof globalThis&{wssNative?:NativeObservatoryBridge}).wssNative}

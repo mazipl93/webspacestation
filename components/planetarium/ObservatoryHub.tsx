@@ -35,8 +35,8 @@ export function LargePhoto({id,preview,name}:{id:string;preview:string;name:stri
  },[id]);
  return <><SkyPreview src={src} alt={name}/>{status&&<small>{status}</small>}</>;
 }
-type Props={time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
-export function ObservatoryHub({time,loc,catalogue,fields,objects,choose,close,iss,star,toggle,sync,status}:Props){
+type Props={zone:string;time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
+export function ObservatoryHub({zone,time,loc,catalogue,fields,objects,choose,close,iss,star,toggle,sync,status}:Props){
  const [limit,setLimit]=useState(photoLimit);
  const [tab,select]=useState(0),[above,filter]=useState(false),[bytes,size]=useState(0),[mode,change]=useState(networkMode);
  useEffect(()=>{if(tab===2)void photoBytes().then(size).catch(()=>{})},[tab]);
@@ -49,7 +49,7 @@ export function ObservatoryHub({time,loc,catalogue,fields,objects,choose,close,i
  <header><small>WSS / OBSERVATORY</small><button onClick={close} aria-label="Zamknij galerię">×</button></header>
  <nav>{["Fotografie","Satelity","Dane","Tej nocy"].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</nav>
  <div key={tab} className={s.hubPage}>
- {tab===3?<Tonight time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
+ {tab===3?<Tonight zone={zone} time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
  <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
  <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
  <label>Stacja ISS<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
