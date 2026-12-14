@@ -59,7 +59,7 @@ export function mergeUserTargets(current:UserTarget[],incoming:UserTarget[]){
  for(const p of incoming){
   const t=validateUserTarget(p);
   const old=all.get(t.id);
-  if(old&&JSON.stringify(old)!==JSON.stringify(t))throw Error("Konflikt identyfikatora. Import nie nadpisuje istniejących obiektów.");
+  if(old&&JSON.stringify(validateUserTarget(old))!==JSON.stringify(t))throw Error("Konflikt identyfikatora. Import nie nadpisuje istniejących obiektów.");
   all.set(t.id,t);
  }
  const result=[...all.values()];
