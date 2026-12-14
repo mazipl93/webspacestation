@@ -1,0 +1,42 @@
+name: Prepare verified Tycho-2 star supplement
+on:
+  push:
+    branches: [data/observatory-alpha24-stars]
+    paths: [.github/workflows/observatory-tycho2-snapshot.yml, scripts/prepare-tycho2-extension.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    if: github.ref == 'refs/heads/data/observatory-alpha24-stars'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch pinned public Tycho-2 and HYG sources
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tycho2"
+          base='https://raw.githubusercontent.com/lupinix/astrometry-tycho2/2525d286283d00893f2c5f25403dac3e8f5c51b6/cat'
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 60 "$base/COPYRIGHT" -o "$RUNNER_TEMP/tycho2/COPYRIGHT"
+          for n in $(seq -w 0 19); do
+            curl --silent --show-error --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 90 --max-filesize 12000000 "$base/tyc2.dat.$n.gz" -o "$RUNNER_TEMP/tycho2/tyc2.dat.$n.gz"
+          done
+          curl --silent --show-error --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 90 --max-filesize 50000000 'https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv' -o "$RUNNER_TEMP/hyg.csv"
+      - name: Reproduce HYG baseline and generate exact supplement
+        run: |
+          set -euo pipefail
+          WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+          python3 scripts/prepare-tycho2-extension.py "$RUNNER_TEMP/tycho2" "$RUNNER_TEMP/hyg.csv" public/planetarium public/planetarium/tycho2
+      - name: Commit only validated public star assets to isolated data branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/data/observatory-alpha24-stars'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -f public/planetarium/tycho2
+          test -z "$(git diff --cached --name-only | grep -v '^public/planetarium/tycho2/' || true)"
+          git -c user.name='WSS data snapshot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Snapshot verified Tycho-2 extension under BSD-2-Clause [skip ci]'
+          git push origin HEAD:refs/heads/data/observatory-alpha24-stars
