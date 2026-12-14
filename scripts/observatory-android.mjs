@@ -26,6 +26,7 @@ let current="";try{current=await readFile(packageFile,"utf8")}catch{}
 if(current!==desired)await writeFile(packageFile,desired);
 await copyFile(path.join(template,"capacitor.config.json"),path.join(workspace,"capacitor.config.json"));
 console.log("[WSS Android] Prepare verified local asset release");
+run(process.execPath,["scripts/prepare-star-pages.mjs"]);
 run(process.execPath,["scripts/observatory-library.mjs","--strict","--stage","--compact"]);
 const release=JSON.parse(await readFile(path.join(repo,"public/planetarium/release.json"),"utf8"));
 if(!/^v1-[a-f0-9]{24}$/.test(release.release))throw Error("Invalid release path");
