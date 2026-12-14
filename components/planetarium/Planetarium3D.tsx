@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type PointerEvent,type ReactNode} from
 import Link from "next/link";
 import WssLogoWordmark from "@/components/brand/WssLogoWordmark";
 import {objectFov,searchNgc,type NgcEntry} from "@/lib/planetarium/survey";
+import {parseSurveyCards,surveyCardForObject,surveyImageKey,withSurveyTargets,SURVEY_CREDIT,type SurveyCard} from "@/lib/planetarium/survey-cards";
 import {OPTICAL_FIELDS} from "@/lib/planetarium/optical-geometry";
 import {createBrowserPlatform,createCatalogueLoader,createObservatoryEngine,type ObservatoryEngine,type ObservatoryPlatform,type StarRow,type ScreenPoint,planetariumAt,planetariumPath} from "@/lib/planetarium/engine";
 import {readProfile,saveProfile,type Target} from "./observer-profile";
@@ -71,7 +72,10 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  const [userTargets,setUserTargets]=useState<UserTarget[]>([]),[userOpen,setUserOpen]=useState(false),[userStorageError,setUserStorageError]=useState("");
  const userLoaded=useRef(false);
  useEffect(()=>{try{setUserTargets(loadUserTargets(localStorage));userLoaded.current=true}catch{setUserStorageError("Nie udało się odczytać zapisanych obiektów. Dane nie zostały nadpisane.")}},[]);
- const catalogue=useMemo(()=>withUserTargets(remoteCatalogue,userTargets),[remoteCatalogue,userTargets]);
+ const [surveyCards,setSurveyCards]=useState<SurveyCard[]>([]);
+ useEffect(()=>{const ctl=new AbortController();void platform.fetch(assetUrl("survey/manifest.json"),{signal:ctl.signal}).then(r=>{if(!r.ok)throw Error("Survey catalogue unavailable");return r.json()}).then(data=>{if(!ctl.signal.aborted)setSurveyCards(parseSurveyCards(data))}).catch(()=>{});return()=>ctl.abort()},[platform,assetUrl]);
+ const surveyMap=useMemo(()=>new Map(surveyCards.map(c=>[c.id,c])),[surveyCards]);
+ const catalogue=useMemo(()=>withUserTargets(withSurveyTargets(remoteCatalogue,surveyCards),userTargets),[remoteCatalogue,userTargets,surveyCards]);
  const movingTargets=useMemo(()=>userTargets.filter(isMovingTarget),[userTargets]);
  const selectedMotion=movingTargets.find(t=>t.id===selected);
  function changeUserTargets(next:UserTarget[]){
@@ -285,12 +289,13 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
    ? opticalFields.find(field => field.id===chosen.id||field.id === "m" + chosen.messier)
    : undefined;
  const remotePhoto = chosen?.messier ? MESSIER_PHOTOS[chosen.messier] : undefined;
+ const surveyPhoto=chosen?surveyCardForObject(chosen,surveyMap):undefined;
  const selectedPhoto = localField ? {
    url: preview(localField.id),
    source: localField.source,
    credit: localField.credit,
    note: localField.name + " · CC BY 4.0."
- } : remotePhoto && (!standalone||networkMode()==="auto") && {
+ } : surveyPhoto ? {url:assetUrl(surveyImageKey(surveyPhoto)),source:surveyPhoto.source,credit:SURVEY_CREDIT,note:"DESI Legacy Imaging Surveys DR10 · fotografia przeglądowa, nie nakładka skalibrowana na niebie."} : remotePhoto && (!standalone||networkMode()==="auto") && {
    ...remotePhoto,
    source: "https://esahubble.org/images/" + remotePhoto.asset + "/",
    url: "https://cdn.esahubble.org/archives/images/screen/" + remotePhoto.asset + ".jpg"
@@ -523,16 +528,17 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
    })}
    {shelf==="favorites"&&!favorites.length&&<p>Otwórz kartę obiektu i dotknij zakładki, aby go tu zapisać.</p>}
    {shelf==="recent"&&(recent.length?<button type="button" onClick={()=>setRecent([])}>Wyczyść historię</button>:<p>Tu pojawią się ostatnio oglądane obiekty.</p>)}
- </> : <><p className={s.searchSuggestionTitle}>Na zdjęciach · {opticalFields.length}</p>
+ </> : <><p className={s.searchSuggestionTitle}>Na zdjęciach · {opticalFields.length+surveyCards.length}</p>
  <PhotoStrip>
    {[...opticalFields].sort((a,b)=>Number(["m101","m76","m13","m81"].includes(b.id))-Number(["m101","m76","m13","m81"].includes(a.id))).map(field => {
      const object = sky?.objects.find(item => item.id===field.id||item.messier && field.id === "m" + item.messier);
      if (!object) return null;
      return <button key={field.id} type="button" onClick={()=>choose(object)} aria-label={field.name}>
        <SkyPreview lazy src={preview(field.id)}/>
-       <span>{field.id.toUpperCase()}</span>
+       <span>{field.id.toUpperCase()}</span><small>{field.credit}</small>
      </button>;
    })}
+   {surveyCards.map(card=>{const object=sky?.objects.find(item=>surveyCardForObject(item,surveyMap)?.id===card.id);return object?<button key={"survey-"+card.id} type="button" onClick={()=>choose(object)} aria-label={card.name}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><span>{card.name}</span><small>{SURVEY_CREDIT}</small></button>:null})}
  </PhotoStrip>
  <p className={s.searchSuggestionTitle}>Popularne obiekty</p>{(sky?.objects??[]).filter(o=>[31,42,45,13,57].includes(o.messier??0)||["ksiezyc","jowisz","saturn","mars"].includes(o.id)).slice(0,9).map(o=><button type="button" key={o.id} onClick={()=>choose(o)}><strong>{o.name}</strong><small>{o.alt>=0?"Nad horyzontem":"Pod horyzontem"} · {angle(o.alt)}</small></button>)}<p>Wpisz nazwę, numer Messiera, NGC, IC, HIP, HD, HYG lub TYC.</p></>}</div>}{query.trim()&&<div className={s.results}>{lookup&&lookupObject&&<button type="button" onClick={()=>chooseCatalogue(lookup,true)}><strong>{query.toUpperCase()}</strong><small>{angle(lookupObject.alt)} · {lookupObject.alt>=0?"nad":"pod"} horyzontem · {lookup[2].toFixed(2)} mag</small></button>}{ngcMatches.map(r=><button type="button" key={r.id} onClick={()=>chooseNgc(r)}><strong>{r.id} {r.name}</strong><small>OpenNGC · {r.mag!=null?r.mag.toFixed(1)+" mag":"jasność niepodana"}</small></button>)}{matches.length?matches.map(p=><button type="button" key={p.id} onClick={()=>choose(p)}><strong>{p.name}</strong><small>{angle(p.alt)} · {p.alt>=0?"nad":"pod"} horyzontem</small></button>):!lookup&&!ngcMatches.length&&<p>{wantsNgc?ngcError?"Katalog NGC/IC niedostępny.":ngcRows===null?"Wczytywanie katalogu NGC/IC…":"Brak tego obiektu.":(parseCatalogueQuery(query)||parseTychoQuery(query))?lookupStatus==="pending"?"Szukam identyfikatora katalogowego…":lookupStatus==="error"?"Katalog identyfikatorów chwilowo niedostępny.":"Brak tego identyfikatora w katalogu widocznych gwiazd.":"Brak obiektu w katalogu. Spróbuj np. HIP 32349."}</p>}</div>}</div>{standalone?<button className={s.icon} type="button" onClick={toggleClean} aria-label="Czysty widok"><EyeOff size={20}/></button>:<button className={s.icon} type="button" onClick={()=>{setHelp(v=>!v);setAppearance(false)}} aria-label="Pomoc i źródła"><Info size={20}/></button>}</header>
  <div className={s.status}><button type="button" className={s.statusPlace} onClick={chooseLocation} aria-label="Zmień miejsce obserwacji" title={gpsIssue||location.zone}><MapPin size={16}/><span>{locationLabel(location)}</span><ChevronDown size={14}/></button><button className={s.statusPlace} type="button" onClick={openUserTargets} aria-label="Moje obiekty"><Plus size={16}/><span>Moje obiekty</span></button><span> {time===null?"Ładowanie":clockAt(time)} · {sky&&sky.sunAlt>=0?"Dzień":sky&&sky.sunAlt>-18?"Zmierzch":"Noc"}{gpsIssue?" · GPS nieodświeżony":""}</span></div>
@@ -599,7 +605,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  {standalone&&mobilePanel==="time"&&<ObservatoryTime zone={zone} time={time} speed={speed} onSpeed={setSpeed} onNow={()=>{setDateError("");setTime(Date.now());setSpeed(1)}} onLocal={setLocal} onInstant={setInstant} onShift={seconds=>changeTime(seconds/60)} onClose={openSky} error={dateError}/>}
  {!standalone&&<footer className={s.footer}>{milkyWay&&photoReady&&<div className={s.skyCredit}><a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">NASA SVS / ESA Gaia</a> · <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noreferrer">ESO/S. Brunier (CC BY 4.0, zapas)</a>{landReady&&ground&&terrain==="natural"&&<> · <a href="https://stellarium.org/landscapes-europe.html" target="_blank" rel="noreferrer">Ľ. Hambálek / CC BY-SA 4.0</a></>}</div>}<div className={s.hint}>{starCount?(starCount+streamCount).toLocaleString("pl-PL")+" gwiazd w katalogu"+(faintError||deepError?" (częściowy katalog)":faintRequested&&starCount===5070?" · Doczytywanie słabszych…":""):"Ładowanie katalogu"} · Przeciągnij, aby rozejrzeć się <span>· Kółko / gest szczypania: zoom</span></div><div className={s.clock}><label>Miejsce<button type="button" className={s.footerLocation} onClick={chooseLocation}>{locationLabel(location)}</button></label><label>Data<input type="date" min="1900-01-01" max="2100-12-31" value={day} onChange={e=>{if(time!==null)setLocal(e.target.value,clockAt(time))}}/></label><label>Godzina lokalna<input type="time" step="1" value={time===null?"":clockAt(time)} onChange={e=>setLocal(day,e.target.value)}/></label><div className={s.play}><button type="button" aria-label="Cofnij godzinę" onClick={()=>changeTime(-60)}><ChevronLeft size={18}/></button><button type="button" aria-label={speed?"Pauza":"Przyspiesz czas"} onClick={()=>setSpeed(v=>v?0:600)}>{speed?<Pause size={18}/>:<Play size={18}/>}</button><button type="button" aria-label="Przesuń o godzinę" onClick={()=>changeTime(60)}><ChevronRight size={18}/></button><button type="button" onClick={()=>{setSpeed(1);setTime(Date.now())}}>Teraz</button></div><label>Tempo<select aria-label="Tempo symulacji" value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={0}>Pauza</option><option value={1}>1×</option><option value={60}>60×</option><option value={600}>600×</option><option value={-600}>−600×</option></select></label></div>{dateError&&<p role="alert">{dateError}</p>}</footer>}
  {standalone&&mobilePanel==="settings"&&<ObservatorySettings night={night} haptic={haptic} onNight={v=>{setNight(v);try{localStorage.setItem("wss-red",v?"1":"0")}catch{}}} onHaptic={v=>{setHaptic(v);try{localStorage.setItem("wss-vibrate",v?"1":"0")}catch{}}} page={settingsPage} onPage={setSettingsPage} onClose={openSky} location={locationLabel(location)} onLocation={chooseLocation} setGround={changeGround} atmosphere={atmosphere} setAtmosphere={setAtmosphere} setFigures={setFigures} grid={grid} setGrid={setGrid} starNames={starNames} setStarNames={setStarNames} milkyWay={milkyWay} setMilkyWay={setMilkyWay} brightness={brightness} setBrightness={v=>setBrightness(clampBrightness(v))} bortle={bortle} setBortle={v=>setBortle(clampBortle(v))} terrain={terrain} setTerrain={setTerrain} infrared={infrared} setInfrared={setInfrared} optical={opticalDetail} setOptical={setOpticalDetail} fieldCount={opticalFields.length} starCount={starCount+streamCount} onReset={()=>{setTracking(false);move(initialPose);openSky()}} onClean={toggleClean} onHelp={()=>{setMobilePanel(null);setHelp(true)}} credits={assetUrl("CREDITS.txt")}/>}
- {standalone&&mobilePanel==="tools"&&<ObservatoryHub zone={zone} time={time??Date.now()} loc={loc} catalogue={catalogue} fields={opticalFields} objects={sky?.objects??[]} choose={choose} close={openSky} iss={issOn} star={starOn} toggle={k=>{const next=k==="iss"?!issOn:!starOn;if(k==="iss")issSwitch(next);else starSwitch(next);try{localStorage.setItem("wss-"+k,next?"1":"0")}catch{}}} sync={()=>{report("Odświeżanie…");request(n=>n+1)}} status={syncStatus}/>}
+ {standalone&&mobilePanel==="tools"&&<ObservatoryHub zone={zone} time={time??Date.now()} loc={loc} catalogue={catalogue} fields={opticalFields} surveyCards={surveyCards} assetUrl={assetUrl} objects={sky?.objects??[]} choose={choose} close={openSky} iss={issOn} star={starOn} toggle={k=>{const next=k==="iss"?!issOn:!starOn;if(k==="iss")issSwitch(next);else starSwitch(next);try{localStorage.setItem("wss-"+k,next?"1":"0")}catch{}}} sync={()=>{report("Odświeżanie…");request(n=>n+1)}} status={syncStatus}/>}
  {standalone?<nav className={s.mobileDock} aria-label="Sterowanie niebem">
    <button type="button" aria-expanded={mobilePanel==="search"&&(!!chosen||shelf!=="favorites")} onClick={()=>{
      if(mobilePanel==="search"&&shelf==="favorites"){setShelf("discover");setQuery("")}
