@@ -1,0 +1,29 @@
+name: Observatory Hubble gallery snapshot
+on:
+  push:
+    branches: [data/observatory-alpha24-hubble]
+    paths: [scripts/prepare-hubble-cards.py, .github/workflows/observatory-hubble-cards.yml]
+permissions:
+  contents: write
+concurrency:
+  group: observatory-hubble-cards
+  cancel-in-progress: true
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/data/observatory-alpha24-hubble'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install Pillow==11.3.0 beautifulsoup4==4.13.4
+      - run: python scripts/prepare-hubble-cards.py
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -f public/planetarium/hubble-cards
+          test -z "$(git diff --cached --name-only | grep -v '^public/planetarium/hubble-cards/' || true)"
+          git -c user.name='WSS data snapshot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Snapshot validated ESA/Hubble gallery cards [skip ci]'
+          git push origin HEAD:refs/heads/data/observatory-alpha24-hubble
