@@ -3,6 +3,15 @@ on:
   push:
     branches:
       - experiment/portal-free-static-delivery
+    paths:
+      - lib/cache/public-html-policy.mjs
+      - lib/cache/public-html-policy.test.mjs
+      - scripts/inspect-static-assets.mjs
+      - scripts/inspect-static-assets.test.mjs
+      - scripts/portal_snapshot_store.py
+      - scripts/portal_release_plan.py
+      - scripts/test_portal_release_plan.py
+      - .github/workflows/portal-offline-delivery-pilot.yml
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,3 +24,4 @@ jobs:
         with:
           persist-credentials: false
       - run: node --test lib/cache/public-html-policy.test.mjs scripts/inspect-static-assets.test.mjs
+      - run: python3 scripts/test_portal_release_plan.py
