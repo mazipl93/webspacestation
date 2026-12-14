@@ -1,11 +1,5 @@
 name: Portal targeted incident probe
 on:
-  push:
-    branches:
-      - audit/portal-production-20261214
-    paths:
-      - scripts/probe-portal-incident.py
-      - .github/workflows/portal-incident-probe.yml
   workflow_dispatch:
 permissions:
   contents: read
