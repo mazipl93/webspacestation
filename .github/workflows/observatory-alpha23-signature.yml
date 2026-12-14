@@ -1,0 +1,27 @@
+name: Verify public ALPHA.23 APK signing certificate
+on:
+  push:
+    branches: [experiment/observatory-alpha24]
+    paths: [.github/workflows/observatory-alpha23-signature.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  certificate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download existing public APK and verify integrity
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 'https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.23/WSS-Observatory-3.0-alpha.23.apk' -o alpha23.apk
+          echo '88fa9a9f1b7f4de04f2736fac65628fe04d464172af5e2bd41d04ffe4221df90  alpha23.apk' | sha256sum --check
+      - name: Verify signature and report public certificate
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          signer="$(find "$sdk/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          test -x "$signer"
+          "$signer" verify --verbose --print-certs alpha23.apk | tee "$RUNNER_TEMP/alpha23-certificate.txt"
+          cat "$RUNNER_TEMP/alpha23-certificate.txt" >> "$GITHUB_STEP_SUMMARY"
