@@ -1,0 +1,57 @@
+name: Observatory ALPHA.24 unsigned native build
+on:
+  push:
+    branches: [experiment/observatory-alpha24]
+    paths: [.github/workflows/observatory-alpha24-native.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: observatory-alpha24-native
+  cancel-in-progress: true
+jobs:
+  unsigned:
+    if: github.ref == 'refs/heads/experiment/observatory-alpha24'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Android SDK and install required platform using existing runner SDK licences
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$manager"
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'build-tools;37.0.0' </dev/null
+      - run: npm ci --no-audit --no-fund
+      - name: Restore immutable assets from pinned prior APK
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --max-filesize 50000000 'https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.23/WSS-Observatory-3.0-alpha.23.apk' -o "$RUNNER_TEMP/alpha23.apk"
+          python3 scripts/restore-observatory-base-assets.py "$RUNNER_TEMP/alpha23.apk" public/planetarium "$RUNNER_TEMP/alpha23-assets.json"
+      - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+      - name: Build unsigned native candidate, not a public release
+        run: WSS_VERIFIED_ALPHA23_RECEIPT="$RUNNER_TEMP/alpha23-assets.json" npm run observatory:android:unsigned
+      - name: Verify application ID, incremented version and unsigned state
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          build="$sdk/build-tools/37.0.0"
+          apk='tools/observatory-native/workspace-cap9/android/app/build/outputs/apk/release/app-release-unsigned.apk'
+          test -s "$apk"
+          "$build/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep "^package: name='pl.webspacestation.observatory' versionCode='17' versionName='3.0-alpha.24'" "$RUNNER_TEMP/badging.txt"
+          grep "^sdkVersion:'26'" "$RUNNER_TEMP/badging.txt"
+          if "$build/apksigner" verify "$apk"; then echo 'Unexpected signature: refusing this candidate'; exit 1; fi
+          sha256sum "$apk"
+          du -h "$apk"
+          head -n 1 "$RUNNER_TEMP/badging.txt" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Unsigned candidate built and verified; not published or installable as an update.' >> "$GITHUB_STEP_SUMMARY"
