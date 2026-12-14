@@ -58,6 +58,21 @@ try{
  }
  keys.add("locations/aliases/manifest.json");
 }catch(e){problems.push("Offline locations: "+e.message)}
+try{
+ const manifest=await json("tycho2/manifest.json");
+ if(manifest.schema!==1||manifest.catalogue!=="Tycho-2"||manifest.license!=="BSD-2-Clause"||manifest.total!==500000||manifest.baselineHygCount+manifest.count!==manifest.total||!Array.isArray(manifest.files)||manifest.files.length!==90)throw Error("Invalid Tycho-2 manifest");
+ const wanted=new Set(["rows.bin","COPYRIGHT.txt",...Array.from({length:24},(_,i)=>"meta-"+i+".json"),...Array.from({length:64},(_,i)=>"lookup-"+i+".json")]);
+ for(const entry of manifest.files){
+  if(!wanted.delete(entry.key)||! /^[a-f0-9]{64}$/.test(entry.sha256)||!Number.isSafeInteger(entry.bytes)||entry.bytes<1||entry.bytes>25000000)throw Error("Invalid Tycho-2 file entry");
+  const key="tycho2/"+entry.key,bytes=await readFile(path.join(root,key));
+  if(bytes.length!==entry.bytes||sha(bytes)!==entry.sha256)throw Error("Tycho-2 file integrity "+key);
+  if(entry.key!=="rows.bin")keys.add(key);
+ }
+ if(wanted.size)throw Error("Incomplete Tycho-2 metadata");
+ const pages=await json("stars/index.json");
+ if(pages.catalogue!=="HYG-v41+Tycho-2"||pages.tychoCount!==manifest.count||pages.count!==500000-41487)throw Error("Tycho-2 spatial pages missing");
+ keys.add("tycho2/manifest.json");
+}catch(e){problems.push("Tycho-2: "+e.message)}
 for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
 for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
 if(strict&&problems.length){console.error(problems.join("\n"));process.exit(1)}
