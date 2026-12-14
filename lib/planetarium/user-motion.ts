@@ -71,7 +71,7 @@ export function heliocentricEcliptic(o:MinorOrbit,jd:number):[number,number,numb
  let dt=jd-o.tpJD;
  if(alpha>0){
   const period=2*Math.PI/(GAUSSIAN_K*alpha**1.5);
-  dt=((dt+period/2)%period+period)%period-period/2;
+  if(Math.abs(dt)>period/2){dt%=period;if(dt>period/2)dt-=period;else if(dt< -period/2)dt+=period}
  }
  if(!Number.isFinite(dt))return null;
  const direction=Math.sign(dt),rhs=GAUSSIAN_K*Math.abs(dt);
