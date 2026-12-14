@@ -63,6 +63,7 @@
     "observatory:android:pack": "node scripts/observatory-android.mjs --pack-only",
     "observatory:android": "node scripts/observatory-android.mjs",
     "observatory:android:apk": "node scripts/observatory-android.mjs --apk",
+    "observatory:android:unsigned": "node scripts/observatory-android.mjs --unsigned-apk",
     "observatory:android:codespace": "bash scripts/build-observatory-codespace.sh"
   },
   "prisma": {
