@@ -12,7 +12,7 @@ export function starCell(ra:number,dec:number){return {band:Math.min(17,Math.flo
 export function parseStarManifest(value:unknown):StarManifest|null{
  if(!value||typeof value!=="object")return null;const m=value as Partial<StarManifest>;
  if((m.schema!==1&&m.schema!==2)||(m.catalogue!=="HYG-v41"&&m.catalogue!=="HYG-v41+Tycho-2")||!hex(m.revision)||!Array.isArray(m.pages)||!m.pages.length||m.pages.length>100000||!Number.isSafeInteger(m.count)||m.count!<1)return null;
- if(m.catalogue==="HYG-v41+Tycho-2"&&(m.schema!==2||!Number.isSafeInteger(m.tychoCount)||!Number.isSafeInteger(m.hygCount)||m.tychoCount!<1||m.hygCount!<1||m.tychoCount!+m.hygCount!==m.count||m.count!==500000-41487))return null;
+ if(m.catalogue==="HYG-v41+Tycho-2"&&(m.schema!==2||!Number.isSafeInteger(m.tychoCount)||!Number.isSafeInteger(m.hygCount)||m.tychoCount!<1||m.hygCount!<1||m.tychoCount!+m.hygCount! !== m.count||m.count!==500000-41487))return null;
  const ids=new Set<string>();let count=0;
  for(const p of m.pages){if(!p||!Number.isInteger(p.band)||p.band<0||p.band>17||!Number.isInteger(p.sector)||p.sector<0||p.sector>35||!Number.isInteger(p.part)||p.part<0||p.part>100000||!Number.isInteger(p.count)||p.count<1||p.count>STAR_PAGE_SIZE||!Number.isFinite(p.minMag)||!Number.isFinite(p.maxMag)||p.minMag<=8||p.maxMag>12||p.minMag>p.maxMag||!hex(p.sha256)||(m.schema===2&&p.encoding!=="i32le-v1"&&p.encoding!=="json")||(m.schema===1&&p.encoding!==undefined&&p.encoding!=="json")||ids.has(pageId(p)))return null;ids.add(pageId(p));count+=p.count}
  return count===m.count?m as StarManifest:null;
