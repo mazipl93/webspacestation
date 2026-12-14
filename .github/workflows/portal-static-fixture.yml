@@ -1,0 +1,45 @@
+name: Offline static WSS rendering pilot
+on:
+  push:
+    branches:
+      - experiment/portal-free-static-delivery
+    paths:
+      - scripts/prepare-portal-static-fixture.mjs
+      - scripts/verify-portal-static-fixture.py
+      - scripts/portal_snapshot_store.py
+      - scripts/test_portal_snapshot_store.py
+      - .github/workflows/portal-static-fixture.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_portal_snapshot_store.py
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: "true"
+      WSS_OFFLINE_FIXTURE: "1"
+      WSS_CF_STAGING: "1"
+      WSS_CF_PUBLIC_RESTRICTED: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: https://webspacestation.pl
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/prepare-portal-static-fixture.mjs
+      - run: node node_modules/next/dist/bin/next build
+      - run: python3 scripts/verify-portal-static-fixture.py out
+      - run: node scripts/inspect-static-assets.mjs out
