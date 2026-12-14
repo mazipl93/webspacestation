@@ -20,3 +20,4 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run type-check
       - run: npm run test:observatory-all
+      - run: node --import tsx --test lib/astronomy/observer-time.test.ts
