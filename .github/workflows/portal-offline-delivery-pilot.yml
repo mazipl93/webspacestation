@@ -1,0 +1,17 @@
+name: Offline portal delivery policy tests
+on:
+  push:
+    branches:
+      - experiment/portal-free-static-delivery
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --test lib/cache/public-html-policy.test.mjs scripts/inspect-static-assets.test.mjs
