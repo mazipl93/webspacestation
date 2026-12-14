@@ -47,6 +47,16 @@ try{
   keys.add(key);seen.add(entry.key);
  }
  keys.add("locations/manifest.json");keys.add("locations/CREDITS.txt");
+ const aliasManifest=await json("locations/aliases/manifest.json");
+ if(aliasManifest.schema!==1||aliasManifest.sourceSha256!==manifest.sourceSha256||!Number.isInteger(aliasManifest.count)||aliasManifest.count<10000||!Array.isArray(aliasManifest.shards)||aliasManifest.shards.length<100)throw Error("Invalid location alias manifest");
+ const aliasSeen=new Set();
+ for(const entry of aliasManifest.shards){
+  if(!/^[a-f0-9]{2}\.json$/.test(entry.key)||aliasSeen.has(entry.key)||! /^[a-f0-9]{64}$/.test(entry.sha256)||!Number.isInteger(entry.bytes)||entry.bytes<1||entry.bytes>2000000)throw Error("Invalid alias shard");
+  const key="locations/aliases/"+entry.key,bytes=await readFile(path.join(root,key));
+  if(bytes.length!==entry.bytes||sha(bytes)!==entry.sha256)throw Error("Location alias integrity "+key);
+  keys.add(key);aliasSeen.add(entry.key);
+ }
+ keys.add("locations/aliases/manifest.json");
 }catch(e){problems.push("Offline locations: "+e.message)}
 for(let i=0;i<24;i++)keys.add("hyg-meta-"+i+".json");
 for(let i=0;i<16;i++)keys.add("hyg-lookup-"+i+".json");
