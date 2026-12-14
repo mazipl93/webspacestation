@@ -1,0 +1,18 @@
+name: Portal live read-only audit
+on:
+  push:
+    branches:
+      - audit/portal-production-20261214
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-http:
+    if: github.repository == 'mazipl93/webspacestation' && github.ref == 'refs/heads/audit/portal-production-20261214'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/audit-portal-live.py
