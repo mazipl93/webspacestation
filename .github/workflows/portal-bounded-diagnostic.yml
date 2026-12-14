@@ -1,0 +1,19 @@
+name: Portal bounded incident diagnostic
+on:
+  push:
+    branches:
+      - audit/portal-production-20261214
+    paths:
+      - scripts/probe-portal-bounded.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/probe-portal-bounded.py
