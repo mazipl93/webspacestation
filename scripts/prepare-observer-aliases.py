@@ -6,7 +6,9 @@ import pathlib
 import re
 import sys
 import zipfile
-from prepare_observer_cities import normalize, bucket, digest, encode, clean_name
+import runpy
+shared=runpy.run_path(str(pathlib.Path(__file__).with_name("prepare-observer-cities.py")))
+normalize,bucket,digest,encode,clean_name=(shared[x] for x in ("normalize","bucket","digest","encode","clean_name"))
 
 def build(archive, root):
     manifest=json.loads((root/"manifest.json").read_text(encoding="utf-8"))
