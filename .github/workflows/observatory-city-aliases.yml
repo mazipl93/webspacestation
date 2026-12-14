@@ -2,7 +2,7 @@ name: Prepare matching GeoNames city aliases
 on:
   push:
     branches: [data/observatory-alpha24-locations]
-    paths: [.github/workflows/observatory-city-aliases.yml]
+    paths: [.github/workflows/observatory-city-aliases.yml, scripts/prepare-observer-aliases.py]
   workflow_dispatch:
 permissions:
   contents: write
