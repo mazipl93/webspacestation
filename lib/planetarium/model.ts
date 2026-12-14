@@ -2,6 +2,7 @@ import {outerMoons,outerIds} from "./outer-moons";
 import {Body,Equator,Horizon,Observer} from "astronomy-engine";
 import {skyAt,objectNightPath,type SkyPathSample} from "@/lib/astronomy/sky-engine";
 import {midnight,moveDay} from "@/lib/astronomy/warsaw-time";
+import {observationNightBounds} from "@/lib/astronomy/observer-time";
 import type {SkyCatalogue,SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
 import {galileanMoons,GALILEAN_IDS} from "./jupiter-moons";
 import {bodyDiscs} from "./bodies";
@@ -22,12 +23,14 @@ export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  const satellites=galileanMoons(time,loc);
  return {...sky,objects:[...objects,...satellites,...outerMoons(time,loc)],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
 }
-export function planetariumPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue):SkyPathSample[]{
+export function planetariumPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue,zone?:string):SkyPathSample[]{
  // Photographs and their nightly paths must share the same geometric horizon.
  const combined=withMessierCatalogue(catalogue);
  const s=STAR_BY_ID.get(id)??combined.fixed.find(row=>row.slug===id);
- if(!s&&id!=="slonce"&&!GALILEAN_IDS.has(id)&&!outerIds.has(id))return objectNightPath(id,day,loc,combined);
- const start=midnight(day)+12*3600000,end=midnight(moveDay(day,1))+12*3600000;
+ if(!s&&id!=="slonce"&&!GALILEAN_IDS.has(id)&&!outerIds.has(id))return objectNightPath(id,day,loc,combined,zone);
+ const bounds=zone?observationNightBounds(day,zone):null;
+ if(zone&&!bounds)return [];
+ const start=bounds?.start??(midnight(day)+12*3600000),end=bounds?.end??(midnight(moveDay(day,1))+12*3600000);
  const out:SkyPathSample[]=[];const obs=new Observer(loc.lat,loc.lon,0);
  for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);const sun=Horizon(date,obs,eq.ra,eq.dec);const moon=outerIds.has(id)?outerMoons(date,loc,id)[0]:GALILEAN_IDS.has(id)?galileanMoons(date,loc).find(m=>m.id===id):null;if(!moon&&outerIds.has(id))continue;out.push({time:t,...(s?horizontalAngles(catalogueDirection(s.ra,s.dec,horizonBasis(date,loc))):moon?{alt:moon.alt,az:moon.az}:{alt:sun.altitude,az:sun.azimuth}),sunAlt:sun.altitude})}return out;
 }
