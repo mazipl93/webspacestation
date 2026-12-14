@@ -7,6 +7,7 @@ import {OPTICAL_FIELDS} from "@/lib/planetarium/optical-geometry";
 import {createBrowserPlatform,createCatalogueLoader,createObservatoryEngine,type ObservatoryEngine,type StarRow,type ScreenPoint,planetariumAt,planetariumPath} from "@/lib/planetarium/engine";
 import {readProfile,saveProfile,type Target} from "./observer-profile";
 import {fieldNote} from "@/lib/planetarium/field-notes";
+import {atlasCardUrl} from "@/lib/planetarium/atlas-link";
 import {Bookmark,ArrowUpRight,Compass,Crosshair,Maximize,Minimize,Minus,Plus,Search,Play,Pause,ChevronLeft,ChevronRight,Grid3X3,Route,Info,Network,Sun,Mountain,Eye,EyeOff,Clock3,SlidersHorizontal} from "lucide-react";
 import {equatorialInfo,horizonEvents,parseCatalogueQuery} from "@/lib/planetarium/object-info";
 import {catalogueStarId,starObject,starKey,catalogueStarPath,type StarMetadata} from "@/lib/planetarium/catalogue-star";
@@ -35,7 +36,7 @@ import {ChevronDown,ZoomIn,X} from "lucide-react";
 import s from "./Planetarium3D.module.css";
 import {SkyPreview,ObservatoryHub,LargePhoto} from "./ObservatoryHub";
 import PhotoStrip from "./PhotoStrip";
-import {offerDetails,deferCatalogue,skyFetch,syncSky,origin,networkMode,mergeLibrary,preview,allowed} from "@/lib/planetarium/sky-network";
+import {offerDetails,deferCatalogue,skyFetch,syncSky,networkMode,mergeLibrary,preview,allowed} from "@/lib/planetarium/sky-network";
 import {orbitObjects,loadOrbits,type Orbits} from "@/lib/planetarium/sky-orbits";
 const webPlatform=createBrowserPlatform({assetBase:process.env.NEXT_PUBLIC_OBSERVATORY_ASSET_BASE,infraredBase:process.env.NEXT_PUBLIC_OBSERVATORY_IR_BASE});
 function standalonePlatform(){const native=nativeBridge(),browser=createBrowserPlatform({fetch:skyFetch,device:native?{mobile:true}:undefined});let nativeActive=true;return {...browser,isActive:()=>nativeActive&&browser.isActive(),onActiveChange:(cb:(active:boolean)=>void)=>{let stopped=false,removeNative:(()=>void)|undefined;const sync=()=>cb(nativeActive&&browser.isActive());const removeBrowser=browser.onActiveChange(sync);if(native)void native.onActiveChange(active=>{if(!stopped){nativeActive=active;sync()}}).then(remove=>{if(stopped)remove();else removeNative=remove}).catch(()=>{});return()=>{stopped=true;removeBrowser();removeNative?.()}}}}
@@ -541,7 +542,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
  <div className={s.orientation}><Crosshair size={15}/> {directions[Math.round(pose.az/45)%8]} {Math.round(pose.az)}° / {Math.round(pose.alt)}° <span>· FOV {(pose.fov<1?pose.fov.toFixed(3):Math.round(pose.fov))}°</span></div>
  {chosen&&<section key={chosen.id} className={s.detail} aria-label="Informacje o obiekcie"><div><span>{orbital?"SATELITA":chosen.kind==="solar"?"UKŁAD SŁONECZNY":chosen.kind==="star"?"GWIAZDA":"GŁĘBOKI KOSMOS"}</span><button type="button" onClick={()=>{setSelected(null);setPickedStar(null);setTracking(false);setMobilePanel(null)}} aria-label="Zamknij informacje"><X size={21}/></button><button type="button" className={s.mobileDismiss} onClick={()=>setMobilePanel(null)} aria-label="Zwiń informacje bez odznaczania">Zwiń</button></div> <h2>{chosen.name}</h2><p className={s.altitude}>{chosen.alt>=0?"Nad horyzontem":"Pod horyzontem"} · {angle(chosen.alt)} · {directions[Math.round(chosen.az/45)%8]}</p>{standalone&&<div className={s.objectQuick}><button type="button" onClick={()=>{center(chosen);setTracking(true);openSky()}}><Crosshair size={19}/><span>Wycentruj</span></button>{(chosen.kind==="deep"||disc)&&<button type="button" onClick={()=>{setSpeed(0);if(chosen.alt<0)setGround(false);setTracking(true);move(cameraPose(chosen.az,chosen.alt,disc?Math.max(MIN_FOV,disc.diameter*(chosen.id==="saturn"?6:2.7)):objectFov(chosen.angularSize)));openSky()}}><ZoomIn size={19}/><span>Zbliż</span></button>}{!orbital&&<button type="button" aria-pressed={pathOn} onClick={()=>{setPathOn(v=>!v);openSky()}}><Route size={19}/><span>{pathOn?"Ukryj trasę":"Pokaż trasę"}</span></button>}{selectedPhoto&&<button type="button" onClick={()=>setPhotoOpen(true)}><Eye size={19}/><span>Zdjęcie</span></button>}</div>}
  <div className={s.navActions}>
- <a href={origin()+(chosen.href?.startsWith("/atlas/")?chosen.href:"/atlas")} target="_blank" rel="noreferrer">Przejdź do Atlasu <ArrowUpRight size={17}/></a>
+ {atlasCardUrl(chosen,catalogue.solarLinks)?<a href={atlasCardUrl(chosen,catalogue.solarLinks)!} target="_blank" rel="noopener noreferrer">Przejdź do Atlasu <ArrowUpRight size={17}/></a>:<p className={s.atlasUnavailable}>Brak powiązanej karty w Atlasie.</p>}
  {standalone&&<div className={s.targetTools}>
    <button type="button" aria-pressed={tracking} onClick={()=>{if(!tracking)center(chosen);setTracking(!tracking)}}><Crosshair size={18}/>{tracking?"Przestań śledzić":"Śledź"}</button>
    <button type="button" onClick={toggleFavorite} aria-pressed={favorite} aria-label={favorite?"Usuń z ulubionych":"Dodaj do ulubionych"}>
