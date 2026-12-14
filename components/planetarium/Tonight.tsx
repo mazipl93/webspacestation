@@ -1,5 +1,6 @@
 import {useObservatoryLocale} from "./ObservatoryLocale";
 import {useMemo} from "react";
+import {displayObjectName} from "@/lib/planetarium/english-objects";
 import {planetariumAt} from "@/lib/planetarium/model";
 import type {SkyCatalogue,SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
 import {nightTimes,observable} from "@/lib/astronomy/sky-engine";
@@ -26,10 +27,10 @@ export function Tonight({zone,time,loc,catalogue,choose}:{zone:string;time:numbe
   return {...times,phase,items:["solar","star","deep"].flatMap(kind=>[...best.values()].filter(x=>x.o.kind===kind).sort((a,b)=>(b.o.alt-4*(b.o.mag??8))-(a.o.alt-4*(a.o.mag??8))).slice(0,5))};
  },[day,loc,catalogue,zone]);
  if(!night)return <p>{t("Ten dzień nie występuje w wybranej strefie czasowej.","This date does not exist in the selected time zone.")}</p>;
- const fmt=(t:number|null)=>t===null?t("brak","none"):observerClock(t,zone).slice(0,5);
+ const fmt=(instant:number|null)=>instant===null?t("brak","none"):observerClock(instant,zone).slice(0,5);
  return <><h3>{t("Noc od","Night starting")} {day}</h3>
  <p>{t("Zmierzch astronomiczny","Astronomical dusk")} {fmt(night.astronomicalDusk)} {t("· świt","· dawn")} {fmt(night.astronomicalDawn)} {t("· oświetlenie Księżyca","· Moon illumination")} {Math.round(night.phase*100)}%</p>
  <p>{t("Najwyższe położenie w godzinnych próbkach przy ciemnym niebie. Czas lokalny (","Highest altitude among hourly samples under dark skies. Local time (")}{zone}{t("). Wybierz obiekt, aby znaleźć go na mapie o ustawionej godzinie.","). Select an object to find it on the map at the selected time.")}</p>
  {!night.items.length&&<p>{t("Brak dogodnych warunków w tym przedziale.","No suitable observing conditions during this interval.")}</p>}
- {night.items.map(({o,t})=><button key={o.id} onClick={()=>choose(o)}>{o.name} · {fmt(t)} · {Math.round(o.alt)}° · {{eye:t("gołym okiem","naked eye"),binoculars:t("lornetka","binoculars"),telescope:t("teleskop","telescope")}[o.equipment]}</button>)}</>;
+ {night.items.map(({o,t:instant})=><button key={o.id} onClick={()=>choose(o)}>{displayObjectName(o,language)} · {fmt(instant)} · {Math.round(o.alt)}° · {{eye:t("gołym okiem","naked eye"),binoculars:t("lornetka","binoculars"),telescope:t("teleskop","telescope")}[o.equipment]}</button>)}</>;
 }
