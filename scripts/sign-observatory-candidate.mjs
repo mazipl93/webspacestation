@@ -3,7 +3,6 @@
 import {spawnSync} from "node:child_process";
 import {existsSync,mkdtempSync,renameSync,rmSync,statSync} from "node:fs";
 import path from "node:path";
-import os from "node:os";
 import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 const expected="7afe94ea4a753afcf55f218f57ecdc237d812a6fb05966da225b6ff954052b00";
@@ -14,9 +13,10 @@ const sdk=process.env.ANDROID_HOME||process.env.ANDROID_SDK_ROOT;
 if(!sdk)throw Error("Set ANDROID_HOME to the installed Android SDK.");
 const bin=path.join(sdk,"build-tools","37.0.0"),win=process.platform==="win32";
 function call(name,args,interactive=false){
- const executable=path.join(bin,name+(win?(name==="apksigner"?".bat":".exe"):""));
- if(!existsSync(executable))throw Error("Missing SDK build tool "+name);
- const r=spawnSync(executable,args,{encoding:"utf8",stdio:interactive?"inherit":"pipe",shell:win&&name==="apksigner"});
+ const jar=path.join(bin,"lib","apksigner.jar");
+ const executable=name==="apksigner"?"java":path.join(bin,name+(win?".exe":""));
+ if(!existsSync(name==="apksigner"?jar:executable))throw Error("Missing SDK build tool "+name);
+ const r=spawnSync(executable,name==="apksigner"?["-jar",jar,...args]:args,{encoding:"utf8",stdio:interactive?"inherit":"pipe",shell:false});
  if(r.error)throw r.error;
  if(r.status!==0)throw Error(name+" failed");
  return r.stdout??"";
@@ -26,7 +26,7 @@ function metadata(file){
  if(!/^package: name='pl\.webspacestation\.observatory' versionCode='17' versionName='3\.0-alpha\.24'/m.test(badging)||!/^sdkVersion:'26'/m.test(badging))throw Error("Unexpected package ID, version or minimum SDK");
 }
 metadata(input);
-const dir=mkdtempSync(path.join(os.tmpdir(),"wss-sign-"));
+const dir=mkdtempSync(path.join(path.dirname(path.resolve(output)),".wss-sign-"));
 try{
  const aligned=path.join(dir,"aligned.apk"),signed=path.join(dir,"signed.apk");
  call("zipalign",["-P","16","-f","4",path.resolve(input),aligned]);
