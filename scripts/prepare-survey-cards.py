@@ -3,10 +3,12 @@
 Images are separate photo cards, not calibrated render-engine overlays.
 OpenNGC positions are J2000 degrees. No fabricated or placeholder images.
 """
-import concurrent.futures, hashlib, io, json, math, re, time
+import hashlib, io, json, math, re, time
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+class RateLimited(Exception): pass
 from PIL import Image, ImageStat
 
 ROOT=Path("public/planetarium")
@@ -40,7 +42,7 @@ def acquire(row):
     url="https://www.legacysurvey.org/viewer/jpeg-cutout?"+urlencode({"ra":row["ra"],"dec":row["dec"],"layer":LAYER,"pixscale":scale,"size":SIZE})
     try:
         # Keep concurrency and bandwidth bounded; do not retry failed objects.
-        time.sleep(.8)
+        time.sleep(1.0)
         with urlopen(Request(url,headers={"User-Agent":"WebSpaceStation/3.0 educational image collection (webspacestation.pl)","Accept":"image/jpeg"}),timeout=15) as response:
             final=urlparse(response.geturl())
             if final.scheme!="https" or not (final.hostname=="legacysurvey.org" or (final.hostname or "").endswith(".legacysurvey.org")): raise ValueError("unexpected source")
@@ -58,24 +60,30 @@ def acquire(row):
             core=g.crop((mid-24,mid-24,mid+24,mid+24))
             if ImageStat.Stat(core).mean[0]<ImageStat.Stat(g).mean[0]+3:raise ValueError("no central signal")
         return {"id":id,"name":row["id"],"ra":row["ra"],"dec":row["dec"],"mag":row["mag"],"size":row["size"],"source":url,"pixscale":scale,"width":SIZE,"height":SIZE,"bytes":len(b),"sha256":hashlib.sha256(b).hexdigest()},b
+    except HTTPError as e:
+        if e.code in (429,503): raise RateLimited(str(e))
+        print(id,"rejected",str(e)[:100],flush=True)
+        return None
     except Exception as e:
         print(id,"rejected",str(e)[:100],flush=True)
         return None
 
 accepted=[]
 hashes=set()
-# Only submit bounded batches; preserve deterministic selection order.
-with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
-    for start in range(0,len(candidates),12):
+# Do not bypass the provider's limit: stop immediately on 429/503.
+try:
+    for row in candidates:
         if len(accepted)>=TARGET:break
-        for result in pool.map(acquire,candidates[start:start+12]):
-            if result is None or len(accepted)>=TARGET:continue
-            entry,b=result
-            if entry["sha256"] in hashes:continue
-            hashes.add(entry["sha256"])
-            (DEST/(entry["id"]+".jpg")).write_bytes(b)
-            accepted.append(entry)
-        print("Verified",len(accepted),"of",TARGET,flush=True)
+        result=acquire(row)
+        if result is None:continue
+        entry,b=result
+        if entry["sha256"] in hashes:continue
+        hashes.add(entry["sha256"])
+        (DEST/(entry["id"]+".jpg")).write_bytes(b)
+        accepted.append(entry)
+        if len(accepted)%10==0:print("Verified",len(accepted),"of",TARGET,flush=True)
+except RateLimited as e:
+    print("Provider requested slowdown; stopping collection:",e,flush=True)
 manifest={"schema":1,"layer":LAYER,"credit":CREDIT,"license":"CC BY 4.0","licenseUrl":"https://creativecommons.org/licenses/by/4.0/","policy":POLICY,"coordinateSource":"OpenNGC / Mattia Verga, CC BY-SA 4.0; see CREDITS.txt","count":len(accepted),"images":accepted}
 (DEST/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,separators=(",",":"))+"\n")
 print("Actual survey cards:",len(accepted), "bytes:",sum(x["bytes"] for x in accepted))
