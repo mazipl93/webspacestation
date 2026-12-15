@@ -40,13 +40,18 @@ jobs:
       - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
       - name: Build unsigned native candidate, not a public release
         run: WSS_VERIFIED_ALPHA23_RECEIPT="$RUNNER_TEMP/alpha23-assets.json" npm run observatory:android:unsigned
-      - name: Verify application ID, incremented version and unsigned state
+      - name: Verify bundled software notices and application ID, incremented version and unsigned state
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           build="$sdk/build-tools/37.0.0"
           apk='tools/observatory-native/workspace-cap9/android/app/build/outputs/apk/release/app-release-unsigned.apk'
           test -s "$apk"
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("tools/observatory-native/workspace-cap9/www/runtime-licenses.json"));console.log(JSON.stringify(r,null,2));if(!r.packages.length||r.reviewRequired!==0)process.exit(1)'
+          mkdir -p "$RUNNER_TEMP/wss-unsigned"
+          "$build/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.24-unsigned.apk"
+          "$build/zipalign" -c -P 16 4 "$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.24-unsigned.apk"
+          apk="$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.24-unsigned.apk"
           "$build/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
           grep "^package: name='pl.webspacestation.observatory' versionCode='17' versionName='3.0-alpha.24'" "$RUNNER_TEMP/badging.txt"
           grep "^sdkVersion:'26'" "$RUNNER_TEMP/badging.txt"
@@ -55,3 +60,15 @@ jobs:
           du -h "$apk"
           head -n 1 "$RUNNER_TEMP/badging.txt" >> "$GITHUB_STEP_SUMMARY"
           echo 'Unsigned candidate built and verified; not published or installable as an update.' >> "$GITHUB_STEP_SUMMARY"
+          cp "$RUNNER_TEMP/badging.txt" "$RUNNER_TEMP/wss-unsigned/"
+          cp tools/observatory-native/workspace-cap9/www/runtime-licenses.json "$RUNNER_TEMP/wss-unsigned/"
+          cp scripts/sign-observatory-candidate.mjs "$RUNNER_TEMP/wss-unsigned/"
+          (cd "$RUNNER_TEMP/wss-unsigned" && sha256sum WSS-Observatory-3.0-alpha.24-unsigned.apk > SHA256SUMS.txt)
+      - name: Save short-lived unsigned candidate for private local signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: WSS-Observatory-alpha24-unsigned
+          path: ${{ runner.temp }}/wss-unsigned/
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
