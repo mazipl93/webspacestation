@@ -4,6 +4,7 @@ import {spawnSync} from "node:child_process";
 import {readFile,writeFile,copyFile,mkdir,rm,rename,stat,access} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {sharedUiOptions,copySharedUi} from "./observatory-shared-ui.mjs";
+import {writeRuntimeNotices} from "./observatory-runtime-notices.mjs";
 import path from "node:path";
 const require=createRequire(import.meta.url),repo=process.cwd(),template=path.join(repo,"tools/observatory-native"),workspace=path.join(template,"workspace-cap9");
 const unsigned=process.argv.includes("--unsigned-apk"),apk=process.argv.includes("--apk")||unsigned,packOnly=process.argv.includes("--pack-only");
@@ -42,7 +43,8 @@ if(!packOnly){
  // Lock dependencies in the isolated workspace; root lockfile stays untouched.
  if(current===desired&&await exists(path.join(workspace,"package-lock.json")))run(npm,["ci","--no-audit","--no-fund"],workspace);else run(npm,["install","--no-audit","--no-fund"],workspace);
 }
-await build({entryPoints:[path.join(repo,packOnly?"tools/observatory-mobile/shared.tsx":"tools/observatory-native/entry.mjs")],bundle:true,platform:"browser",format:"esm",target:"es2020",outfile:path.join(temp,"main.js"),tsconfig:path.join(repo,"tsconfig.json"),nodePaths:[path.join(workspace,"node_modules")],...sharedUiOptions(repo),logLevel:"info"});
+const bundle=await build({metafile:true,entryPoints:[path.join(repo,packOnly?"tools/observatory-mobile/shared.tsx":"tools/observatory-native/entry.mjs")],bundle:true,platform:"browser",format:"esm",target:"es2020",outfile:path.join(temp,"main.js"),tsconfig:path.join(repo,"tsconfig.json"),nodePaths:[path.join(workspace,"node_modules")],...sharedUiOptions(repo),logLevel:"info"});
+await writeRuntimeNotices(bundle.metafile,repo,temp);
 await copySharedUi(repo,temp);
 await rm(target,{recursive:true,force:true});await rename(temp,target);
 console.log("[WSS Android] Local assets:",release.files.length,"files,",Math.round(release.totalBytes/1048576),"MiB,",release.release);
