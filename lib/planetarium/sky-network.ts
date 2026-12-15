@@ -14,8 +14,8 @@ export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
  appendNgc(fixed,remote.fields.filter(f=>!Object.hasOwn(hashes,f.id)&&!f.tiled&&f.calibration!=="approximate"));
  const additions=(c as typeof c&{additions?:unknown}).additions;
  const ids=new Set(fixed.map(f=>f.slug.replace(/^ngc-/,"ngc")));
- const types:Record<string,string>={G:"Galaktyka",PN:"Mgławica planetarna",HII:"Obszar zjonizowanego wodoru",GCl:"Gromada kulista",OCl:"Gromada otwarta",SNR:"Pozostałość po supernowej",RfN:"Mgławica refleksyjna",EmN:"Mgławica emisyjna","Cl+N":"Gromada z mgławicą",GPair:"Para galaktyk"};
- const typesEn:Record<string,string>={G:"Galaxy",PN:"Planetary nebula",HII:"Ionised hydrogen region",GCl:"Globular cluster",OCl:"Open cluster",SNR:"Supernova remnant",RfN:"Reflection nebula",EmN:"Emission nebula","Cl+N":"Cluster with nebula",GPair:"Galaxy pair"};
+ const types:Record<string,string>={G:"Galaktyka",PN:"Mgławica planetarna",HII:"Obszar zjonizowanego wodoru",GCl:"Gromada kulista",OCl:"Gromada otwarta",SNR:"Pozostałość po supernowej",RfN:"Mgławica refleksyjna",EmN:"Mgławica emisyjna","Cl+N":"Gromada z mgławicą",GPair:"Para galaktyk",Neb:"Mgławica"};
+ const typesEn:Record<string,string>={G:"Galaxy",PN:"Planetary nebula",HII:"Ionised hydrogen region",GCl:"Globular cluster",OCl:"Open cluster",SNR:"Supernova remnant",RfN:"Reflection nebula",EmN:"Emission nebula","Cl+N":"Cluster with nebula",GPair:"Galaxy pair",Neb:"Nebula"};
  if(Array.isArray(additions))for(const item of additions.slice(0,2000)){
   try{
    const {id,target,kind}=item;
