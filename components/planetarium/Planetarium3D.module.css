@@ -748,3 +748,51 @@
 .userTargetRow{display:grid;gap:8px;background:#18293a;padding:10px;border-radius:6px}
 .userTargetRow>button{display:grid;text-align:left;gap:6px;min-height:44px}
 .userTargetRow strong,.userTargetRow small{overflow-wrap:anywhere}
+
+
+/* ALPHA.25 — native safe-area chrome and photo-card layout.
+   Preserve full photo attribution in the associated opened photograph. */
+.app[data-standalone=true] .header{
+ top:0;box-sizing:border-box;min-height:calc(50px + env(safe-area-inset-top));
+ padding-top:calc(8px + env(safe-area-inset-top));
+ background:#0c1625f5;
+}
+.app[data-standalone=true] .status{
+ top:calc(50px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));
+ max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+ gap:6px;padding:8px;background:#0c1625f5;border:1px solid #a2b9cb30;border-radius:8px;
+}
+.app[data-standalone=true] .statusPlace{width:100%;max-width:none;min-width:0;min-height:42px;height:42px;justify-content:center;padding:6px 8px;gap:6px}
+.app[data-standalone=true] .statusPlace span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app[data-standalone=true] .status>span{grid-column:1/-1;text-align:center;padding:2px 0;font-size:11px}
+.app[data-standalone=true][data-mobile-panel=search] .header .search{top:calc(50px + env(safe-area-inset-top) + 8px)}
+.app[data-standalone=true][data-desktop=true] .status{width:min(440px,44vw);right:auto}
+.app[data-standalone=true] .results .photoStrip{align-items:flex-start;gap:8px;padding:0 12px 12px}
+.app[data-standalone=true] .results .photoStrip button{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:0 0 clamp(126px,41vw,190px);
+ width:auto;min-width:0;height:auto;min-height:0;gap:0;padding:0;border:1px solid #a2b9cb30;border-radius:8px;
+ background:#101a28;overflow:hidden;
+}
+.app[data-standalone=true] .results .photoStrip button img{
+ position:static;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#03070d;
+}
+.stripCaption,.frameCaption{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:0;box-sizing:border-box;padding:9px 10px;text-align:left;background:#101a28}
+.app .stripCaption strong,.app .frameCaption strong{
+ font:600 14px/1.3 var(--font-geist-sans),Arial,sans-serif;
+ height:2.6em;min-width:0;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+}
+.app .stripCaption small,.app .frameCaption small{
+ font:11px/1.35 var(--font-geist-sans),Arial,sans-serif;color:#c5d3e2;padding:0;margin:0;
+ white-space:normal;overflow-wrap:anywhere;max-width:100%;
+}
+.app .frames{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+.app .frames button,.app .frames button:first-child{
+ grid-column:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+ width:100%;min-width:0;max-height:none;aspect-ratio:auto;padding:0;border:1px solid #a2b9cb30;border-radius:8px;background:#101a28;overflow:hidden;
+}
+.app .frames img{position:static;z-index:auto;display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#03070d;transform:none!important}
+.app .frames button:after{display:none}
+.app .frames .frameCaption{flex:1}
+.app .fullPhotoCredit{overflow-wrap:anywhere;line-height:1.55}
+.app .photoOverlay>div{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}
+@media(max-width:370px){.app[data-standalone=true] .statusPlace{font-size:12px;padding-inline:5px}.app .frameCaption,.app .stripCaption{padding:7px}.app .frameCaption strong,.app .stripCaption strong{font-size:13px}}
