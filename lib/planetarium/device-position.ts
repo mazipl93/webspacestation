@@ -27,7 +27,7 @@ export async function nativeDevicePosition(provider:Provider,ask:boolean){
  let permission=await provider.checkPermissions();
  // Request both fine and coarse via the location alias; Android may grant only approximate.
  // Do not request permission on automatic refresh.
- if(ask&&permission.location!=="granted"&&permission.coarseLocation!=="granted"){
+ if(ask&&permission.location!=="granted"&&(permission.coarseLocation!=="granted"||permission.location==="prompt")){
   permission=await provider.requestPermissions({permissions:["location"]});
  }
  if(permission.location!=="granted"&&permission.coarseLocation!=="granted")throw new PositionError("permission");
