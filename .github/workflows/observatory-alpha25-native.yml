@@ -1,0 +1,88 @@
+name: Observatory ALPHA.25 unsigned native build
+on:
+  push:
+    branches: [experiment/observatory-alpha25]
+    paths: [.github/workflows/observatory-alpha25-native.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: observatory-alpha25-native
+  cancel-in-progress: true
+jobs:
+  unsigned:
+    if: github.ref == 'refs/heads/experiment/observatory-alpha25'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Android SDK and install required platform using existing runner SDK licences
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -n "$sdk"
+          manager="$(find "$sdk/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)"
+          test -x "$manager"
+          "$manager" --sdk_root="$sdk" 'platforms;android-37.0' 'build-tools;37.0.0' </dev/null
+      - run: npm ci --no-audit --no-fund
+      - name: Restore immutable assets from pinned prior APK
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --max-filesize 50000000 'https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.23/WSS-Observatory-3.0-alpha.23.apk' -o "$RUNNER_TEMP/alpha23.apk"
+          python3 scripts/restore-observatory-base-assets.py "$RUNNER_TEMP/alpha23.apk" public/planetarium "$RUNNER_TEMP/alpha23-assets.json"
+      - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+      - name: Build unsigned native candidate, not a public release
+        run: WSS_VERIFIED_ALPHA23_RECEIPT="$RUNNER_TEMP/alpha23-assets.json" npm run observatory:android:unsigned
+      - name: Verify bundled software notices and application ID, incremented version and unsigned state
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          build="$sdk/build-tools/37.0.0"
+          apk='tools/observatory-native/workspace-cap9/android/app/build/outputs/apk/release/app-release-unsigned.apk'
+          test -s "$apk"
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("tools/observatory-native/workspace-cap9/www/runtime-licenses.json"));console.log(JSON.stringify(r,null,2));if(!r.packages.length||r.reviewRequired!==0)process.exit(1)'
+          mkdir -p "$RUNNER_TEMP/wss-unsigned"
+          "$build/zipalign" -P 16 -f 4 "$apk" "$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.25-unsigned.apk"
+          "$build/zipalign" -c -P 16 4 "$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.25-unsigned.apk"
+          apk="$RUNNER_TEMP/wss-unsigned/WSS-Observatory-3.0-alpha.25-unsigned.apk"
+          "$build/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep "^package: name='pl.webspacestation.observatory' versionCode='18' versionName='3.0-alpha.25'" "$RUNNER_TEMP/badging.txt"
+          grep "^sdkVersion:'26'" "$RUNNER_TEMP/badging.txt"
+          if "$build/apksigner" verify "$apk"; then echo 'Unexpected signature: refusing this candidate'; exit 1; fi
+          sha256sum "$apk"
+          du -h "$apk"
+          head -n 1 "$RUNNER_TEMP/badging.txt" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Unsigned candidate built and verified; not published or installable as an update.' >> "$GITHUB_STEP_SUMMARY"
+          # Resolve the actual native runtime dependency graph for manual license review.
+          (cd tools/observatory-native/workspace-cap9/android && ./gradlew --offline :app:dependencies --configuration releaseRuntimeClasspath) > "$RUNNER_TEMP/wss-unsigned/native-runtime-dependencies.txt"
+          test -s "$RUNNER_TEMP/wss-unsigned/native-runtime-dependencies.txt"
+          cp "$RUNNER_TEMP/badging.txt" "$RUNNER_TEMP/wss-unsigned/"
+          cp tools/observatory-native/workspace-cap9/www/runtime-licenses.json "$RUNNER_TEMP/wss-unsigned/"
+          cp scripts/sign-observatory-candidate.mjs "$RUNNER_TEMP/wss-unsigned/"
+          # Transfer the official open-source Android signing utility only; no signing material enters CI.
+          java -jar "$build/lib/apksigner.jar" version
+          mkdir -p "$RUNNER_TEMP/wss-unsigned/signing-tool"
+          cp "$build/lib/apksigner.jar" "$RUNNER_TEMP/wss-unsigned/signing-tool/"
+          if [ -f "$build/NOTICE.txt" ]; then
+            cp "$build/NOTICE.txt" "$RUNNER_TEMP/wss-unsigned/signing-tool/"
+          else
+            curl --proto '=https' --fail --max-time 30 'https://android.googlesource.com/platform/tools/apksig/+/refs/heads/main/LICENSE?format=TEXT' | base64 --decode > "$RUNNER_TEMP/wss-unsigned/signing-tool/LICENSE.txt"
+            test -s "$RUNNER_TEMP/wss-unsigned/signing-tool/LICENSE.txt"
+          fi
+          printf '%s\n' 'Official Android SDK build-tools 37.0.0, apksigner; https://android.googlesource.com/platform/tools/apksig/ ; for local signing only, not bundled in the app.' > "$RUNNER_TEMP/wss-unsigned/signing-tool/SOURCE.txt"
+          (cd "$RUNNER_TEMP/wss-unsigned" && sha256sum WSS-Observatory-3.0-alpha.25-unsigned.apk signing-tool/apksigner.jar > SHA256SUMS.txt)
+      - name: Save short-lived unsigned candidate for private local signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: WSS-Observatory-alpha25-unsigned
+          path: ${{ runner.temp }}/wss-unsigned/
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
