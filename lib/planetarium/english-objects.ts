@@ -35,3 +35,19 @@ export const englishNotes:Record<string,string>={
 
 const syncStatuses:Record<string,string>={"Zapisany katalog":"Saved catalogue","Tryb lokalny":"Local mode","Katalog aktualny":"Catalogue up to date","Aktualizacja odłożona":"Update postponed","Dostępna aktualizacja katalogu":"Catalogue update available","Katalog się zmienił. Sprawdź ponownie.":"Catalogue changed. Check again.","Brak miejsca na zapis katalogu":"Insufficient storage for catalogue","Katalog częściowy":"Partial catalogue","Ostatnia kopia Atlasu":"Last saved Atlas copy","Katalog lokalny":"Local catalogue","Odświeżanie…":"Refreshing…"};
 export function englishSyncStatus(status:string){return Object.hasOwn(syncStatuses,status)?syncStatuses[status]:status}
+
+/** Reviewed translations for the original offline editorial notes. Match exact
+ * text, not just slug: a later CMS edit must never inherit an obsolete translation. */
+const baselineTranslations:Record<string,string>={
+ "Jasna gwiazda zmienna, charakterystyczny czerwonawy kolor.":"Bright variable star with a characteristic reddish colour.",
+ "Lornetka: mała poświata; rozdzielenie gwiazd wymaga teleskopu.":"Binoculars reveal a small glow; resolving individual stars requires a telescope.",
+ "Rozmyta mgławica; ciemne niebo pomaga.":"Diffuse nebula; a dark sky improves visibility.",
+ "W lornetce słaba, nierozdzielona gromada.":"A faint, unresolved cluster in binoculars.",
+ "Pod bardzo ciemnym niebem także gołym okiem; rozległa, słaba poświata.":"Visible even to the naked eye under very dark skies; an extended, faint glow.",
+ "Najjaśniejsza część mgławicy pod ciemnym niebem; lornetka pokaże więcej.":"The brightest part of the nebula is visible under dark skies; binoculars reveal more.",
+ "Jasna gromada otwarta, szerokie pole widzenia.":"A bright open cluster; use a wide field of view.",
+ "Mała mgławica planetarna; potrzebne powiększenie.":"A small planetary nebula; magnification is needed.",
+ "Galaktyka o słabej powierzchniowej jasności.":"A galaxy with low surface brightness.",
+ "Galaktyka, wymaga ciemnego nieba.":"A galaxy that benefits from dark skies."
+};
+export function translatedBaselineNote(text:string){return Object.hasOwn(baselineTranslations,text)?baselineTranslations[text]:undefined}
