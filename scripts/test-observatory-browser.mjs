@@ -62,7 +62,8 @@ try{
  const selected=await page.evaluate(()=>JSON.parse(localStorage.getItem("wss.observatory.location.v2")).selected);
  assert.equal(selected.zone,"Australia/Sydney");assert.ok(selected.lat<0);
  await loc.click();await visible(page.getByRole("heading",{name:"Observation site",exact:true}));
- await page.getByRole("button",{name:"Close location selection",exact:true}).click();
+ const siteDialog=page.getByRole("dialog",{name:"Observation site"});const locationBox=await siteDialog.boundingBox();assert.ok(locationBox&&locationBox.y<80,"Location must open at top");
+ await page.getByRole("button",{name:"Close location selection",exact:true}).click();await siteDialog.waitFor({state:"hidden"});
  await page.getByRole("button",{name:"My objects",exact:true}).click();
  await visible(page.getByRole("heading",{name:"My objects",exact:true}));
  await page.getByRole("button",{name:"Add object",exact:true}).click();

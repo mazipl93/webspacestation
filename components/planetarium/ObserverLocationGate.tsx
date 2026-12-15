@@ -9,7 +9,7 @@ import s from "./Planetarium3D.module.css";
 type LocationContext={location:ObserverLocation;openLocation:()=>void;locationPanel:ReactNode;gpsIssue:string};
 export default function ObserverLocationGate({assetUrl,children}:{assetUrl:(key:string)=>string;children:(location:LocationContext)=>ReactNode}){
  const {language,t}=useObservatoryLocale();
- const [state,setState]=useState<ObserverLocations|null>(null),[open,setOpen]=useState(false),[storageFailed,setStorageFailed]=useState(false),[gpsIssue,setGpsIssue]=useState("");
+ const [state,setState]=useState<ObserverLocations|null>(null),[open,setOpen]=useState(false),[closing,setClosing]=useState(false),[storageFailed,setStorageFailed]=useState(false),[gpsIssue,setGpsIssue]=useState("");
  const [selectionVersion,bumpSelection]=useState(0);
  const selectionToken=useRef(0);
  useEffect(()=>{
@@ -53,24 +53,26 @@ export default function ObserverLocationGate({assetUrl,children}:{assetUrl:(key:
   wake();
   return()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("pageshow",wake);cleanupNative?.()};
  },[mode,auto,deviceZone,selectionVersion,t]);
+ function closeLocation(){if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){setOpen(false);setClosing(false)}else setClosing(true)}
+ useEffect(()=>{if(!closing)return;const timer=window.setTimeout(()=>{setOpen(false);setClosing(false)},220);return()=>window.clearTimeout(timer)},[closing]);
  useEffect(()=>{
-  const back=(event:Event)=>{if(open&&state?.selected){event.preventDefault();setOpen(false)}};
+  const back=(event:Event)=>{if(open&&state?.selected){event.preventDefault();closeLocation()}};
   window.addEventListener("wss-native-back",back,true);
   return()=>window.removeEventListener("wss-native-back",back,true);
  },[open,state?.selected]);
  function choose(p:ObserverLocation){
   const valid=parseObserverLocation(p);if(!valid)return;
   selectionToken.current++;bumpSelection(n=>n+1);setGpsIssue("");
-  setState(old=>({selected:valid,favorites:old?.favorites??[]}));setOpen(false);
+  setState(old=>({selected:valid,favorites:old?.favorites??[]}));if(open)closeLocation();else setOpen(false);
  }
  function favorite(p:ObserverLocation){
   if(p.mode==="gps")return;
   setState(old=>{if(!old)return old;return {...old,favorites:old.favorites.some(f=>f.id===p.id)?old.favorites.filter(f=>f.id!==p.id):[p,...old.favorites].slice(0,100)}});
  }
  if(!state)return <main className={s.app}><div className={s.locationLoading} role="status">{t("Przygotowywanie Obserwatorium…","Preparing Observatory…")}</div></main>;
- const picker=(closable:boolean)=><LocationPicker selected={state.selected} favorites={state.favorites} assetUrl={assetUrl} choose={choose} favorite={favorite} close={closable?()=>setOpen(false):undefined} storageFailed={storageFailed} gpsIssue={gpsIssue}/>;
+ const picker=(closable:boolean)=><LocationPicker selected={state.selected} favorites={state.favorites} assetUrl={assetUrl} choose={choose} favorite={favorite} close={closable?closeLocation:undefined} closing={closable&&closing} storageFailed={storageFailed} gpsIssue={gpsIssue}/>;
  // Do not mount the astronomical renderer with an invented initial position.
  // The older profile stored Gdańsk even without an explicit user choice.
  if(!state.selected)return <main className={s.app}>{picker(false)}</main>;
- return <>{children({location:state.selected,openLocation:()=>setOpen(true),locationPanel:open?picker(true):null,gpsIssue})}</>;
+ return <>{children({location:state.selected,openLocation:()=>{setClosing(false);setOpen(true)},locationPanel:open?picker(true):null,gpsIssue})}</>;
 }
