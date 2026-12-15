@@ -136,7 +136,7 @@ try{
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
  await page.getByRole("button",{name:"Search",exact:true}).click();
  await page.getByRole("textbox",{name:"Find object",exact:true}).fill("Capella");
- await page.getByRole("button",{name:/^Capella/}).first().click();
+ await page.getByRole("button",{name:/^(Kapella|Capella)/}).first().click();
  await page.getByRole("button",{name:"Telescope",exact:true}).click();
  const goto=tel.getByRole("button",{name:"Slew to object – GoTo",exact:true});
  await goto.click();await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
@@ -158,6 +158,7 @@ try{
    const out=[];for(let i=0;i<40;i++){await new Promise(r=>requestAnimationFrame(r));const a=document.querySelector('[data-mount-mode="demo"]')?.getBoundingClientRect(),b=document.querySelector('[data-object="capella"]')?.getBoundingClientRect();if(a&&b)out.push(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2))}return out;
   });
   assert.ok(samples.length>=35&&Math.max(...samples)<2,"Frame-locked telescope reticle at "+speed+"x, "+fov+" degrees: "+JSON.stringify(samples));
+  console.log("Frame-lock "+speed+"x / "+fov+"°: "+samples.length+" samples, max "+Math.max(...samples).toFixed(4)+" CSS px");
  };
  await verifyFrameLock(1,.118);await verifyFrameLock(600,.118);await verifyFrameLock(-600,.118);
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
