@@ -1,0 +1,20 @@
+name: Observatory ALPHA.24 public API compatibility
+on:
+  push:
+    branches: [experiment/observatory-alpha24]
+    paths: [.github/workflows/observatory-alpha24-api.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  read-only:
+    if: github.ref == 'refs/heads/experiment/observatory-alpha24'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node --import tsx scripts/verify-live-observatory-api.mts
