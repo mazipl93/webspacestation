@@ -4,20 +4,21 @@ import {Crosshair,MapPin,Search,Star,X} from "lucide-react";
 import {cityLocation,coordinateLocation,fetchCityResults,observerDeviceZone,parseObserverLocation,type CityRow,type ObserverLocation} from "@/lib/planetarium/observer-location";
 import {validObserverZone} from "@/lib/astronomy/observer-time";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
+import {PositionError,positionIssue,type PositionIssue} from "@/lib/planetarium/device-position";
 import s from "./Planetarium3D.module.css";
 import {useObservatoryLocale,ObservatoryLanguageSwitch,type ObservatoryLanguage} from "./ObservatoryLocale";
 
-export async function readDevicePosition(ask:boolean):Promise<{lat:number;lon:number}>{
+export async function readDevicePosition(ask:boolean):Promise<{lat:number;lon:number;accuracy?:number}>{
  const native=nativeBridge();
  if(native)return native.getLocation(ask);
- if(!navigator.geolocation)throw Error("Brak geolokalizacji");
+ if(!navigator.geolocation)throw new PositionError("unavailable");
  if(!ask){
-  if(!navigator.permissions)throw Error("Nie można zweryfikować uprawnień GPS");
+  if(!navigator.permissions)throw new PositionError("permission");
   const p=await navigator.permissions.query({name:"geolocation"});
-  if(p.state!=="granted")throw Error("Brak zgody na GPS");
+  if(p.state!=="granted")throw new PositionError("permission");
  }
  return new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(
-  p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude}),reject,
+  p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy}),reject,
   {enableHighAccuracy:false,timeout:15000,maximumAge:60000}
  ));
 }
@@ -37,7 +38,8 @@ export default function LocationPicker(p:Props){
  const {language,t}=useObservatoryLocale();
  const [tab,setTab]=useState<"city"|"gps"|"coordinates">("city"),[query,setQuery]=useState(""),[results,setResults]=useState<CityRow[]>([]),[count,setCount]=useState(0),[searchStatus,setSearchStatus]=useState<"idle"|"loading"|"ready"|"error">("idle");
  const [lat,setLat]=useState(""),[lon,setLon]=useState(""),[zone,setZone]=useState(""),[label,setLabel]=useState("");
- const [fix,setFix]=useState<{lat:number;lon:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [fix,setFix]=useState<{lat:number;lon:number;accuracy?:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
+ const [gpsError,setGpsError]=useState<PositionIssue|null>(null);
  const [auto,setAuto]=useState(false),[useDeviceZone,setUseDeviceZone]=useState(false);
  const mounted=useRef(false),request=useRef(0);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;request.current++}},[]);
@@ -55,9 +57,9 @@ export default function LocationPicker(p:Props){
   }).catch(()=>{if(!ctl.signal.aborted)setSearchStatus("error")})},150);
   return()=>{clearTimeout(timer);ctl.abort()};
  },[tab,query,p.assetUrl]);
- function switchTab(t:typeof tab){setTab(t);setError("");setZone("");setUseDeviceZone(false);setFix(null);setBusy(false);request.current++}
+ function switchTab(t:typeof tab){setTab(t);setError("");setGpsError(null);setZone("");setUseDeviceZone(false);setFix(null);setBusy(false);request.current++}
  async function gps(){
-  const seq=++request.current;setBusy(true);setError("");setFix(null);
+  const seq=++request.current;setBusy(true);setError("");setGpsError(null);setFix(null);
   try{
    const position=await readDevicePosition(true);
    if(!mounted.current||seq!==request.current)return;
@@ -65,7 +67,7 @@ export default function LocationPicker(p:Props){
    setFix(position);
    // The device zone is a suggestion, not proof of the geographic time zone.
    setZone(observerDeviceZone()??"");setUseDeviceZone(false);
-  }catch{if(mounted.current&&seq===request.current)setError(t("Nie udało się ustalić położenia. Sprawdź uprawnienia lub wybierz miejscowość.","Unable to get location. Check permissions or choose a city."))}
+  }catch(e){if(mounted.current&&seq===request.current)setGpsError(positionIssue(e))}
   finally{if(mounted.current&&seq===request.current)setBusy(false)}
  }
  function saveCoordinates(){
@@ -75,10 +77,10 @@ export default function LocationPicker(p:Props){
  }
  function saveGps(){
   if(!fix||!validObserverZone(zone)){setError(t("Potwierdź prawidłową strefę czasową miejsca obserwacji.","Confirm a valid time zone for your observation site."));return}
-  const place=parseObserverLocation({id:"device:gps",name:"Lokalizacja GPS",...fix,zone,mode:"gps",auto,deviceZone:useDeviceZone,fixTime:Date.now()});
+  const place=parseObserverLocation({id:"device:gps",name:"Lokalizacja GPS",lat:fix.lat,lon:fix.lon,zone,mode:"gps",auto,deviceZone:useDeviceZone,fixTime:Date.now()});
   if(place)p.choose(place);
  }
- const zoneField=<label className={s.locationField}>Strefa czasowa (IANA)
+ const zoneField=<label className={s.locationField}>{t("Strefa czasowa (IANA)","Time zone (IANA)")}
   <input list="wss-observer-zones" value={zone} placeholder={t("np. Europe/Warsaw","e.g. Europe/London")} onChange={e=>{setZone(e.target.value);setUseDeviceZone(false)}} autoComplete="off"/>
   <datalist id="wss-observer-zones">{zones.map(z=><option key={z} value={z}/>)}</datalist>
  </label>;
@@ -115,7 +117,7 @@ export default function LocationPicker(p:Props){
    {tab==="gps"&&<>
     <p>{t("Lokalizacja pozostaje na tym urządzeniu. GPS uruchamiamy dopiero po Twojej zgodzie.","Your location stays on this device. GPS is used only with your permission.")}</p>
     <button type="button" className={s.locationPrimary} disabled={busy} onClick={()=>void gps()}><Crosshair size={19}/>{busy?t("Ustalanie położenia…","Getting location…"):t("Ustal położenie urządzenia","Get device location")}</button>
-    {fix&&<><p>{fix.lat.toFixed(5)}°, {fix.lon.toFixed(5)}°</p><p>{t("Proponujemy strefę czasową urządzenia. Potwierdź ją lub wybierz strefę tego miejsca, jeżeli ustawienia telefonu są inne.","We suggest your device time zone. Confirm it or select the time zone for this location if your phone settings differ.")}</p>{zoneField}
+    {fix&&<><p>{fix.lat.toFixed(5)}°, {fix.lon.toFixed(5)}°{fix.accuracy!==undefined&&<> · {t("dokładność ok.","accuracy approx.")} {Math.round(fix.accuracy)} m</>}</p><p>{t("Proponujemy strefę czasową urządzenia. Potwierdź ją lub wybierz strefę tego miejsca, jeżeli ustawienia telefonu są inne.","We suggest your device time zone. Confirm it or select the time zone for this location if your phone settings differ.")}</p>{zoneField}
      <label className={s.locationCheck}><input type="checkbox" checked={useDeviceZone} disabled={!observerDeviceZone()} onChange={e=>{setUseDeviceZone(e.target.checked);if(e.target.checked)setZone(observerDeviceZone()!)}}/> {t("Używaj bieżącej strefy czasowej urządzenia","Use the device’s current time zone")}</label>
      <label className={s.locationCheck}><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> {t("Odświeżaj położenie, gdy aplikacja jest aktywna","Refresh location while the app is active")}</label>
      <button type="button" className={s.locationPrimary} disabled={!validObserverZone(zone)} onClick={saveGps}>{t("Użyj tej lokalizacji i strefy","Use this location and time zone")}</button></>}
@@ -126,6 +128,7 @@ export default function LocationPicker(p:Props){
     <label className={s.locationField}>{t("Długość geograficzna (−180 do 180)","Longitude (−180 to 180)")}<input value={lon} inputMode="decimal" onChange={e=>setLon(e.target.value)} placeholder={t("np. −0,12","e.g. −0.12")}/></label>
     {zoneField}<button type="button" className={s.locationPrimary} onClick={saveCoordinates}>{t("Ustaw miejsce obserwacji","Set observation site")}</button>
    </>}
+   {gpsError&&<p role="alert">{gpsError==="permission"?t("Brak uprawnień. W ustawieniach telefonu otwórz Aplikacje → WSS Observatory → Uprawnienia → Lokalizacja i zezwól podczas używania aplikacji.","Location permission denied. Open phone Settings → Apps → WSS Observatory → Permissions → Location and allow while using the app."):gpsError==="disabled"?t("Włącz lokalizację w ustawieniach telefonu i spróbuj ponownie.","Enable device location in Settings and try again."):gpsError==="timeout"?t("Nie uzyskano położenia w wyznaczonym czasie. Spróbuj w miejscu z lepszym sygnałem lub wybierz miejscowość.","Location timed out. Try where the signal is better or choose a city."):gpsError==="services"?t("Usługi lokalizacji Google Play są niedostępne. Sprawdź ustawienia telefonu lub wybierz miejscowość.","Google Play location services are unavailable. Check phone settings or choose a city."):t("Nie udało się odczytać położenia. Spróbuj ponownie lub wybierz miejscowość.","Unable to obtain location. Try again or choose a city.")}</p>}
    {error&&<p role="alert">{error}</p>}
   </div>
  </section></div>
