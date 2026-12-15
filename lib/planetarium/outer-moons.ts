@@ -39,12 +39,13 @@ export function outerMoons(date:Date,loc:SkyPosition,only?:string):SkyObject[]{
  if(!tables.size)return [];
  const time=new AstroTime(date),obs=new Observer(loc.lat,loc.lon,0),site=ObserverVector(time,obs,false),rot=Rotation_EQJ_EQD(time);
  const out:SkyObject[]=[];
+ const parentEn:Record<string,string>={Marsa:"Mars",Saturna:"Saturn",Urana:"Uranus",Neptuna:"Neptune",Plutona:"Pluto"};
  for(const [id,name,aliases,parent] of moons){
   if(only&&only!==id)continue;
   const v=vectorAt(id,time.tt);if(!v)continue;
   const eq=EquatorFromVector(RotateVector(rot,new Vector(v[0]-site.x,v[1]-site.y,v[2]-site.z,time)));
   const h=Horizon(time,obs,eq.ra,eq.dec,"normal");
-  out.push({id,name,aliases,kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope",source:"https://ssd.jpl.nasa.gov/horizons/",note:"Księżyc "+parent+". Odległość od obserwatora "+eq.dist.toFixed(4)+" au. Pozycja według JPL Horizons (grudzień 2026 i styczeń 2027). Model nie uwzględnia zakryć przez planetę."});
+  out.push({id,name,aliases,kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope",source:"https://ssd.jpl.nasa.gov/horizons/",noteEn:"Moon of "+parentEn[parent]+". Observer distance: "+eq.dist.toFixed(4)+" au. Position from JPL Horizons (December 2026 and January 2027). Planetary occultations are not modelled.",note:"Księżyc "+parent+". Odległość od obserwatora "+eq.dist.toFixed(4)+" au. Pozycja według JPL Horizons (grudzień 2026 i styczeń 2027). Model nie uwzględnia zakryć przez planetę."});
  }
  return out;
 }
