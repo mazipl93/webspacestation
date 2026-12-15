@@ -47,3 +47,15 @@ test("All ten bundled Atlas descriptions have an English translation without sta
   assert.notEqual(note,entry.note);
  }
 });
+
+test("NGC 595 legacy technical wording is removed while a later CMS edit is preserved",()=>{
+ const o={id:"ngc595",name:"NGC 595",kind:"deep" as const,equipment:"telescope" as const,alt:0,az:0,href:"/atlas/mglawice/ngc595",note:"W ramieniu Galaktyki Trójkąta (M33) młode gwiazdy rozświetlają obłok wodoru. Mgławica zajmuje niespełna dwie minuty łuku. Wybierz „Zbliż”, żeby zobaczyć szczegóły na mapie, lub „Zdjęcie”, żeby otworzyć kadr Hubble’a."};
+ assert.ok(!fieldNote(o).includes("Wybierz"));assert.match(fieldNote(o,undefined,"en"),/hydrogen cloud/);
+ assert.equal(fieldNote({...o,note:"Nowa treść po zmianie w Atlasie."}),"Nowa treść po zmianie w Atlasie.");
+});
+test("Known NGC catalogue types produce bilingual notes without invented properties",()=>{
+ const o={id:"ngc265",name:"NGC 265 · Gromada otwarta",kind:"deep" as const,equipment:"telescope" as const,alt:0,az:0,angularSize:"3.5"};
+ assert.match(fieldNote(o),/Gromada otwarta/);assert.match(fieldNote(o,undefined,"en"),/Open cluster/);
+ assert.match(fieldNote(o,undefined,"en"),/3.5′/);
+ assert.equal(fieldNote({...o,name:"NGC 265"}),"");
+});
