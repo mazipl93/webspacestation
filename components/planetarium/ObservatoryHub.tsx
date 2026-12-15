@@ -6,7 +6,7 @@ import {useEffect,useState} from "react";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
 import {photoLimit,setPhotoLimit,allowed,preview as platePreview,clearPhotos,photoBytes,networkMode,photo,type Mode} from "@/lib/planetarium/sky-network";
 import type {OpticalField} from "@/lib/planetarium/optical-geometry";
-import {surveyCardForObject,surveyImageKey,SURVEY_CREDIT,type SurveyCard} from "@/lib/planetarium/survey-cards";
+import {surveyCardForObject,surveyImageKey,type SurveyCard} from "@/lib/planetarium/survey-cards";
 import type {SkyObject} from "@/lib/astronomy/sky-types";
 import s from "./Planetarium3D.module.css";
 
