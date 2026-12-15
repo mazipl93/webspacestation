@@ -1,6 +1,7 @@
 import type {SkyObject} from "@/lib/astronomy/sky-types";
 import {STAR_BY_ID} from "./named-stars";
 import {MESSIER} from "./messier";
+import {messierEditorial} from "./editorial-messier";
 import type {StarMetadata} from "./catalogue-star";
 import {englishNotes,translatedBaselineNote,translatedCatalogueName} from "./english-objects";
 
@@ -52,6 +53,9 @@ export function fieldNote(o:SkyObject,meta?:StarMetadata,language:"pl"|"en"="pl"
  // Published editorial notes take precedence over a local fallback, including edits to an existing ID.
  const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
  if(published)return o.id==="ngc595"&&published===legacyNgc595?ngc595Editorial:published;
+ if(o.note?.trim()&&o.id.startsWith("user-"))return o.note;
+ const messier=MESSIER.find(m=>m.n===o.messier);
+ if(messier)return messierEditorial(messier,"pl");
  if(notes[key])return notes[key]+(o.kind==="star"&&o.constellation&&!notes[key].includes(o.constellation)?" Gwiazdozbiór: "+o.constellation+".":"");
  if(o.id==="iss")return "Międzynarodowa Stacja Kosmiczna to załogowe laboratorium na orbicie Ziemi. Podczas oświetlonego przelotu może być widoczna jako jasny punkt.";
  if(o.id.startsWith("sat-"))return "Satelita na orbicie okołoziemskiej. Jego widoczność zależy od położenia, oświetlenia i warunków obserwacji.";
@@ -76,6 +80,8 @@ function englishFieldNote(o:SkyObject,meta?:StarMetadata){
  const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
  if(o.noteEn?.trim())return o.noteEn.trim();
  if(published)return translatedBaselineNote(published)??[englishNotes[key],"Original Atlas description (Polish): "+published].filter(Boolean).join(" ");
+ const messier=MESSIER.find(m=>m.n===o.messier);
+ if(messier)return messierEditorial(messier,"en");
  if(englishNotes[key])return englishNotes[key];
  if(o.id.startsWith("sat-"))return "Earth-orbiting satellite. Visibility depends on position, illumination and observing conditions.";
  if(o.kind==="star"){
