@@ -1,4 +1,5 @@
 import {useObservatoryLocale} from "./ObservatoryLocale";
+import {englishSyncStatus} from "@/lib/planetarium/english-objects";
 import {Tonight} from "./Tonight";
 import type {SkyCatalogue,SkyPosition} from "@/lib/astronomy/sky-types";
 import {useEffect,useState} from "react";
@@ -65,7 +66,7 @@ export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,asset
  {star&&!sats.some(o=>o.id.startsWith("sat-"))&&<p>{t("Brak aktualnych orbit Starlink dla tej chwili.","No valid Starlink orbits for this instant.")}</p>}
  {sats.map(o=><button key={o.id} onClick={()=>choose(o)}>{o.name} · {o.alt.toFixed(1)}°　↗</button>)}
  <p>{t("Źródła orbit · CelesTrak, Where the ISS at, SatNOGS, TLE API (Ivan Stanojević)","Orbit sources · CelesTrak, Where the ISS at, SatNOGS, TLE API (Ivan Stanojević)")}</p></>:<>
- <p>{status}</p>
+ <p>{language==="en"?englishSyncStatus(status):status}</p>
  <label>{t("Pobieranie","Downloads")}<select value={mode} onChange={e=>{const m=e.target.value as Mode;localStorage.setItem("wss-network",m);change(m);window.dispatchEvent(new Event("wss-mode"));sync()}}><option value="auto">{nativeBridge()?t("Wi-Fi i dane komórkowe","Wi-Fi and mobile data"):t("Dostęp do internetu","Internet access")}</option>{nativeBridge()&&<option value="wifi">{t("Tylko Wi-Fi","Wi-Fi only")}</option>}<option value="offline">Offline</option></select></label>
  <button onClick={sync}>{t("Odśwież katalog i orbity","Refresh catalogue and orbits")}</button>
  <p>{t("Pozycje liczymy na urządzeniu. Synchronizacja nie wymaga przesyłania współrzędnych GPS.","Positions are calculated on the device. Synchronization does not transmit GPS coordinates.")}</p>
