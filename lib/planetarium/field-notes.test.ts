@@ -35,7 +35,9 @@ test("English notes preserve updated server text and use an explicit English tra
  assert.equal(fieldNote({...object,noteEn:"New editorial description."}),"Nowy opis redakcji.");
 });
 test("All ten bundled Atlas descriptions have an English translation without stale source text",()=>{
- const sky=planetariumAt(new Date("2026-12-15T00:00:00Z"),{lat:-33.86,lon:151.21},baseline.data);
+ const data=baseline.data;
+ assert.ok(validCatalogue(data));
+ const sky=planetariumAt(new Date("2026-12-15T00:00:00Z"),{lat:-33.86,lon:151.21},data);
  for(const entry of baseline.data.fixed){
   const found=sky.objects.find(o=>o.id===entry.slug);
   assert.ok(found,entry.slug);
