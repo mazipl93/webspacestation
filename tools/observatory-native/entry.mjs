@@ -14,6 +14,10 @@ if(Capacitor.isNativePlatform()){
   }catch{}
  };
  void App.addListener("appUrlOpen",launch);
+ if(platform==="android")void App.addListener("backButton",()=>{
+  const handled=!window.dispatchEvent(new Event("wss-native-back",{cancelable:true}));
+  if(!handled)void App.minimizeApp().catch(()=>{});
+ });
  void App.getLaunchUrl().then(launch).catch(()=>{});
  const aim=registerPlugin("SkyAim");
  globalThis.wssNative={
