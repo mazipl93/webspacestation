@@ -2,7 +2,7 @@ name: Observatory ALPHA.25 offline browser checks
 on:
   push:
     branches: [experiment/observatory-alpha25]
-    paths: [.github/workflows/observatory-alpha25-browser.yml, scripts/test-observatory-browser.mjs]
+    paths: [.github/workflows/observatory-alpha25-browser.yml, scripts/test-observatory-browser.mjs, lib/astronomy/**, lib/atlas/**, lib/planetarium/**, components/planetarium/**]
   workflow_dispatch:
 permissions:
   contents: read

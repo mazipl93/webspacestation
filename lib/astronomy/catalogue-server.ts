@@ -27,7 +27,7 @@ async function read():Promise<SkyCatalogue>{
    if(observation.kind!=="fixed")continue;
    const profile=observation.observing??INITIAL_PROFILES[row.slug];
    if(!profile||profile.equipment==="off")continue;
-   fixed.push({slug:row.slug,name:row.name,category:row.category,href,ra:observation.ra,dec:observation.dec,constellation:observation.constellation,equipment:profile.equipment,note:profile.note??"",source:profile.source});
+   fixed.push({slug:row.slug,name:row.name,category:row.category,href,ra:observation.ra,dec:observation.dec,constellation:observation.constellation,equipment:profile.equipment,note:profile.note??"",...(profile.noteEn?{noteEn:profile.noteEn}:{}),source:profile.source});
   }catch{ /* invalid legacy configuration must not break the planner */ }
  }
  return {fixed,solarLinks,limited:rows.length>LIMIT};

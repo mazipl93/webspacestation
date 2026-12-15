@@ -2,7 +2,7 @@ name: Observatory ALPHA.25 unsigned native build
 on:
   push:
     branches: [experiment/observatory-alpha25]
-    paths: [.github/workflows/observatory-alpha25-native.yml]
+    paths: [.github/workflows/observatory-alpha25-native.yml, lib/astronomy/**, lib/planetarium/**, components/planetarium/**, scripts/observatory-android.mjs, tools/observatory-native/**]
   workflow_dispatch:
 permissions:
   contents: read
