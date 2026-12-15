@@ -1,5 +1,5 @@
 import {useObservatoryLocale} from "./ObservatoryLocale";
-import {englishSyncStatus} from "@/lib/planetarium/english-objects";
+import {displayObjectName,englishSyncStatus} from "@/lib/planetarium/english-objects";
 import {Tonight} from "./Tonight";
 import type {SkyCatalogue,SkyPosition} from "@/lib/astronomy/sky-types";
 import {useEffect,useState} from "react";
@@ -39,8 +39,8 @@ export function LargePhoto({id,preview,name}:{id:string;preview:string;name:stri
  },[id]);
  return <><SkyPreview src={src} alt={name}/>{status&&<small>{status==="loading"?t("Pobieranie pełnego kadru","Loading full image"):t("Podgląd · pełny kadr niedostępny","Preview · full image unavailable")}</small>}</>;
 }
-type Props={zone:string;time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];surveyCards:readonly SurveyCard[];assetUrl:(key:string)=>string;objects:SkyObject[];choose:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
-export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,assetUrl,objects,choose,close,iss,star,toggle,sync,status}:Props){
+type Props={zone:string;time:number;loc:SkyPosition;catalogue:SkyCatalogue;fields:readonly OpticalField[];surveyCards:readonly SurveyCard[];assetUrl:(key:string)=>string;objects:SkyObject[];choose:(obj:SkyObject)=>void;openPhoto:(obj:SkyObject)=>void;close:()=>void;iss:boolean;star:boolean;toggle:(group:"iss"|"star")=>void;sync:()=>void;status:string};
+export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,assetUrl,objects,choose,openPhoto,close,iss,star,toggle,sync,status}:Props){
  const {language,t}=useObservatoryLocale();
  const [limit,setLimit]=useState(photoLimit);
  const [tab,select]=useState(0),[above,filter]=useState(false),[bytes,size]=useState(0),[mode,change]=useState(networkMode);
@@ -57,8 +57,8 @@ export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,asset
  <nav>{[t("Fotografie","Photos"),t("Satelity","Satellites"),t("Dane","Data"),t("Tej nocy","Tonight")].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</nav>
  <div key={tab} className={s.hubPage}>
  {tab===3?<Tonight zone={zone} time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length+surveyList.length} {t("kadrów","images")} <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> {t("Nad horyzontem","Above horizon")}</span></label>
- <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
- <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong><small>{field.credit}</small></button>)}{surveyList.map(({card,obj})=><button key={"survey-"+card.id} onClick={()=>choose(obj)}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><small>{card.name} · {obj.alt.toFixed(1)}°</small><strong>DESI DR10</strong><small>{SURVEY_CREDIT}</small></button>)}</div></>:tab===1?<>
+ <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} type="button" onClick={()=>openPhoto(obj)} aria-label={displayObjectName(obj,language)+" · "+t("Fotografia, autorzy i licencja","Photograph, credits and licence")}>
+ <SkyPreview lazy src={platePreview(field.id)}/><div className={s.frameCaption}><small>{field.id.toUpperCase()} · {obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{displayObjectName(obj,language)}</strong><small>{t("Autorzy i licencja","Credits and licence")} ↗</small></div></button>)}{surveyList.map(({card,obj})=><button key={"survey-"+card.id} type="button" onClick={()=>openPhoto(obj)} aria-label={displayObjectName(obj,language)+" · "+t("Fotografia, autorzy i licencja","Photograph, credits and licence")}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><div className={s.frameCaption}><small>{card.name} · {obj.alt.toFixed(1)}°</small><strong>{displayObjectName(obj,language)}</strong><small>{t("Autorzy i licencja","Credits and licence")} ↗</small></div></button>)}</div></>:tab===1?<>
  <label>{t("Stacja ISS","International Space Station")}<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
  <label>{t("Starlink · do 24 obiektów","Starlink · up to 24 objects")}<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>{t("Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.","Positions calculated from orbital elements. Visibility also depends on illumination and sky brightness.")}</p>
