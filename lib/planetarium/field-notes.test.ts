@@ -59,3 +59,16 @@ test("Known NGC catalogue types produce bilingual notes without invented propert
  assert.match(fieldNote(o,undefined,"en"),/3.5′/);
  assert.equal(fieldNote({...o,name:"NGC 265"}),"");
 });
+
+test("All 110 Messier targets have useful Polish and English descriptions",()=>{
+ const c=baseline.data;assert.ok(validCatalogue(c));
+ const sky=planetariumAt(new Date("2026-12-15T00:00:00Z"),{lat:54.35,lon:18.65},c);
+ const seen=new Set<number>();
+ for(const o of sky.objects){if(!o.messier)continue;seen.add(o.messier);
+  const pl=fieldNote(o),en=fieldNote(o,undefined,"en");
+  assert.ok(pl.length>20,"M"+o.messier+" PL");
+  assert.ok(en.length>20,"M"+o.messier+" EN");
+  assert.notEqual(pl,en);assert.ok(!en.includes("Original Atlas description"),"M"+o.messier);
+ }
+ assert.equal(seen.size,110);
+});
