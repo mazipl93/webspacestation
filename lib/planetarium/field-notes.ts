@@ -2,7 +2,7 @@ import type {SkyObject} from "@/lib/astronomy/sky-types";
 import {STAR_BY_ID} from "./named-stars";
 import {MESSIER} from "./messier";
 import type {StarMetadata} from "./catalogue-star";
-import {englishNotes,translatedBaselineNote} from "./english-objects";
+import {englishNotes,translatedBaselineNote,translatedCatalogueName} from "./english-objects";
 
 // Editorial notes based on NASA Solar System Exploration and Hubble's Messier catalogue.
 // https://science.nasa.gov/solar-system/planets/
@@ -31,13 +31,27 @@ const notes:Record<string,string>={
  m13:"W Wielkiej Gromadzie Herkulesa najpierw dostrzeżesz jasne, zwarte centrum. Pojedyncze gwiazdy najłatwiej rozdzielić na obrzeżach."
 };
 const kinds:Record<string,string>={s:"Galaktyka spiralna",e:"Galaktyka",i:"Galaktyka nieregularna",gc:"Gromada kulista",oc:"Gromada otwarta",pn:"Mgławica planetarna",sfr:"Obszar powstawania gwiazd",snr:"Pozostałość po supernowej",rn:"Mgławica refleksyjna"};
+const legacyNgc595="W ramieniu Galaktyki Trójkąta (M33) młode gwiazdy rozświetlają obłok wodoru. Mgławica zajmuje niespełna dwie minuty łuku. Wybierz „Zbliż”, żeby zobaczyć szczegóły na mapie, lub „Zdjęcie”, żeby otworzyć kadr Hubble’a.";
+const ngc595Editorial="W ramieniu Galaktyki Trójkąta (M33) młode gwiazdy rozświetlają obłok wodoru. Mgławica zajmuje niespełna dwie minuty łuku.";
+function catalogueNote(o:SkyObject,language:"pl"|"en"){
+ if(o.kind!=="deep"||!/^ngc[- ]?\d+$/i.test(o.id))return "";
+ const [prefix,...parts]=o.name.split(" · ");
+ if(!/^NGC\s+\d+$/i.test(prefix)||!parts.length)return "";
+ const type=parts.join(" · ");
+ const translated=translatedCatalogueName(o.name);
+ if(translated===o.name)return "";
+ const size=o.angularSize?.trim();
+ const validSize=size&&/^\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?)?$/.test(size);
+ const dimension=validSize?(language==="pl"?" Rozmiar kątowy w katalogu: ":" Catalogue angular size: ")+size.replace(/x/g," × ")+"′.":"";
+ return language==="pl"?type+"."+dimension+" Przy obserwacji zacznij od małego powiększenia.":translated.split(" · ").slice(1).join(" · ")+"."+dimension+" Start observing at low magnification.";
+}
 export function fieldNote(o:SkyObject,meta?:StarMetadata,language:"pl"|"en"="pl"){
  if(language==="en")return englishFieldNote(o,meta);
  if(/^user-[a-f0-9]{32}$/.test(o.id))return o.note||"Własny punkt obserwacji (ICRS/J2000).";
  const key=o.messier?"m"+o.messier:o.id;
  // Published editorial notes take precedence over a local fallback, including edits to an existing ID.
  const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
- if(published)return published;
+ if(published)return o.id==="ngc595"&&published===legacyNgc595?ngc595Editorial:published;
  if(notes[key])return notes[key]+(o.kind==="star"&&o.constellation&&!notes[key].includes(o.constellation)?" Gwiazdozbiór: "+o.constellation+".":"");
  if(o.id==="iss")return "Międzynarodowa Stacja Kosmiczna to załogowe laboratorium na orbicie Ziemi. Podczas oświetlonego przelotu może być widoczna jako jasny punkt.";
  if(o.id.startsWith("sat-"))return "Satelita na orbicie okołoziemskiej. Jego widoczność zależy od położenia, oświetlenia i warunków obserwacji.";
@@ -50,7 +64,7 @@ export function fieldNote(o:SkyObject,meta?:StarMetadata,language:"pl"|"en"="pl"
  }
  const type=MESSIER.find(m=>m.n===o.messier)?.type;
  if(type&&kinds[type])return kinds[type]+(o.angularSize?" o rozmiarze kątowym "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Zacznij od małego powiększenia, a po odnalezieniu obiektu zwiększ je, żeby dostrzec drobne szczegóły.":"Do pierwszej obserwacji wybierz szerokie pole widzenia.");
- return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?o.note:"";
+ return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?o.note:catalogueNote(o,"pl");
 }
 
 const englishKinds:Record<string,string>={s:"Spiral galaxy",e:"Galaxy",i:"Irregular galaxy",gc:"Globular cluster",oc:"Open cluster",pn:"Planetary nebula",sfr:"Star-forming region",snr:"Supernova remnant",rn:"Reflection nebula"};
@@ -70,5 +84,5 @@ function englishFieldNote(o:SkyObject,meta?:StarMetadata){
  }
  const type=MESSIER.find(m=>m.n===o.messier)?.type;
  if(type&&englishKinds[type])return englishKinds[type]+(o.angularSize?" with angular size "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Start at low magnification, then increase it to examine details.":"Use a wide field of view for your first observation.");
- return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?"Original catalogue description: "+o.note:"";
+ return o.note&&!/^OpenNGC\s*·\s*pozycja J2000$/.test(o.note)?"Original catalogue description: "+o.note:catalogueNote(o,"en");
 }
