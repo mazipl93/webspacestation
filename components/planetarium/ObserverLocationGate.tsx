@@ -53,6 +53,11 @@ export default function ObserverLocationGate({assetUrl,children}:{assetUrl:(key:
   wake();
   return()=>{live=false;clearInterval(timer);document.removeEventListener("visibilitychange",wake);window.removeEventListener("pageshow",wake);cleanupNative?.()};
  },[mode,auto,deviceZone,selectionVersion,t]);
+ useEffect(()=>{
+  const back=(event:Event)=>{if(open&&state?.selected){event.preventDefault();setOpen(false)}};
+  window.addEventListener("wss-native-back",back,true);
+  return()=>window.removeEventListener("wss-native-back",back,true);
+ },[open,state?.selected]);
  function choose(p:ObserverLocation){
   const valid=parseObserverLocation(p);if(!valid)return;
   selectionToken.current++;bumpSelection(n=>n+1);setGpsIssue("");
