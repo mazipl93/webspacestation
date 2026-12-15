@@ -9,7 +9,7 @@ import s from "./Planetarium3D.module.css";
 type Props={open:boolean;ctx:MountContext;close:()=>void;onSnapshot:(state:MountState|null)=>void;onCenter:(state:MountState)=>void};
 export default function TelescopeControl(p:Props){
  const {t}=useObservatoryLocale(),[mode,setMode]=useState<MountMode>("demo"),[host,setHost]=useState(""),[port,setPort]=useState("32323"),[device,setDevice]=useState("0"),[consent,setConsent]=useState(false),[snapshot,setSnapshot]=useState<MountState|null>(null),[connected,setConnected]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[log,setLog]=useState<string[]>([]),[found,setFound]=useState<{host:string;port:number}[]>([]),[usb,setUsb]=useState<{name:string;vendor:number;product:number}[]|null>(null);
- const driver=useRef<MountDriver|null>(null),ctx=useRef(p.ctx),session=useRef(0),working=useRef(false),polling=useRef(false),active=useRef(true),state=useRef<MountState|null>(null),mounted=useRef(false),notify=useRef(p.onSnapshot);
+ const driver=useRef<MountDriver|null>(null),ctx=useRef(p.ctx),session=useRef(0),working=useRef(false),permissionPending=useRef(false),polling=useRef(false),active=useRef(true),state=useRef<MountState|null>(null),mounted=useRef(false),notify=useRef(p.onSnapshot);
  ctx.current=p.ctx;notify.current=p.onSnapshot;
  const tr=(pl:string,en:string)=>t(pl,en);
  function report(msg:string){setLog(old=>[new Date().toLocaleTimeString()+" · "+msg,...old].slice(0,20))}
@@ -18,17 +18,17 @@ export default function TelescopeControl(p:Props){
  function disconnect(){session.current++;driver.current=null;working.current=false;setBusy(false);setConnected(false);publish(null);setConsent(false);setError("");report(tr("Rozłączono","Disconnected"))}
  async function poll(){
   const d=driver.current,id=session.current;if(!d||working.current||polling.current||!active.current)return;polling.current=true;
-  try{const value=await d.read(ctx.current);if(mounted.current&&id===session.current&&active.current){publish(value);setError("")}}
-  catch(e){if(mounted.current&&id===session.current){publish(null);setError(errorText(e));}}
+  try{const value=await d.read(ctx.current);if(mounted.current&&id===session.current&&active.current&&!working.current){publish(value);setError("")}}
+  catch(e){if(mounted.current&&id===session.current&&!working.current){publish(null);setError(errorText(e));}}
   finally{polling.current=false}
  }
  useEffect(()=>{
   mounted.current=true;const timer=window.setInterval(()=>void poll(),1250);
   let cleanup:(()=>void)|undefined;
-  const native=nativeBridge();if(native)void native.onActiveChange(value=>{active.current=value;if(!value){session.current++;publish(null)}else void poll()}).then(remove=>{if(mounted.current)cleanup=remove;else remove()}).catch(()=>{});
+  const native=nativeBridge();if(native)void native.onActiveChange(value=>{active.current=value;if(!value){publish(null);if(!permissionPending.current){session.current++;working.current=false;setBusy(false)}}else void poll()}).then(remove=>{if(mounted.current)cleanup=remove;else remove()}).catch(()=>{});
   return()=>{mounted.current=false;session.current++;driver.current=null;window.clearInterval(timer);cleanup?.();notify.current(null)};
  },[]);
- async function allowed(){const bridge=nativeBridge()?.telescope;if(!bridge)throw Error(tr("Wymagany Android","Android required"));if(!(await bridge.permission()).granted)throw Error(tr("Brak zgody na sieć lokalną","Local network permission denied"));return bridge}
+ async function allowed(){const bridge=nativeBridge()?.telescope;if(!bridge)throw Error(tr("Wymagany Android","Android required"));permissionPending.current=true;try{if(!(await bridge.permission()).granted)throw Error(tr("Brak zgody na sieć lokalną","Local network permission denied"));return bridge}finally{permissionPending.current=false}}
  async function connect(){
   if(working.current)return;working.current=true;setBusy(true);setError("");const id=++session.current;driver.current=null;publish(null);setConnected(false);
   try{
@@ -37,7 +37,7 @@ export default function TelescopeControl(p:Props){
    else{
     if(mode==="alpaca-sim"&&!consent)throw Error(tr("Potwierdź, że to wyłącznie symulator","Confirm this is a simulator only"));
     const ep=endpoint(host.trim(),Number(port),Number(device)),bridge=await allowed();
-    if(id!==session.current||!active.current)return;
+    if(id!==session.current)return;if(!active.current)throw Error(tr("Wróć do aplikacji i ponów połączenie.","Return to the app and retry the connection."));
     const transport=async(req:Parameters<typeof bridge.request>[0])=>(await bridge.request(req)).body;
     d=mode==="synscan"?synscanMount(transport,ep):alpacaMount(transport,ep,mode==="alpaca-sim");
    }
@@ -47,13 +47,13 @@ export default function TelescopeControl(p:Props){
   finally{if(id===session.current){working.current=false;setBusy(false)}}
  }
  async function auxiliary(kind:"discover"|"usb"){
-  if(working.current)return;working.current=true;setBusy(true);setError("");
-  try{if(kind==="discover"){const b=await allowed();const r=await b.discover();setFound(r.devices);report(tr("Wykryto serwery: ","Discovered servers: ")+r.devices.length)}else{const b=nativeBridge()?.telescope;if(!b)throw Error("Android required");const r=await b.usb();setUsb(r.devices);report(tr("Urządzenia USB: ","USB devices: ")+r.devices.length)}}catch(e){setError(errorText(e))}
-  finally{working.current=false;setBusy(false)}
+  if(working.current)return;working.current=true;setBusy(true);setError("");const id=++session.current;
+  try{if(kind==="discover"){const b=await allowed();if(id!==session.current||!active.current)return;const r=await b.discover();if(id!==session.current)return;setFound(r.devices);report(tr("Wykryto serwery: ","Discovered servers: ")+r.devices.length)}else{const b=nativeBridge()?.telescope;if(!b)throw Error("Android required");const r=await b.usb();if(id!==session.current)return;setUsb(r.devices);report(tr("Urządzenia USB: ","USB devices: ")+r.devices.length)}}catch(e){if(id===session.current)setError(errorText(e))}
+  finally{if(id===session.current){working.current=false;setBusy(false)}}
  }
  async function command(k:"goto"|"track"|"abort"|"park"|"unpark"){
-  const d=driver.current,id=session.current,v=state.current;if(!d||!v||!v.control||working.current||!active.current)return;
-  working.current=true;setBusy(true);setError("");
+  const d=driver.current,v=state.current;if(!d||!v||!v.control||working.current||!active.current)return;
+  const id=++session.current;working.current=true;setBusy(true);setError("");
   try{
    if(k==="goto"){if(Date.now()-v.at>6000)throw Error("stale");const block=targetBlock(ctx.current,v);if(block)throw Error(block);await d.goto(ctx.current)}
    if(k==="track")await d.track(!v.tracking,ctx.current);
@@ -61,7 +61,7 @@ export default function TelescopeControl(p:Props){
    if(k==="park")await d.park();
    if(k==="unpark")await d.unpark();
    if(id!==session.current||!active.current)return;
-   publish(await d.read(ctx.current));report(k==="goto"?"GoTo":k==="abort"?"Stop":k);
+   const fresh=await d.read(ctx.current);if(id!==session.current||!active.current)return;publish(fresh);report(k==="goto"?"GoTo":k==="abort"?"Stop":k);
   }catch(e){if(id===session.current){publish(null);setError(errorText(e));report(errorText(e))}}
   finally{if(id===session.current){working.current=false;setBusy(false)}}
  }

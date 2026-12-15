@@ -109,7 +109,10 @@ try{
  console.log("ALPHA.25: compact photo cards, complete credit access and back navigation verified in browser");
  console.log("Mobile: explicit location, English/Polish, real offline city search, sky startup, custom object save/reload and gallery keyboard scrolling verified");
  // Android-only module smoke: install a fake native bridge, not a physical mount.
- await page.addInitScript(()=>{globalThis.wssNative={platform:"android",wifi:async()=>true,getLocation:async()=>{throw Error("offline test")},onActiveChange:async cb=>{cb(true);return ()=>{}},telescope:{permission:async()=>({granted:true}),request:async()=>{throw Error("no physical network")},discover:async()=>({devices:[]}),usb:async()=>({devices:[]})}}});
+ await page.addInitScript(()=>{
+  const values={name:"Mock physical read-only mount",connected:true,canslewasync:true,cansettracking:true,canpark:true,canunpark:true,rightascension:5,declination:-20,azimuth:180,altitude:30,tracking:true,slewing:false,atpark:false,equatorialsystem:2,sitelatitude:-33.86785,sitelongitude:151.20732};
+  globalThis.wssNative={platform:"android",wifi:async()=>true,getLocation:async()=>{throw Error("offline test")},onActiveChange:async cb=>{const f=e=>cb(e.detail);window.addEventListener("wss-test-active",f);cb(true);return ()=>window.removeEventListener("wss-test-active",f)},telescope:{permission:async()=>{window.dispatchEvent(new CustomEvent("wss-test-active",{detail:false}));await Promise.resolve();window.dispatchEvent(new CustomEvent("wss-test-active",{detail:true}));return {granted:true}},request:async r=>{if(r.method!=="GET")throw Error("Unexpected physical write");if(globalThis.wssTestFail)throw Error("Simulated network loss");return {body:JSON.stringify({ErrorNumber:0,Value:values[r.member]})}},discover:async()=>({devices:[]}),usb:async()=>({devices:[]})}};
+ });
  await page.reload();await page.locator('main[data-ready="true"]').waitFor({timeout:90000});
  await page.getByRole("button",{name:"Settings",exact:true}).click();
  await page.getByRole("button",{name:/^Telescope Simulator and mount connection/}).click();
@@ -122,6 +125,16 @@ try{
  await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
  await tel.getByRole("button",{name:"Stop",exact:true}).click();
  await visible(tel.getByRole("button",{name:"Start tracking",exact:true}));
+ await tel.getByRole("button",{name:"Disconnect",exact:true}).click();
+ await tel.getByRole("combobox",{name:"Connection mode"}).selectOption("alpaca");
+ await tel.getByRole("textbox",{name:"IP",exact:true}).fill("127.0.0.1");
+ await tel.getByRole("button",{name:"Connect",exact:true}).click();
+ await visible(tel.getByText("Mock physical read-only mount",{exact:true}));
+ assert.equal(await tel.getByRole("button",{name:"Slew to object – GoTo",exact:true}).count(),0,"No motion controls on real mount");
+ await page.evaluate(()=>{globalThis.wssTestFail=true});
+ await visible(tel.getByText("Telemetry unavailable",{exact:true}));
+ await page.evaluate(()=>{globalThis.wssTestFail=false});
+ await visible(tel.getByText("Mock physical read-only mount",{exact:true}));
  await tel.getByRole("button",{name:"Disconnect",exact:true}).click();
  await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
  await tel.waitFor({state:"hidden"});
