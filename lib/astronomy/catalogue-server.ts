@@ -7,7 +7,8 @@ import {parseObservation} from "@/lib/atlas/observation-config";
 import {effectiveObservation} from "@/lib/atlas/observation-defaults";
 import {INITIAL_PROFILES} from "./observing-profile";
 import type {SkyCatalogue,FixedSkyObject} from "./sky-types";
-const solarSlugs=["ksiezyc","merkury","wenus","mars","jowisz","saturn","uran","neptun"];
+// Include only published Atlas revisions; preserve v21/v23 pagination and photos.
+const solarSlugs=["ksiezyc","merkury","wenus","mars","jowisz","saturn","uran","neptun","iss","slonce","io","europa","ganimedes","kallisto"];
 const initialSlugs=Object.keys(INITIAL_PROFILES);
 const LIMIT=240;
 type Row={slug:string;category:string;name:string|null;observation:unknown};
