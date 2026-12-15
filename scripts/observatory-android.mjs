@@ -56,15 +56,17 @@ if(await exists(android)){const vars=await readFile(path.join(android,"variables
 if(!await exists(android))run(process.execPath,[cap,"add","android"],workspace);
 const vars=await readFile(path.join(android,"variables.gradle"),"utf8");
 if(!/\bminSdkVersion\s*=\s*26\b/.test(vars)||!/\bcompileSdkVersion\s*=\s*37\b/.test(vars))throw Error("Generated project does not match Capacitor 9 SDK requirements");
-const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 19").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.26"');await writeFile(gradle,gradleText);
+const gradle=path.join(android,"app/build.gradle");let gradleText=await readFile(gradle,"utf8");if(!/\bversionCode\s+\d+/.test(gradleText)||!/\bversionName\s+["'][^"']+["']/.test(gradleText))throw Error("Unexpected Android version format");gradleText=gradleText.replace(/\bversionCode\s+\d+/,"versionCode 20").replace(/\bversionName\s+["'][^"']+["']/,'versionName "3.0-alpha.27"');await writeFile(gradle,gradleText);
 const javaDir=path.join(android,"app/src/main/java/pl/webspacestation/observatory");
 await copyFile(path.join(template,"SkyAim.java"),path.join(javaDir,"SkyAim.java"));
+await copyFile(path.join(template,"WssTelescope.java"),path.join(javaDir,"WssTelescope.java"));
 const activity=path.join(javaDir,"MainActivity.java");
 const source=await readFile(activity,"utf8");
 if(!source.includes("registerPlugin(SkyAim.class)")){
   if(!source.includes("super.onCreate(savedInstanceState);"))throw Error("Unexpected activity");
-  await writeFile(activity,source.replace("super.onCreate(savedInstanceState);","registerPlugin(SkyAim.class);\n        super.onCreate(savedInstanceState);"));
+  await writeFile(activity,source.replace("super.onCreate(savedInstanceState);","registerPlugin(SkyAim.class);\n        registerPlugin(WssTelescope.class);\n        super.onCreate(savedInstanceState);"));
 }
+const activityNow=await readFile(activity,"utf8");if(!activityNow.includes("registerPlugin(WssTelescope.class);"))await writeFile(activity,activityNow.replace("registerPlugin(SkyAim.class);","registerPlugin(SkyAim.class);\n        registerPlugin(WssTelescope.class);"));
 const resources = path.join(android, "app/src/main/res");
 const branding = path.join(template, "branding");
 await copyFile(path.join(branding, "observatory.xml"), path.join(resources, "drawable/observatory.xml"));
@@ -83,7 +85,7 @@ const launchTheme = (await readFile(styles, "utf8")).replace(
 await writeFile(styles, launchTheme);
 const mf=path.join(android,"app/src/main/AndroidManifest.xml");
 let xml=await readFile(mf,"utf8");
-for(const permission of ["android.permission.VIBRATE","android.permission.ACCESS_NETWORK_STATE","android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
+for(const permission of ["android.permission.VIBRATE","android.permission.ACCESS_NETWORK_STATE","android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.ACCESS_LOCAL_NETWORK"]){if(!xml.includes('android:name="'+permission+'"'))xml=xml.replace("</manifest>",'    <uses-permission android:name="'+permission+'" />\n</manifest>')}
 if(!xml.includes('android:scheme="wssobservatory"')){
  if(!xml.includes("</activity>"))throw Error("MainActivity missing");
  xml=xml.replace("</activity>",`<intent-filter>

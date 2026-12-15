@@ -108,6 +108,24 @@ try{
  assert.equal(await back(),true);await hub.waitFor({state:"hidden"});
  console.log("ALPHA.25: compact photo cards, complete credit access and back navigation verified in browser");
  console.log("Mobile: explicit location, English/Polish, real offline city search, sky startup, custom object save/reload and gallery keyboard scrolling verified");
+ // Android-only module smoke: install a fake native bridge, not a physical mount.
+ await page.addInitScript(()=>{globalThis.wssNative={platform:"android",wifi:async()=>true,getLocation:async()=>{throw Error("offline test")},onActiveChange:async cb=>{cb(true);return ()=>{}},telescope:{permission:async()=>({granted:true}),request:async()=>{throw Error("no physical network")},discover:async()=>({devices:[]}),usb:async()=>({devices:[]})}}});
+ await page.reload();await page.locator('main[data-ready="true"]').waitFor({timeout:90000});
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByRole("button",{name:/^Telescope Simulator and mount connection/}).click();
+ const tel=page.getByRole("region",{name:"Telescope",exact:true});await visible(tel);
+ await tel.getByRole("button",{name:"Connect",exact:true}).click();
+ await visible(tel.getByText("WSS virtual mount",{exact:true}));
+ await tel.getByRole("button",{name:"Park",exact:true}).click();await visible(tel.getByRole("button",{name:"Unpark",exact:true}));
+ await tel.getByRole("button",{name:"Unpark",exact:true}).click();
+ await tel.getByRole("button",{name:"Start tracking",exact:true}).click();
+ await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
+ await tel.getByRole("button",{name:"Stop",exact:true}).click();
+ await visible(tel.getByRole("button",{name:"Start tracking",exact:true}));
+ await tel.getByRole("button",{name:"Disconnect",exact:true}).click();
+ await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
+ await tel.waitFor({state:"hidden"});
+ console.log("ALPHA.27: Android-only virtual mount connection, park/unpark, tracking and stop UI passed");
  await ctx.close();
  const desktop=await browser.newContext({viewport:{width:1280,height:800},locale:"en-US"});
  await desktop.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());

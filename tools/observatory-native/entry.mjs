@@ -19,14 +19,14 @@ if(Capacitor.isNativePlatform()){
   if(!handled)void App.minimizeApp().catch(()=>{});
  });
  void App.getLaunchUrl().then(launch).catch(()=>{});
- const aim=registerPlugin("SkyAim");
+ const aim=registerPlugin("SkyAim"),telescope=platform==="android"?registerPlugin("WssTelescope"):undefined;
  globalThis.wssNative={
   async watchSky(loc,callback){
    const listener=await aim.addListener("pointing",callback);
    try {await aim.start(loc)} catch(error){await listener.remove();throw error}
    return ()=>{void aim.stop();void listener.remove()};
   },
-  platform,
+  platform,telescope,
   async wifi(){return (await aim.connection()).wifi},
   getLocation(requestPermission=true){return nativeDevicePosition(Geolocation,requestPermission)},
   async onActiveChange(callback){
