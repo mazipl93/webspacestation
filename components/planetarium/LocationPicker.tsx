@@ -84,7 +84,7 @@ export default function LocationPicker(p:Props){
   <input list="wss-observer-zones" value={zone} placeholder={t("np. Europe/Warsaw","e.g. Europe/London")} onChange={e=>{setZone(e.target.value);setUseDeviceZone(false)}} autoComplete="off"/>
   <datalist id="wss-observer-zones">{zones.map(z=><option key={z} value={z}/>)}</datalist>
  </label>;
- return <div className={s.locationOverlay}><section ref={panel} className={s.locationPanel} role="dialog" aria-modal="true" aria-labelledby="wss-location-title" onKeyDown={e=>{
+ return <div className={s.locationOverlay} data-drawer={!!p.close}><section ref={panel} className={s.locationPanel} role="dialog" aria-modal="true" aria-labelledby="wss-location-title" onKeyDown={e=>{
   if(e.key==="Escape"&&p.close){e.stopPropagation();p.close();return}
   if(e.key!=="Tab"||!panel.current)return;
   const items=Array.from(panel.current.querySelectorAll<HTMLElement>("button:not([disabled]),input:not([disabled]),a[href],select:not([disabled])")).filter(x=>x.offsetParent!==null);
