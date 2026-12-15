@@ -10,7 +10,7 @@ import {englishNotes} from "./english-objects";
 const notes:Record<string,string>={
  "hip-71683":"Rigil Kentaurus to jaśniejsza gwiazda pary Alfa Centauri AB. Przypomina Słońce typem widmowym.",
  "hip-71681":"Toliman to chłodniejszy, pomarańczowy składnik pary Alfa Centauri AB. Obie gwiazdy obiegają wspólny środek masy.",
- "hyg-70666":"Najbliższa Słońcu gwiazda leży około 4,25 roku świetlnego od nas. Ten czerwony karzeł jest zbyt słaby dla gołego oka. Jej jasność jest zbyt mała, aby zobaczyć ją bez przyrządów optycznych.",
+ "hyg-70666":"Najbliższa Słońcu gwiazda leży około 4,25 roku świetlnego od nas. Ten czerwony karzeł jest zbyt słaby, aby zobaczyć go gołym okiem.",
  io:"Wulkany Io czerpią energię z rozciągania i ściskania wnętrza księżyca przez siły pływowe Jowisza.",
  europa:"Pod popękaną skorupą lodu Europy prawdopodobnie kryje się słony ocean. Na powierzchni widać długie, przecinające się pasma.",
  ganimedes:"Największy księżyc Układu Słonecznego ma większą średnicę niż Merkury i wytwarza własne pole magnetyczne.",
@@ -55,10 +55,13 @@ export function fieldNote(o:SkyObject,meta?:StarMetadata,language:"pl"|"en"="pl"
 
 const englishKinds:Record<string,string>={s:"Spiral galaxy",e:"Galaxy",i:"Irregular galaxy",gc:"Globular cluster",oc:"Open cluster",pn:"Planetary nebula",sfr:"Star-forming region",snr:"Supernova remnant",rn:"Reflection nebula"};
 function englishFieldNote(o:SkyObject,meta?:StarMetadata){
- if(/^user-[a-f0-9]{32}$/.test(o.id))return o.note||"Custom observing target (ICRS/J2000).";
+ if(/^user-[a-f0-9]{32}$/.test(o.id))return o.noteEn||o.note||"Custom observing target (ICRS/J2000).";
  const key=o.messier?"m"+o.messier:o.id;
  // Published Atlas descriptions remain available in their original language.
  // Do not pretend that unreviewed editorial translations have been published.
+ const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
+ if(o.noteEn?.trim())return o.noteEn.trim();
+ if(published)return [englishNotes[key],"Original Atlas description (Polish): "+published].filter(Boolean).join(" ");
  if(englishNotes[key])return englishNotes[key];
  if(o.id.startsWith("sat-"))return "Earth-orbiting satellite. Visibility depends on position, illumination and observing conditions.";
  if(o.kind==="star"){
