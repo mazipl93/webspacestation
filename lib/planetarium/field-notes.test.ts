@@ -27,3 +27,21 @@ test("published descriptions replace fallbacks even when the object ID is unchan
  assert.equal(fieldNote({...object,note:"Nowa treść po aktualizacji katalogu."}),"Nowa treść po aktualizacji katalogu.");
  assert.notEqual(fieldNote({...object,href:undefined,note:"Wewnętrzny tekst techniczny"}),"Wewnętrzny tekst techniczny");
 });
+
+test("English notes preserve updated server text and use an explicit English translation when supplied",()=>{
+ const object={id:"m31",name:"Andromeda",kind:"deep" as const,equipment:"binoculars" as const,alt:0,az:0,messier:31,href:"/atlas/galaktyki/m31",note:"Nowy opis redakcji."};
+ assert.match(fieldNote(object,undefined,"en"),/Original Atlas description \(Polish\): Nowy opis redakcji/);
+ assert.equal(fieldNote({...object,noteEn:"New editorial description."},undefined,"en"),"New editorial description.");
+ assert.equal(fieldNote({...object,noteEn:"New editorial description."}),"Nowy opis redakcji.");
+});
+test("All ten bundled Atlas descriptions have an English translation without stale source text",()=>{
+ const sky=planetariumAt(new Date("2026-12-15T00:00:00Z"),{lat:-33.86,lon:151.21},baseline.data);
+ for(const entry of baseline.data.fixed){
+  const found=sky.objects.find(o=>o.id===entry.slug);
+  assert.ok(found,entry.slug);
+  const note=fieldNote(found,undefined,"en");
+  assert.ok(note,entry.slug);
+  assert.ok(!note.includes("Original Atlas description"),entry.slug);
+  assert.notEqual(note,entry.note);
+ }
+});
