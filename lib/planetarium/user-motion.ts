@@ -132,7 +132,9 @@ export function movingTargetObjects(targets:MovingTarget[],date:Date,loc:SkyPosi
  for(const target of targets){
   const pos=movingTargetPosition(target,date,loc);if(!pos)continue;
   const detail=target.kind==="satellite"?"SGP4 / TLE. Dane ważne w zakresie ±24 h od epoki.":"Przybliżony model dwuciałowy, bez perturbacji planetarnych. Zakres ±"+minorValidityDays(target.kind)+" dni od epoki. Nie używać do precyzyjnego celowania.";
-  result.push({id:target.id,name:target.name,kind:"solar",equipment:"telescope",alt:pos.alt,az:pos.az,mag:target.magnitude,source:"user",note:[target.note,detail,"rangeKm" in pos?"Odległość "+Math.round(pos.rangeKm)+" km":"Odległość "+pos.distanceAu.toFixed(4)+" au"].filter(Boolean).join(" ")});
+  const detailEn=target.kind==="satellite"?"SGP4 / TLE. Elements valid within ±24 hours of their epoch.":"Approximate two-body model without planetary perturbations. Valid within ±"+minorValidityDays(target.kind)+" days of epoch. Not for precision pointing.";
+  const distance="rangeKm" in pos?Math.round(pos.rangeKm)+" km":pos.distanceAu.toFixed(4)+" au";
+  result.push({id:target.id,name:target.name,kind:"solar",equipment:"telescope",alt:pos.alt,az:pos.az,mag:target.magnitude,source:"user",note:[target.note,detail,"Odległość "+distance].filter(Boolean).join(" "),noteEn:[target.note,detailEn,"Distance "+distance].filter(Boolean).join(" ")});
  }
  return result;
 }
