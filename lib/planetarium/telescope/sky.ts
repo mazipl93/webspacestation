@@ -1,11 +1,12 @@
 import {AstroTime,Rotation_EQJ_EQD,RotateVector,Vector,EquatorFromVector} from "astronomy-engine";
 import {direction,eqVector,wrap} from "../geometry";
-import {horizonBasis,catalogueDirection,horizontalAngles} from "../star-transform";
+import {horizonBasis,catalogueDirection,horizontalAngles,type Vec3} from "../star-transform";
 import type {MountContext} from "./core.mjs";
 const date=(ctx:MountContext)=>new Date(ctx.time??Date.now());
-export function mountHorizontal(ra:number,dec:number,ctx:MountContext){return horizontalAngles(catalogueDirection(ra*15,dec,horizonBasis(date(ctx),ctx)))}
+const frameBasis=(ctx:MountContext):[Vec3,Vec3,Vec3]=>ctx.basis?.length===3?[ctx.basis[0],ctx.basis[1],ctx.basis[2]]:horizonBasis(date(ctx),ctx);
+export function mountHorizontal(ra:number,dec:number,ctx:MountContext){return horizontalAngles(catalogueDirection(ra*15,dec,frameBasis(ctx)))}
 export function mountEquatorial(az:number,alt:number,ctx:MountContext){
- const v=direction(alt,az),b=horizonBasis(date(ctx),ctx),e=b.map(p=>p.reduce((s,x,i)=>s+x*v[i],0));
+ const v=direction(alt,az),b=frameBasis(ctx),e=b.map(p=>p.reduce((s,x,i)=>s+x*v[i],0));
  return {ra:wrap(Math.atan2(e[1],e[0])*180/Math.PI)/15,dec:Math.asin(Math.max(-1,Math.min(1,e[2])))*180/Math.PI};
 }
 // For simulator protocol exercises only: precession and nutation, not a fully calibrated

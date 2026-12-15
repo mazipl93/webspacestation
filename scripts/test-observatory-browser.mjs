@@ -125,6 +125,40 @@ try{
  await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
  await tel.getByRole("button",{name:"Stop",exact:true}).click();
  await visible(tel.getByRole("button",{name:"Start tracking",exact:true}));
+ // Regression from Pixel 8: the local simulator must project on the selected
+ // fixed star at high zoom, with both ordinary and accelerated sky time.
+ await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ await page.locator('input[type=date]').fill("2026-12-15");
+ await page.locator('input[type=time]').fill("22:00:00");
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ await page.getByRole("button",{name:"Search",exact:true}).click();
+ await page.getByRole("textbox",{name:"Find object",exact:true}).fill("Acrux");
+ await page.getByRole("button",{name:/^Acrux/}).first().click();
+ await page.getByRole("button",{name:"Telescope",exact:true}).click();
+ const goto=tel.getByRole("button",{name:"Slew to object – GoTo",exact:true});
+ await goto.click();await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
+ await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
+ const star=page.locator('[data-object="hip-60718"]');
+ await visible(star);
+ await page.locator("canvas").first().dispatchEvent("wheel",{deltaY:-1800,bubbles:true,cancelable:true});
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ const speedSelect=page.getByRole("combobox",{name:"Simulation speed",exact:true});
+ const verifyFrameLock=async(speed)=>{
+  await speedSelect.selectOption(String(speed));
+  // selecting 1x when paused leaves the select's value unchanged: use resume if needed
+  const resume=page.getByRole("button",{name:"Resume time",exact:true});if(await resume.isVisible())await resume.click();
+  const marker=page.locator('[data-mount-mode="demo"]');
+  await visible(marker);await visible(star);
+  const samples=await page.evaluate(async()=>{
+   const out=[];for(let i=0;i<40;i++){await new Promise(r=>requestAnimationFrame(r));const a=document.querySelector('[data-mount-mode="demo"]')?.getBoundingClientRect(),b=document.querySelector('[data-object="hip-60718"]')?.getBoundingClientRect();if(a&&b)out.push(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2))}return out;
+  });
+  assert.ok(samples.length>=35&&Math.max(...samples)<2,"Frame-locked telescope reticle at "+speed+"x: "+JSON.stringify(samples));
+ };
+ await verifyFrameLock(1);await verifyFrameLock(600);
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByRole("button",{name:/^Telescope Simulator and mount connection/}).click();
  await tel.getByRole("button",{name:"Disconnect",exact:true}).click();
  await tel.getByRole("combobox",{name:"Connection mode"}).selectOption("alpaca");
  await tel.getByRole("textbox",{name:"IP",exact:true}).fill("127.0.0.1");

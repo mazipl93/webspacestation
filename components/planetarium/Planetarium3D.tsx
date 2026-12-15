@@ -37,8 +37,8 @@ import type {SkyCatalogue,SkyObject} from "@/lib/astronomy/sky-types";
 import {headingGuard,followAim} from "@/lib/planetarium/aim";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
 import TelescopeControl from "./TelescopeControl";
-import {skyProjection,type MountState,type MountContext} from "@/lib/planetarium/telescope/core.mjs";
-import {simulatorDateFrame} from "@/lib/planetarium/telescope/sky";
+import {type MountSampler,type MountState,type MountContext} from "@/lib/planetarium/telescope/core.mjs";
+import {mountHorizontal,simulatorDateFrame} from "@/lib/planetarium/telescope/sky";
 import type {SkyPosition} from "@/lib/astronomy/sky-types";
 import ObservatorySettings,{type SettingsPage} from "./ObservatorySettings";
 import ObservatoryTime from "./ObservatoryTime";
@@ -101,6 +101,8 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  const [mobilePanel,setMobilePanel]=useState<"search"|"object"|"tools"|"time"|"settings"|"telescope"|null>(null),[cleanView,setCleanView]=useState(false);
  const telescopeEnabled=standalone&&nativeBridge()?.platform==="android"&&!!nativeBridge()?.telescope;
  const [mount,setMount]=useState<MountState|null>(null);
+ const demoSampler=useRef<MountSampler|null>(null),lastRenderedMount=useRef<MountState|null>(null);
+ const demoActive=mount?.mode==="demo";
  function openTelescope(){openSky();setMobilePanel("telescope")}
  const [settingsPage,setSettingsPage]=useState<SettingsPage>("home");
  const photoReturn=useRef<"search"|"tools"|null>(null);
@@ -315,9 +317,29 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  const trajectory=useMemo(()=>pathOn?samples:[],[pathOn,samples]);
  const events=useMemo(()=>horizonEvents(samples),[samples]);
  const eqInfo=useMemo(()=>chosen&&!orbital&&time!==null?equatorialInfo(chosen,new Date(time),loc,catalogue,pickedStar):undefined,[chosen,time,loc,catalogue,pickedStar]);
- const mountContext:MountContext={time,speed,lat:loc.lat,lon:loc.lon,sunAlt:sky?.sunAlt??NaN,sunAz:sky?.sunAz??NaN,target:telescopeEnabled&&chosen&&eqInfo?.epoch==="J2000"&&chosen.kind!=="solar"&&!orbital&&!selectedMotion&&time!==null?{name:displayObjectName(chosen,language),ra:eqInfo.ra,dec:eqInfo.dec,...simulatorDateFrame(eqInfo.ra,eqInfo.dec,time),az:chosen.az,alt:chosen.alt}:null};
+ // Named stars must use the same canonical coordinates as planetariumAt, not a
+ // nearly identical picked catalogue row. This matters at arcsecond-scale zoom.
+ const namedMountStar=chosen?STAR_BY_ID.get(chosen.id):undefined;
+ const mountEq=namedMountStar?{ra:namedMountStar.ra/15,dec:namedMountStar.dec,epoch:"J2000"}:eqInfo;
+ const mountContext:MountContext={time,speed,lat:loc.lat,lon:loc.lon,sunAlt:sky?.sunAlt??NaN,sunAz:sky?.sunAz??NaN,target:telescopeEnabled&&chosen&&mountEq?.epoch==="J2000"&&chosen.kind!=="solar"&&!orbital&&!selectedMotion&&time!==null?{name:displayObjectName(chosen,language),ra:mountEq.ra,dec:mountEq.dec,...simulatorDateFrame(mountEq.ra,mountEq.dec,time),az:chosen.az,alt:chosen.alt}:null};
+ const mountContextRef=useRef(mountContext);mountContextRef.current=mountContext;
  const mountSiteOk=!!mount&&(mount.mode==="demo"||(time!==null&&Math.abs(time-Date.now())<120000&&speed===1&&mount.lat!==null&&mount.lon!==null&&Math.abs(mount.lat-loc.lat)<=.1&&Math.abs(((mount.lon-loc.lon+540)%360)-180)<=.1));
- const mountMarker=mountSiteOk&&mount&&host.current?skyProjection(mount.az,mount.alt,pose,host.current.clientWidth/Math.max(1,host.current.clientHeight)):null;
+ useEffect(()=>{
+  if(!ready||!telescopeEnabled)return;
+  const engine=scene.current;if(!engine)return;
+  engine.setTelescope(!mount?null:(frameTime,frameLoc,basis)=>{
+   const ctx={...mountContextRef.current,time:frameTime.getTime(),lat:frameLoc.lat,lon:frameLoc.lon,basis};
+   if(mount.mode==="demo"){
+    const value=demoSampler.current?.(ctx)??null;lastRenderedMount.current=value;return value;
+   }
+   // External mounts remain measured telemetry. No artificial extrapolation or
+   // snapping to a selected object; suppress mismatched or stale readings.
+   const valid=ctx.speed===1&&Math.abs(ctx.time-Date.now())<120000&&Date.now()-mount.at<6000&&mount.lat!==null&&mount.lon!==null&&Math.abs(mount.lat-frameLoc.lat)<=.1&&Math.abs(((mount.lon-frameLoc.lon+540)%360)-180)<=.1;
+   lastRenderedMount.current=valid?mount:null;return lastRenderedMount.current;
+  });
+  if(!mount)lastRenderedMount.current=null;
+  return()=>{engine.setTelescope(null);lastRenderedMount.current=null};
+ },[ready,telescopeEnabled,mount]);
  
  const lookupObject=useMemo(()=>lookup&&time!==null?starObject(lookup,new Date(time),loc):undefined,[lookup,time,loc]);
  const matches=useMemo(()=>query.trim()?(sky?.objects??[]).filter(p=>norm(p.name+" "+englishObjectName(p)+" "+p.id+" "+(p.constellation??"")+" "+(p.aliases??"")+" "+(STAR_BY_ID.get(p.id)?.alias??"")).includes(norm(query.trim()))).slice(0,12):[],[query,sky]);
@@ -407,9 +429,10 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
    poseRef.current=p;if(notify)setPose(p);scene.current?.setPose(p);
   };
   follow(chosen,true);
-  scene.current?.setSky(new Date(time),loc,sky.sunAlt,objects,selected,sky.sunAz,sky.discs,sky.satellites);
-  if(!standalone||Math.abs(speed)<=1||!platform.isActive())return;
-  const end=advanceSimulation(time,100,speed);
+  scene.current?.setSky(new Date(time),loc,sky.sunAlt,objects,selected,sky.sunAz,sky.discs,sky.satellites,sky.basis);
+  if(!standalone||!speed||(!demoActive&&Math.abs(speed)<=1)||!platform.isActive())return;
+  const frameSpan=Math.abs(speed)===1?1000:100;
+  const end=advanceSimulation(time,frameSpan,speed);
   if(end===time)return;
   const next=planetariumAt(new Date(end),loc,catalogue);
   next.objects.push(...movingTargetObjects(movingTargets.filter(t=>t.kind!=="satellite"),new Date(end),loc));
@@ -419,19 +442,25 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
   let frame=0;
   function paint(now:number){
    if(!platform.isActive()||!sky||time===null)return;
-   const t=Math.min(1,Math.max(0,(now-anchor)/100));
+   const t=Math.min(1,Math.max(0,(now-anchor)/frameSpan));
    const date=new Date(time+(end-time)*t);
    const satIds=new Set(movingTargets.filter(t=>t.kind==="satellite").map(t=>t.id));
    const current=animate(t).filter(p=>p.id!=="iss"&&!p.id.startsWith("sat-")&&!satIds.has(p.id));
    current.push(...orbitObjects([...(issOn?issRows:[]),...(starOn?starRows:[])],date.getTime(),loc),...movingTargetObjects(movingTargets.filter(t=>t.kind==="satellite"),date,loc));
-   const sun=current[0];
-   scene.current?.setSky(date,loc,sun.alt,current,selected,sun.az,moveDiscs(sky.discs,next.discs,t),sky.satellites);
+   const sun=current[0],basis=horizonBasis(date,loc);
+   // Exact fixed target at this render time, not a linear horizon interpolation.
+   // The rest of the sky keeps its existing renderer interpolation/budget.
+   if(demoActive&&mountContext.target&&selected){
+    const fixed=current.find(o=>o.id===selected);
+    if(fixed)Object.assign(fixed,horizontalAngles(catalogueDirection(mountContext.target.ra*15,mountContext.target.dec,basis)));
+   }
+   scene.current?.setSky(date,loc,sun.alt,current,selected,sun.az,moveDiscs(sky.discs,next.discs,t),sky.satellites,basis);
    if(tracking)follow(current.find(o=>o.id===selected),false);
    if(t<1)frame=platform.requestFrame(paint);
   }
   frame=platform.requestFrame(paint);
   return ()=>platform.cancelFrame(frame);
- },[ready,sky,time,loc,selected,tracking,chosen,starCount,ground,pickedObject,standalone,speed,platform,catalogue,pickedStar,starMeta,issOn,issRows,starOn,starRows]);
+ },[ready,sky,time,loc,selected,tracking,chosen,starCount,ground,pickedObject,standalone,speed,platform,catalogue,pickedStar,starMeta,issOn,issRows,starOn,starRows,demoActive]);
  useEffect(()=>{if(ready)scene.current?.setGround(ground)},[ground,ready]);useEffect(()=>{if(ready)scene.current?.setAtmosphere(atmosphere)},[atmosphere,ready]);
  useEffect(()=>{if(ready)scene.current?.setBortle(bortle)},[bortle,ready]);useEffect(()=>{if(ready)scene.current?.setTerrain(terrain)},[terrain,ready]);
  useEffect(()=>{if(ready)scene.current?.setBrightness(brightness)},[brightness,ready]);useEffect(()=>{if(ready)scene.current?.setMilkyWay(milkyWay)},[milkyWay,ready]);
@@ -544,8 +573,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
    <button type="button" onClick={()=>{approved.current=offer;setOffer("");request(x=>x+1);setNotice(t("Pobieranie katalogu…","Downloading catalogue…"))}}>{t("Pobierz","Download")}</button></div>
  </section>}
  <div ref={host} className={s.canvas} tabIndex={0} role="application" aria-label={t("Niebo 3D. Przeciągnij, użyj strzałek, plusa lub minusa.","3D sky. Drag, use arrow keys, plus or minus.")} onPointerDown={e=>{if(mobilePanel==="object")openSky();down(e)}} onPointerMove={drag} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={e=>{const p=poseRef.current;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-","="].includes(e.key)){e.preventDefault();setTracking(false);move(e.key==="+"||e.key==="="?zoomCamera(p,.8):e.key==="-"?zoomCamera(p,1.25):cameraPose(p.az+(e.key==="ArrowLeft"?-5:e.key==="ArrowRight"?5:0),p.alt+(e.key==="ArrowUp"?5:e.key==="ArrowDown"?-5:0),p.fov))}}}/>
- <div className={s.labels}>{points.filter(p=>p.kind!=="star"||p.selected||!atmosphere||(sky?.sunAlt??-24)<-6).map(p=>p.kind==="compass"?<span key={p.id} className={s.cardinal} style={{left:p.x,top:p.y}}>{p.name}</span>:p.kind==="constellation"?<span key={p.id} className={s.constellationLabel} style={{left:p.x,top:p.y}}>{displayConstellation(p.name,language)}</span>:<button key={p.id} type="button" className={s.object} data-kind={p.kind} data-object={p.id} data-selected={p.selected} data-below={p.below} data-satellite={p.satellite} data-disc={(p.diameter??0)/pose.fov*(host.current?.clientHeight??600)>5} data-name={p.kind!=="star"||starNames||p.selected||(p.mag??9)<.6} style={{left:p.x,top:p.y}} onClick={()=>{const obj=sky?.objects.find(x=>x.id===p.id);if(obj)choose(obj);else if(pickedObject?.id===p.id&&pickedStar)chooseCatalogue(pickedStar,true)}} aria-label={displayObjectName(p,language)}><i/><span>{displayObjectName(p,language)}</span></button>)}</div>
- {telescopeEnabled&&mountMarker&&mount&&<div className={s.telescopeMarker} style={{left:mountMarker.x+"%",top:mountMarker.y+"%"}} aria-label={t("Celownik teleskopu","Telescope reticle")}><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor"/><circle cx="24" cy="24" r="5" fill="none" stroke="currentColor"/><path d="M2 24h12m20 0h12M24 2v12m0 20v12" fill="none" stroke="currentColor"/></svg><span>{mount.mode==="demo"?t("SYMULATOR","SIMULATOR"):t("MONTAŻ","MOUNT")}</span></div>}
+ <div className={s.labels}>{points.filter(p=>p.kind!=="star"||p.selected||!atmosphere||(sky?.sunAlt??-24)<-6).map(p=>p.kind==="telescope"?<div className={s.telescopeMarker} key={p.id} data-mount-mode={p.name} style={{left:p.x,top:p.y}} aria-label={t("Celownik teleskopu","Telescope reticle")}><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="currentColor"/><circle cx="24" cy="24" r="5" fill="none" stroke="currentColor"/><path d="M2 24h12m20 0h12M24 2v12m0 20v12" fill="none" stroke="currentColor"/></svg><span>{p.name==="demo"?t("SYMULATOR","SIMULATOR"):t("MONTAŻ","MOUNT")}</span></div>:p.kind==="compass"?<span key={p.id} className={s.cardinal} style={{left:p.x,top:p.y}}>{p.name}</span>:p.kind==="constellation"?<span key={p.id} className={s.constellationLabel} style={{left:p.x,top:p.y}}>{displayConstellation(p.name,language)}</span>:<button key={p.id} type="button" className={s.object} data-kind={p.kind} data-object={p.id} data-selected={p.selected} data-below={p.below} data-satellite={p.satellite} data-disc={(p.diameter??0)/pose.fov*(host.current?.clientHeight??600)>5} data-name={p.kind!=="star"||starNames||p.selected||(p.mag??9)<.6} style={{left:p.x,top:p.y}} onClick={()=>{const obj=sky?.objects.find(x=>x.id===p.id);if(obj)choose(obj);else if(pickedObject?.id===p.id&&pickedStar)chooseCatalogue(pickedStar,true)}} aria-label={displayObjectName(p,language)}><i/><span>{displayObjectName(p,language)}</span></button>)}</div>
  <header className={s.header}><div className={s.brand}><Link href="/" aria-label={t("Web Space Station, wróć do portalu","Web Space Station, return to portal")} title={t("Wróć do portalu","Return to the portal")}><WssLogoWordmark height={44}/></Link><div><strong>{standalone?"Observatory":t("Obserwatorium","Observatory")}</strong></div></div><div className={s.search}><Search size={18}/><input aria-label={t("Znajdź obiekt","Find object")} value={query} onChange={e=>{setLookupResult(null);setQuery(e.target.value)}} onKeyDown={e=>{if(e.key==="Escape")setQuery("");if(e.key==="Enter"){if(lookup)chooseCatalogue(lookup,true);else if(matches.length)choose(matches[0]);else if(ngcMatches.length)chooseNgc(ngcMatches[0])}}} placeholder={t("Obiekt, HIP, HD, HYG…","Object, HIP, HD, HYG, TYC…")}/>{standalone&&mobilePanel==="search"&&!query.trim()&&<div className={s.results}><div className={s.shelves}>
    <button type="button" aria-pressed={shelf==="discover"} onClick={()=>setShelf("discover")}>{t("Odkrywaj","Explore")}</button>
    <button type="button" aria-pressed={shelf==="favorites"} onClick={()=>setShelf("favorites")}>{t("Ulubione","Favourites")}</button>
@@ -646,7 +674,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
 
  {!standalone&&<footer className={s.footer}>{milkyWay&&photoReady&&<div className={s.skyCredit}><a href="https://svs.gsfc.nasa.gov/4851/" target="_blank" rel="noreferrer">NASA SVS / ESA Gaia</a> · <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noreferrer">ESO/S. Brunier (CC BY 4.0, zapas)</a>{landReady&&ground&&terrain==="natural"&&<> · <a href="https://stellarium.org/landscapes-europe.html" target="_blank" rel="noreferrer">Ľ. Hambálek / CC BY-SA 4.0</a></>}</div>}<div className={s.hint}>{starCount?(starCount+streamCount).toLocaleString(language==="pl"?"pl-PL":"en-US")+t(" gwiazd w katalogu"," stars in catalogue")+(faintError||deepError?t(" (częściowy katalog)"," (partial catalogue)"):faintRequested&&starCount===5070?t(" · Doczytywanie słabszych…"," · Loading fainter stars…"):""):t("Ładowanie katalogu","Loading catalogue")} · {t("Przeciągnij, aby rozejrzeć się","Drag to look around")} <span>{t("· Kółko / gest szczypania: zoom","· Wheel / pinch: zoom")}</span></div><div className={s.clock}><label>{t("Miejsce","Location")}<button type="button" className={s.footerLocation} onClick={chooseLocation}>{locationLabel(location,language)}</button></label><label>{t("Data","Date")}<input type="date" min="1900-01-01" max="2100-12-31" value={day} onChange={e=>{if(time!==null)setLocal(e.target.value,clockAt(time))}}/></label><label>{t("Godzina lokalna","Local time")}<input type="time" step="1" value={time===null?"":clockAt(time)} onChange={e=>setLocal(day,e.target.value)}/></label><div className={s.play}><button type="button" aria-label={t("Cofnij godzinę","Go back one hour")} onClick={()=>changeTime(-60)}><ChevronLeft size={18}/></button><button type="button" aria-label={speed?t("Pauza","Pause"):t("Przyspiesz czas","Accelerate time")} onClick={()=>setSpeed(v=>v?0:600)}>{speed?<Pause size={18}/>:<Play size={18}/>}</button><button type="button" aria-label={t("Przesuń o godzinę","Advance one hour")} onClick={()=>changeTime(60)}><ChevronRight size={18}/></button><button type="button" onClick={()=>{setSpeed(1);setTime(Date.now())}}>{t("Teraz","Now")}</button></div><label>{t("Tempo","Speed")}<select aria-label={t("Tempo symulacji","Simulation speed")} value={speed} onChange={e=>setSpeed(Number(e.target.value))}><option value={0}>{t("Pauza","Pause")}</option><option value={1}>1×</option><option value={60}>60×</option><option value={600}>600×</option><option value={-600}>−600×</option></select></label></div>{dateError&&<p role="alert">{dateError}</p>}</footer>}
  {standalone&&mobilePanel==="settings"&&<ObservatorySettings night={night} haptic={haptic} onNight={v=>{setNight(v);try{localStorage.setItem("wss-red",v?"1":"0")}catch{}}} onHaptic={v=>{setHaptic(v);try{localStorage.setItem("wss-vibrate",v?"1":"0")}catch{}}} page={settingsPage} onPage={setSettingsPage} onClose={openSky} location={locationLabel(location,language)} onLocation={chooseLocation} onTelescope={telescopeEnabled?openTelescope:undefined} setGround={changeGround} atmosphere={atmosphere} setAtmosphere={setAtmosphere} setFigures={setFigures} grid={grid} setGrid={setGrid} starNames={starNames} setStarNames={setStarNames} milkyWay={milkyWay} setMilkyWay={setMilkyWay} brightness={brightness} setBrightness={v=>setBrightness(clampBrightness(v))} bortle={bortle} setBortle={v=>setBortle(clampBortle(v))} terrain={terrain} setTerrain={setTerrain} infrared={infrared} setInfrared={setInfrared} optical={opticalDetail} setOptical={setOpticalDetail} fieldCount={opticalFields.length} starCount={starCount+streamCount} onReset={()=>{setTracking(false);move(initialPose);openSky()}} onClean={toggleClean} onHelp={()=>{setMobilePanel(null);setHelp(true)}} credits={assetUrl("CREDITS.txt")}/>}
- {telescopeEnabled&&<TelescopeControl open={mobilePanel==="telescope"} ctx={mountContext} close={openSky} onSnapshot={setMount} onCenter={value=>{if(value.mode!=="demo"&&!mountSiteOk){report(t("Ustaw zgodny czas i lokalizację montażu.","Match the mount time and location."));return}setTracking(false);stopAim();if(value.alt<0)setGround(false);move(cameraPose(value.az,value.alt,poseRef.current.fov));openSky()}}/>}
+ {telescopeEnabled&&<TelescopeControl open={mobilePanel==="telescope"} ctx={mountContext} close={openSky} onSnapshot={setMount} onSampler={sampler=>{demoSampler.current=sampler}} onCenter={value=>{if(value.mode!=="demo"&&!mountSiteOk){report(t("Ustaw zgodny czas i lokalizację montażu.","Match the mount time and location."));return}setTracking(false);stopAim();const pointing=lastRenderedMount.current??value;if(pointing.alt<0)setGround(false);move(cameraPose(pointing.az,pointing.alt,poseRef.current.fov));openSky()}}/>}
  {standalone&&mobilePanel==="tools"&&<ObservatoryHub zone={zone} time={time??Date.now()} loc={loc} catalogue={catalogue} fields={opticalFields} surveyCards={surveyCards} assetUrl={assetUrl} objects={sky?.objects??[]} choose={choose} openPhoto={choosePhoto} close={openSky} iss={issOn} star={starOn} toggle={k=>{const next=k==="iss"?!issOn:!starOn;if(k==="iss")issSwitch(next);else starSwitch(next);try{localStorage.setItem("wss-"+k,next?"1":"0")}catch{}}} sync={()=>{report(t("Odświeżanie…","Refreshing…"));request(n=>n+1)}} status={syncStatus}/>}
  {standalone?<nav className={s.mobileDock} aria-label={t("Sterowanie niebem","Sky controls")}>
    <button type="button" aria-expanded={mobilePanel==="search"&&(!!chosen||shelf!=="favorites")} onClick={()=>{
