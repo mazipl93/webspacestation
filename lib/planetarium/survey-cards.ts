@@ -29,6 +29,6 @@ export function surveyCardForObject(object:Pick<SkyObject,"id"|"name"|"aliases">
 }
 export function withSurveyTargets(catalogue:SkyCatalogue,cards:readonly SurveyCard[]):SkyCatalogue{
  const known=new Set(catalogue.fixed.flatMap(o=>ngcIds(o.slug,o.name,o.aliases)));
- const additions=cards.filter(c=>!known.has(c.id)).map(c=>({slug:c.id,name:c.name,category:"deep",href:"",ra:c.ra,dec:c.dec,constellation:"",equipment:"telescope" as const,note:"",source:"https://github.com/mattiaverga/OpenNGC",aliases:c.name,angularSize:String(c.size),magnitude:c.mag}));
+ const additions=cards.filter(c=>!known.has(c.id)).map(c=>({slug:c.id,name:c.name,category:"deep",href:"",ra:c.ra,dec:c.dec,constellation:"",equipment:"telescope" as const,note:"Galaktyka z katalogu NGC. Jej rozmiar kątowy w OpenNGC wynosi około "+c.size+"′. Zdjęcie z przeglądu DR10 pokazuje szczegóły niewidoczne przy obserwacji gołym okiem.",noteEn:"A galaxy in the NGC catalogue. Its approximate angular size in OpenNGC is "+c.size+"′. The DR10 survey photograph reveals details not visible to the naked eye.",source:"https://github.com/mattiaverga/OpenNGC",aliases:c.name,angularSize:String(c.size),magnitude:c.mag}));
  return additions.length?{...catalogue,fixed:[...catalogue.fixed,...additions]}:catalogue;
 }
