@@ -2,7 +2,7 @@ import type {SkyObject} from "@/lib/astronomy/sky-types";
 import {STAR_BY_ID} from "./named-stars";
 import {MESSIER} from "./messier";
 import type {StarMetadata} from "./catalogue-star";
-import {englishNotes} from "./english-objects";
+import {englishNotes,translatedBaselineNote} from "./english-objects";
 
 // Editorial notes based on NASA Solar System Exploration and Hubble's Messier catalogue.
 // https://science.nasa.gov/solar-system/planets/
@@ -61,7 +61,7 @@ function englishFieldNote(o:SkyObject,meta?:StarMetadata){
  // Do not pretend that unreviewed editorial translations have been published.
  const published=typeof o.href==="string"&&/^\/atlas\/[a-z0-9-]+\/[a-z0-9-]+$/.test(o.href)?o.note?.trim():"";
  if(o.noteEn?.trim())return o.noteEn.trim();
- if(published)return [englishNotes[key],"Original Atlas description (Polish): "+published].filter(Boolean).join(" ");
+ if(published)return translatedBaselineNote(published)??[englishNotes[key],"Original Atlas description (Polish): "+published].filter(Boolean).join(" ");
  if(englishNotes[key])return englishNotes[key];
  if(o.id.startsWith("sat-"))return "Earth-orbiting satellite. Visibility depends on position, illumination and observing conditions.";
  if(o.kind==="star"){
