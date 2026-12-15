@@ -1,6 +1,7 @@
 import {Capacitor,registerPlugin} from "@capacitor/core";
 import {App} from "@capacitor/app";
 import {Geolocation} from "@capacitor/geolocation";
+import {nativeDevicePosition} from "../../lib/planetarium/device-position";
 const platform=Capacitor.getPlatform();
 if(Capacitor.isNativePlatform()){
  const launch=({url}={})=>{
@@ -23,13 +24,7 @@ if(Capacitor.isNativePlatform()){
   },
   platform,
   async wifi(){return (await aim.connection()).wifi},
-  async getLocation(requestPermission=true){
-   let p=await Geolocation.checkPermissions();
-   if(requestPermission&&p.coarseLocation!=="granted"&&p.location!=="granted")p=await Geolocation.requestPermissions({permissions:["coarseLocation"]});
-   if(p.coarseLocation!=="granted"&&p.location!=="granted")throw Error("Brak zgody na lokalizację");
-   const result=await Geolocation.getCurrentPosition({enableHighAccuracy:false,timeout:15000,maximumAge:60000});
-   return {lat:result.coords.latitude,lon:result.coords.longitude};
-  },
+  getLocation(requestPermission=true){return nativeDevicePosition(Geolocation,requestPermission)},
   async onActiveChange(callback){
    let changed=false;
    const listener=await App.addListener("appStateChange",state=>{changed=true;callback(state.isActive)});
