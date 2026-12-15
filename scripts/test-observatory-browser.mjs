@@ -110,7 +110,9 @@ try{
  console.log("Mobile: explicit location, English/Polish, real offline city search, sky startup, custom object save/reload and gallery keyboard scrolling verified");
  // Android-only module smoke: install a fake native bridge, not a physical mount.
  await page.addInitScript(()=>{
-  const values={name:"Mock physical read-only mount",connected:true,canslewasync:true,cansettracking:true,canpark:true,canunpark:true,rightascension:5,declination:-20,azimuth:180,altitude:30,tracking:true,slewing:false,atpark:false,equatorialsystem:2,sitelatitude:-33.86785,sitelongitude:151.20732};
+  // Reproduce the reported Capella test with public city coordinates, not personal GPS.
+  localStorage.setItem("wss.observatory.location.v2",JSON.stringify({selected:{id:"geonames:3099434",name:"Gdańsk",country:"PL",lat:54.352,lon:18.646,zone:"Europe/Warsaw",mode:"city"},favorites:[]}));
+  const values={name:"Mock physical read-only mount",connected:true,canslewasync:true,cansettracking:true,canpark:true,canunpark:true,rightascension:5,declination:-20,azimuth:180,altitude:30,tracking:true,slewing:false,atpark:false,equatorialsystem:2,sitelatitude:54.352,sitelongitude:18.646};
   globalThis.wssNative={platform:"android",wifi:async()=>true,getLocation:async()=>{throw Error("offline test")},onActiveChange:async cb=>{const f=e=>cb(e.detail);window.addEventListener("wss-test-active",f);cb(true);return ()=>window.removeEventListener("wss-test-active",f)},telescope:{permission:async()=>{window.dispatchEvent(new CustomEvent("wss-test-active",{detail:false}));await Promise.resolve();window.dispatchEvent(new CustomEvent("wss-test-active",{detail:true}));return {granted:true}},request:async r=>{if(r.method!=="GET")throw Error("Unexpected physical write");if(globalThis.wssTestFail)throw Error("Simulated network loss");return {body:JSON.stringify({ErrorNumber:0,Value:values[r.member]})}},discover:async()=>({devices:[]}),usb:async()=>({devices:[]})}};
  });
  await page.reload();await page.locator('main[data-ready="true"]').waitFor({timeout:90000});
@@ -130,36 +132,49 @@ try{
  await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
  await page.locator('input[type=date]').fill("2026-12-15");
- await page.locator('input[type=time]').fill("22:00:00");
+ await page.locator('input[type=time]').fill("19:17:00");
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
  await page.getByRole("button",{name:"Search",exact:true}).click();
- await page.getByRole("textbox",{name:"Find object",exact:true}).fill("Acrux");
- await page.getByRole("button",{name:/^Acrux/}).first().click();
+ await page.getByRole("textbox",{name:"Find object",exact:true}).fill("Capella");
+ await page.getByRole("button",{name:/^Capella/}).first().click();
  await page.getByRole("button",{name:"Telescope",exact:true}).click();
  const goto=tel.getByRole("button",{name:"Slew to object – GoTo",exact:true});
  await goto.click();await visible(tel.getByRole("button",{name:"Stop tracking",exact:true}));
+ assert.ok(Number(await tel.locator("[data-pointing-error]").getAttribute("data-pointing-error"))<.001,"Simulated pointing error");
  await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
- const star=page.locator('[data-object="hip-60718"]');
+ const star=page.locator('[data-object="capella"]');
  await visible(star);
- await page.locator("canvas").first().dispatchEvent("wheel",{deltaY:-1800,bubbles:true,cancelable:true});
+ await page.locator("canvas").first().dispatchEvent("wheel",{deltaY:Math.log(.118/50)/.0015,bubbles:true,cancelable:true});
+ await visible(page.getByText("Pole 0.118°",{exact:true}));
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
  const speedSelect=page.getByRole("combobox",{name:"Simulation speed",exact:true});
- const verifyFrameLock=async(speed)=>{
+ const verifyFrameLock=async(speed,fov)=>{
   await speedSelect.selectOption(String(speed));
   // selecting 1x when paused leaves the select's value unchanged: use resume if needed
   const resume=page.getByRole("button",{name:"Resume time",exact:true});if(await resume.isVisible())await resume.click();
   const marker=page.locator('[data-mount-mode="demo"]');
   await visible(marker);await visible(star);
   const samples=await page.evaluate(async()=>{
-   const out=[];for(let i=0;i<40;i++){await new Promise(r=>requestAnimationFrame(r));const a=document.querySelector('[data-mount-mode="demo"]')?.getBoundingClientRect(),b=document.querySelector('[data-object="hip-60718"]')?.getBoundingClientRect();if(a&&b)out.push(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2))}return out;
+   const out=[];for(let i=0;i<40;i++){await new Promise(r=>requestAnimationFrame(r));const a=document.querySelector('[data-mount-mode="demo"]')?.getBoundingClientRect(),b=document.querySelector('[data-object="capella"]')?.getBoundingClientRect();if(a&&b)out.push(Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2))}return out;
   });
-  assert.ok(samples.length>=35&&Math.max(...samples)<2,"Frame-locked telescope reticle at "+speed+"x: "+JSON.stringify(samples));
+  assert.ok(samples.length>=35&&Math.max(...samples)<2,"Frame-locked telescope reticle at "+speed+"x, "+fov+" degrees: "+JSON.stringify(samples));
  };
- await verifyFrameLock(1);await verifyFrameLock(600);
+ await verifyFrameLock(1,.118);await verifyFrameLock(600,.118);await verifyFrameLock(-600,.118);
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ await page.locator("canvas").first().dispatchEvent("wheel",{deltaY:-10000,bubbles:true,cancelable:true});
+ await visible(page.getByText("Pole 0.001°",{exact:true}));
+ await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
+ await verifyFrameLock(1,.001);await verifyFrameLock(600,.001);await verifyFrameLock(-600,.001);
  await page.getByRole("button",{name:"Observation time controls",exact:true}).click();
  await page.getByRole("button",{name:"Settings",exact:true}).click();
  await page.getByRole("button",{name:/^Telescope Simulator and mount connection/}).click();
+ await tel.getByRole("button",{name:"Stop tracking",exact:true}).click();await visible(tel.getByRole("button",{name:"Start tracking",exact:true}));
+ await tel.getByRole("button",{name:"Close telescope",exact:true}).click();
+ await page.locator('[data-mount-mode="demo"]').waitFor({state:"hidden",timeout:15000});
+ await page.getByRole("button",{name:"Settings",exact:true}).click();
+ await page.getByRole("button",{name:/^Telescope Simulator and mount connection/}).click();
  await tel.getByRole("button",{name:"Disconnect",exact:true}).click();
+ console.log("ALPHA.28: Capella at 0.118 and 0.001 degrees, 1x/600x/reverse, and independent drift after Stop passed");
  await tel.getByRole("combobox",{name:"Connection mode"}).selectOption("alpaca");
  await tel.getByRole("textbox",{name:"IP",exact:true}).fill("127.0.0.1");
  await tel.getByRole("button",{name:"Connect",exact:true}).click();
