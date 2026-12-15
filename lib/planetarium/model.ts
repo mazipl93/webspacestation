@@ -16,7 +16,7 @@ export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  const fixedById=new Map(combined.fixed.map(p=>[p.slug,p]));
  sky.objects=sky.objects.map(p=>{const f=fixedById.get(p.id);return f?{...p,...horizontalAngles(catalogueDirection(f.ra,f.dec,basis))}:p});
  const links=new Map(sky.objects.map(o=>[o.id,o]));
- const named:SkyObject[]=NAMED_STARS.map(s=>({...horizontalAngles(catalogueDirection(s.ra,s.dec,basis)),id:s.id,name:s.name,kind:"star",equipment:s.mag>9?"telescope":s.mag>6?"binoculars":"eye",constellation:s.con,mag:s.mag,href:links.get(s.id)?.href,note:links.get(s.id)?.note,source:links.get(s.id)?.source}));
+ const named:SkyObject[]=NAMED_STARS.map(s=>({...horizontalAngles(catalogueDirection(s.ra,s.dec,basis)),id:s.id,name:s.name,kind:"star",equipment:s.mag>9?"telescope":s.mag>6?"binoculars":"eye",constellation:s.con,mag:s.mag,href:links.get(s.id)?.href,note:links.get(s.id)?.note,noteEn:links.get(s.id)?.noteEn,source:links.get(s.id)?.source}));
  const ids=new Set(named.map(p=>p.id));
  const obs=new Observer(loc.lat,loc.lon,0),eq=Equator(Body.Sun,time,obs,true,true),sun=Horizon(time,obs,eq.ra,eq.dec);
  const objects:SkyObject[]=[{id:"slonce",name:"Słońce",kind:"solar",equipment:"eye",alt:sun.altitude,az:sun.azimuth},...sky.objects.filter(p=>!ids.has(p.id)),...named];
