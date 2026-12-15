@@ -29,6 +29,10 @@ test("all DR10 photo cards are real bundled JPEGs, match OpenNGC coordinates, an
  const sky=planetariumAt(new Date("2026-12-15T00:00:00Z"),{lat:-33.86,lon:151.21},catalogue);
  const map=new Map(cards.map(c=>[c.id,c]));
  assert.equal(sky.objects.filter(o=>surveyCardForObject(o,map)).length,cards.length);
+ for(const o of sky.objects.filter(o=>surveyCardForObject(o,map))){
+  assert.match(fieldNote(o,undefined,"pl"),/Galaktyka z katalogu NGC/);
+  assert.match(fieldNote(o,undefined,"en"),/A galaxy in the NGC catalogue/);
+ }
 });
 test("survey validation rejects foreign photo sources and duplicated IDs",()=>{
  const m=JSON.parse(read("survey/manifest.json").toString("utf8"));
