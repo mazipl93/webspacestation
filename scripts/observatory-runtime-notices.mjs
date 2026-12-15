@@ -38,6 +38,14 @@ export async function writeRuntimeNotices(meta,repo,output){
    if(!data.trim())continue;
    files.push(entry.name);parts.push("=== "+entry.name+" ===\n"+data);
   }
+  // The npm tarball of this exact release omits the standalone notice.
+  // Source: https://github.com/cosinekitty/astronomy/blob/v2.1.19/LICENSE
+  if(!parts.length&&name==="astronomy-engine"&&version==="2.1.19"&&license==="MIT"){
+   const fallback=await readFile(path.join(repo,"data/planetarium/software-licenses/astronomy-engine-2.1.19.txt"),"utf8");
+   if(!fallback.includes("Copyright (c) 2019-2023 Don Cross")||!fallback.includes("THE SOFTWARE IS PROVIDED"))throw Error("Invalid upstream astronomy-engine notice");
+   files.push("upstream v2.1.19/LICENSE");
+   parts.push("=== Upstream v2.1.19/LICENSE ===\n"+fallback);
+  }
   const status=license==="UNKNOWN"||!parts.length?"REVIEW_REQUIRED":"NOTICE_COLLECTED";
   const file=safe+".txt";
   await writeFile(path.join(outputDir,file),name+" "+version+"\nDeclared license: "+license+"\n\n"+parts.join("\n\n")+"\n","utf8");
