@@ -12,7 +12,7 @@ concurrency:
 jobs:
   browser:
     if: github.ref == 'refs/heads/experiment/observatory-alpha24'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -27,9 +27,12 @@ jobs:
           python3 scripts/restore-observatory-base-assets.py "$RUNNER_TEMP/alpha23.apk" public/planetarium "$RUNNER_TEMP/alpha23-assets.json"
       - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
       - run: WSS_VERIFIED_ALPHA23_RECEIPT="$RUNNER_TEMP/alpha23-assets.json" npm run observatory:android:pack
+      - name: Check packaged software notice inventory
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("tools/observatory-native/workspace-cap9/www/runtime-licenses.json"));console.log(JSON.stringify(r,null,2));if(!r.packages.length)process.exit(1)'
       - name: Install isolated pinned browser testing tools
         run: |
           npm install --prefix "$RUNNER_TEMP/wss-browser" --no-save --no-audit --no-fund playwright@1.56.1
-          "$RUNNER_TEMP/wss-browser/node_modules/.bin/playwright" install chromium
+          "$RUNNER_TEMP/wss-browser/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test real mobile and desktop layout, with all external requests blocked
         run: WSS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/wss-browser/node_modules/playwright/index.mjs" node scripts/test-observatory-browser.mjs
