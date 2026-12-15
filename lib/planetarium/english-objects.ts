@@ -32,3 +32,6 @@ export const englishNotes:Record<string,string>={
  m13:"The Great Hercules Cluster has a bright, compact centre. Individual stars are easiest to resolve around its edges.",
  iss:"The International Space Station is a crewed laboratory in Earth orbit. When sunlit during a pass, it can appear as a bright point."
 };
+
+const syncStatuses:Record<string,string>={"Zapisany katalog":"Saved catalogue","Tryb lokalny":"Local mode","Katalog aktualny":"Catalogue up to date","Aktualizacja odłożona":"Update postponed","Dostępna aktualizacja katalogu":"Catalogue update available","Katalog się zmienił. Sprawdź ponownie.":"Catalogue changed. Check again.","Brak miejsca na zapis katalogu":"Insufficient storage for catalogue","Katalog częściowy":"Partial catalogue","Ostatnia kopia Atlasu":"Last saved Atlas copy","Katalog lokalny":"Local catalogue","Odświeżanie…":"Refreshing…"};
+export function englishSyncStatus(status:string){return Object.hasOwn(syncStatuses,status)?syncStatuses[status]:status}
