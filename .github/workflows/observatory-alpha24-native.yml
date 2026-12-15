@@ -63,7 +63,18 @@ jobs:
           cp "$RUNNER_TEMP/badging.txt" "$RUNNER_TEMP/wss-unsigned/"
           cp tools/observatory-native/workspace-cap9/www/runtime-licenses.json "$RUNNER_TEMP/wss-unsigned/"
           cp scripts/sign-observatory-candidate.mjs "$RUNNER_TEMP/wss-unsigned/"
-          (cd "$RUNNER_TEMP/wss-unsigned" && sha256sum WSS-Observatory-3.0-alpha.24-unsigned.apk > SHA256SUMS.txt)
+          # Transfer the official open-source Android signing utility only; no signing material enters CI.
+          java -jar "$build/lib/apksigner.jar" version
+          mkdir -p "$RUNNER_TEMP/wss-unsigned/signing-tool"
+          cp "$build/lib/apksigner.jar" "$RUNNER_TEMP/wss-unsigned/signing-tool/"
+          if [ -f "$build/NOTICE.txt" ]; then
+            cp "$build/NOTICE.txt" "$RUNNER_TEMP/wss-unsigned/signing-tool/"
+          else
+            curl --proto '=https' --fail --max-time 30 'https://android.googlesource.com/platform/tools/apksig/+/refs/heads/main/LICENSE?format=TEXT' | base64 --decode > "$RUNNER_TEMP/wss-unsigned/signing-tool/LICENSE.txt"
+            test -s "$RUNNER_TEMP/wss-unsigned/signing-tool/LICENSE.txt"
+          fi
+          printf '%s\n' 'Official Android SDK build-tools 37.0.0, apksigner; https://android.googlesource.com/platform/tools/apksig/ ; for local signing only, not bundled in the app.' > "$RUNNER_TEMP/wss-unsigned/signing-tool/SOURCE.txt"
+          (cd "$RUNNER_TEMP/wss-unsigned" && sha256sum WSS-Observatory-3.0-alpha.24-unsigned.apk signing-tool/apksigner.jar > SHA256SUMS.txt)
       - name: Save short-lived unsigned candidate for private local signing
         uses: actions/upload-artifact@v4
         with:
