@@ -1,11 +1,25 @@
 import type {SkyObject} from "@/lib/astronomy/sky-types";
 const solar:Record<string,string>={slonce:"Sun",ksiezyc:"Moon",merkury:"Mercury",wenus:"Venus",mars:"Mars",jowisz:"Jupiter",saturn:"Saturn",uran:"Uranus",neptun:"Neptune",ganimedes:"Ganymede",kallisto:"Callisto",io:"Io",europa:"Europa"};
-const common:Record<string,string>={m1:"Crab Nebula",m8:"Lagoon Nebula",m13:"Great Hercules Cluster",m15:"Pegasus Cluster",m16:"Eagle Nebula",m17:"Omega Nebula",m20:"Trifid Nebula",m27:"Dumbbell Nebula",m31:"Andromeda Galaxy",m33:"Triangulum Galaxy",m42:"Orion Nebula",m44:"Beehive Cluster",m45:"Pleiades",m51:"Whirlpool Galaxy",m57:"Ring Nebula",m63:"Sunflower Galaxy",m64:"Black Eye Galaxy",m76:"Little Dumbbell Nebula",m81:"Bode's Galaxy",m82:"Cigar Galaxy",m97:"Owl Nebula",m101:"Pinwheel Galaxy",m104:"Sombrero Galaxy"};
+const common:Record<string,string>={m1:"Crab Nebula",m8:"Lagoon Nebula",m13:"Great Hercules Cluster",m15:"Pegasus Cluster",m16:"Eagle Nebula",m17:"Omega Nebula",m20:"Trifid Nebula",m27:"Dumbbell Nebula",m31:"Andromeda Galaxy",m33:"Triangulum Galaxy",m42:"Orion Nebula",m44:"Beehive Cluster",m45:"Pleiades",m51:"Whirlpool Galaxy",m57:"Ring Nebula",m63:"Sunflower Galaxy",m64:"Black Eye Galaxy",m76:"Little Dumbbell Nebula",m81:"Bode's Galaxy",m82:"Cigar Galaxy",m97:"Owl Nebula",m101:"Pinwheel Galaxy",m104:"Sombrero Galaxy",m74:"Phantom Galaxy",m77:"Cetus A",m83:"Southern Pinwheel Galaxy",m94:"Cat’s Eye Galaxy",m102:"Spindle Galaxy",m106:"Messier 106"};
+const catalogueTypes:Record<string,string>={
+ "Galaktyka":"Galaxy","Galaktyka spiralna z poprzeczką":"Barred spiral galaxy","Perseusz A":"Perseus A","Mgławica Motyl":"Butterfly Nebula",
+ "Gromada z mgławicą":"Cluster with nebula","Nakładające się galaktyki":"Overlapping galaxies","Mgławica planetarna":"Planetary nebula",
+ "Gromada kulista":"Globular cluster","Gromada otwarta":"Open cluster","Mgławica Zmienna Hubble’a":"Hubble's Variable Nebula",
+ "Obszar gwiazdotwórczy w M33":"Star-forming region in M33","Para galaktyk":"Galaxy pair","Obszar powstawania gwiazd":"Star-forming region",
+ "Galaktyki Czułki":"Antennae Galaxies","Grupa galaktyk":"Galaxy group","Mgławica refleksyjna":"Reflection nebula",
+ "Mgławica emisyjna":"Emission nebula","Pozostałość po supernowej":"Supernova remnant"
+};
+export function translatedCatalogueName(name:string){
+ const [prefix,...suffix]=name.split(" · ");
+ const type=suffix.join(" · ");
+ if(/^NGC\s+\d+$/i.test(prefix)&&Object.hasOwn(catalogueTypes,type))return prefix+" · "+catalogueTypes[type];
+ return name;
+}
 export function englishObjectName(object:Pick<SkyObject,"id"|"name"|"messier">){
  if(object.id.startsWith("user-"))return object.name;
  if(solar[object.id])return solar[object.id];
  const m=object.messier??(/^m\d+$/.test(object.id)?Number(object.id.slice(1)):undefined);
- return m?common["m"+m]??"Messier "+m:object.name;
+ return m?common["m"+m]??"Messier "+m:translatedCatalogueName(object.name);
 }
 export function displayObjectName(object:Pick<SkyObject,"id"|"name"|"messier">,language:"pl"|"en"){return language==="en"?englishObjectName(object):object.name}
 export const englishNotes:Record<string,string>={
@@ -48,6 +62,7 @@ const baselineTranslations:Record<string,string>={
  "Jasna gromada otwarta, szerokie pole widzenia.":"A bright open cluster; use a wide field of view.",
  "Mała mgławica planetarna; potrzebne powiększenie.":"A small planetary nebula; magnification is needed.",
  "Galaktyka o słabej powierzchniowej jasności.":"A galaxy with low surface brightness.",
- "Galaktyka, wymaga ciemnego nieba.":"A galaxy that benefits from dark skies."
+ "Galaktyka, wymaga ciemnego nieba.":"A galaxy that benefits from dark skies.",
+ "W ramieniu Galaktyki Trójkąta (M33) młode gwiazdy rozświetlają obłok wodoru. Mgławica zajmuje niespełna dwie minuty łuku. Wybierz „Zbliż”, żeby zobaczyć szczegóły na mapie, lub „Zdjęcie”, żeby otworzyć kadr Hubble’a.":"Young stars illuminate a hydrogen cloud in an arm of the Triangulum Galaxy (M33). The nebula spans just under two arcminutes."
 };
 export function translatedBaselineNote(text:string){return Object.hasOwn(baselineTranslations,text)?baselineTranslations[text]:undefined}
