@@ -3,7 +3,7 @@ import {STAR_BY_ID} from "./named-stars";
 import {MESSIER} from "./messier";
 import {messierEditorial} from "./editorial-messier";
 import type {StarMetadata} from "./catalogue-star";
-import {englishNotes,translatedBaselineNote,translatedCatalogueName} from "./english-objects";
+import {englishNotes,translatedBaselineNote,translatedCatalogueName,displayConstellation} from "./english-objects";
 
 // Editorial notes based on NASA Solar System Exploration and Hubble's Messier catalogue.
 // https://science.nasa.gov/solar-system/planets/
@@ -86,7 +86,7 @@ function englishFieldNote(o:SkyObject,meta?:StarMetadata){
  if(o.id.startsWith("sat-"))return "Earth-orbiting satellite. Visibility depends on position, illumination and observing conditions.";
  if(o.kind==="star"){
   const star=STAR_BY_ID.get(o.id),pc=star?.pc??meta?.distance,spec=star?.spectrum??meta?.spectrum;
-  return ["Star"+(star?.con?" · "+star.con:"")+(spec?" of spectral type "+spec:"")+".",pc&&pc>0&&pc<10000?"Its light takes about "+Math.round(pc*3.26156).toLocaleString("en-US")+" years to reach us.":""].filter(Boolean).join(" ");
+  return ["Star"+((star?.con||o.constellation)?" · "+displayConstellation(star?.con||o.constellation||"","en"):"")+(spec?" of spectral type "+spec:"")+".",pc&&pc>0&&pc<10000?"Its light takes about "+Math.round(pc*3.26156).toLocaleString("en-US")+" years to reach us.":""].filter(Boolean).join(" ");
  }
  const type=MESSIER.find(m=>m.n===o.messier)?.type;
  if(type&&englishKinds[type])return englishKinds[type]+(o.angularSize?" with angular size "+o.angularSize.replace(/x/g," × ")+"′":"")+". "+(o.equipment==="telescope"?"Start at low magnification, then increase it to examine details.":"Use a wide field of view for your first observation.");
