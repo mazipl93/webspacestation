@@ -5,6 +5,7 @@ import {createUserTarget,validateUserTarget,parseUserTargetFile,mergeUserTargets
 import {asteroidElements,minorValidityDays} from "@/lib/planetarium/user-motion";
 import s from "./Planetarium3D.module.css";
 import {useObservatoryLocale} from "./ObservatoryLocale";
+import {userTargetError} from "@/lib/planetarium/user-target-errors";
 type Draft={name:string;ra:string;dec:string;kind:UserTarget["kind"];note:string;magnitude:string;epochJD:string;q:string;e:string;i:string;node:string;arg:string;tpJD:string;a:string;M:string;line1:string;line2:string;asteroidFormat:"perihelion"|"mean"};
 const empty:Draft={name:"",ra:"",dec:"",kind:"deep",note:"",magnitude:"",epochJD:"",q:"",e:"",i:"",node:"",arg:"",tpJD:"",a:"",M:"",line1:"",line2:"",asteroidFormat:"mean"};
 
@@ -20,7 +21,7 @@ function draftFor(item?:UserTarget):Draft{
 }
 const numeric=(s:string)=>/^[+-]?\d+(?:[.,]\d+)?$/.test(s.trim())?Number(s.trim().replace(",",".")):NaN;
 export default function UserTargets({items,change,close,choose,storageError,available}:{items:UserTarget[];change:(next:UserTarget[])=>void;close:()=>void;choose:(id:string)=>void;storageError:string;available:ReadonlySet<string>}){
- const {t}=useObservatoryLocale();
+ const {t,language}=useObservatoryLocale();
  const labels:Record<UserTarget["kind"],string>={deep:t("Obiekt głębokiego nieba","Deep-sky object"),star:t("Gwiazda","Star"),asteroid:t("Planetoida","Asteroid"),comet:t("Kometa","Comet"),satellite:t("Satelita (TLE)","Satellite (TLE)")};
  const [edit,setEdit]=useState<string|null>(null),[draft,setDraft]=useState<Draft>(empty),[error,setError]=useState(""),[remove,setRemove]=useState<string|null>(null),[transfer,setTransfer]=useState<"import"|"export"|null>(null),[raw,setRaw]=useState("");
  const panel=useRef<HTMLElement>(null),heading=useRef<HTMLHeadingElement>(null);
@@ -42,11 +43,11 @@ export default function UserTargets({items,change,close,choose,storageError,avai
    const target=edit==="new"?createUserTarget(input):validateUserTarget({...input,id:edit});
    const next=edit==="new"?[...items,target]:items.map(x=>x.id===edit?target:x);
    serializeUserTargets(next);change(next);setEdit(null);setError("");
-  }catch(e){setError(e instanceof Error?e.message:t("Nie udało się zapisać obiektu.","Could not save object."))}
+  }catch(e){setError(e instanceof Error?userTargetError(e,language):t("Nie udało się zapisać obiektu.","Could not save object."))}
  }
  function imported(){
   try{const next=mergeUserTargets(items,parseUserTargetFile(raw));change(next);setTransfer(null);setRaw("");setError("")}
-  catch(e){setError(e instanceof Error?e.message:t("Nieprawidłowy plik.","Invalid file."))}
+  catch(e){setError(e instanceof Error?userTargetError(e,language):t("Nieprawidłowy plik.","Invalid file."))}
  }
  return <div className={s.locationOverlay}><section ref={panel} className={s.locationPanel} role="dialog" aria-modal="true" aria-labelledby="wss-target-title" onKeyDown={e=>{
   if(e.key==="Escape"){e.stopPropagation();close();return}
