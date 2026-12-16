@@ -1,0 +1,3 @@
+# ALPHA.29 — independent Alpaca connection regression
+
+Pixel 8 test: HTTP name, connected=true and rightascension returned ErrorNumber=0 from OmniSim on the LAN. Connect and discovery in ALPHA.28 hung. Shared async permission helper returned the raw Capacitor plugin proxy; synthetic then can prevent promise settlement (Capacitor issues #8469/#8472). Return an ordinary wrapper instead. Add stage diagnostics, cancellation, and deadlines for permission, native requests, discovery and initial read. Browser regression uses a deliberately thenable fake bridge. No physical mount writes enabled; no production deployment. Actual independent simulator test still required after signed APK installation.

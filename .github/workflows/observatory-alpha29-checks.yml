@@ -1,0 +1,27 @@
+name: Observatory ALPHA.29 candidate checks
+on:
+  push:
+    branches: [experiment/observatory-alpha29]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: observatory-alpha29-candidate
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+      - run: node scripts/prepare-star-pages.mjs
+      - run: node scripts/test-telescope.mjs
+      - run: npm run type-check
+      - run: npm run test:observatory-all
+      - run: node --import tsx --test lib/astronomy/observer-time.test.ts
+      - run: npm run observatory:mobile:build

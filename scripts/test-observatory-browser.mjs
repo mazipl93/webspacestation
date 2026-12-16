@@ -114,6 +114,10 @@ try{
   localStorage.setItem("wss.observatory.location.v2",JSON.stringify({selected:{id:"geonames:3099434",name:"Gdańsk",country:"PL",lat:54.352,lon:18.646,zone:"Europe/Warsaw",mode:"city"},favorites:[]}));
   const values={name:"Mock physical read-only mount",connected:true,canslewasync:true,cansettracking:true,canpark:true,canunpark:true,rightascension:5,declination:-20,azimuth:180,altitude:30,tracking:true,slewing:false,atpark:false,equatorialsystem:2,sitelatitude:54.352,sitelongitude:18.646};
   globalThis.wssNative={platform:"android",wifi:async()=>true,getLocation:async()=>{throw Error("offline test")},onActiveChange:async cb=>{const f=e=>cb(e.detail);window.addEventListener("wss-test-active",f);cb(true);return ()=>window.removeEventListener("wss-test-active",f)},telescope:{permission:async()=>{window.dispatchEvent(new CustomEvent("wss-test-active",{detail:false}));await Promise.resolve();window.dispatchEvent(new CustomEvent("wss-test-active",{detail:true}));return {granted:true}},request:async r=>{if(r.method!=="GET")throw Error("Unexpected physical write");if(globalThis.wssTestFail)throw Error("Simulated network loss");return {body:JSON.stringify({ErrorNumber:0,Value:values[r.member]})}},discover:async()=>({devices:[]}),usb:async()=>({devices:[]})}};
+  // Match Capacitor's plugin Proxy: awaiting the object itself never settles.
+  Object.defineProperty(globalThis.wssNative.telescope,"then",{get:()=>()=>{globalThis.wssUnexpectedThen=true}});
+  const original=globalThis.wssNative.telescope.permission;
+  globalThis.wssNative.telescope.permission=()=>globalThis.wssHangPermission?new Promise(()=>{}):original();
  });
  await page.reload();await page.locator('main[data-ready="true"]').waitFor({timeout:90000});
  await page.getByRole("button",{name:"Settings",exact:true}).click();
@@ -178,8 +182,17 @@ try{
  console.log("ALPHA.28: Capella at 0.118 and 0.001 degrees, 1x/600x/reverse, and independent drift after Stop passed");
  await tel.getByRole("combobox",{name:"Connection mode"}).selectOption("alpaca");
  await tel.getByRole("textbox",{name:"IP",exact:true}).fill("127.0.0.1");
+ await page.evaluate(()=>{globalThis.wssHangPermission=true});
+ await tel.getByRole("button",{name:"Connect",exact:true}).click();
+ await visible(tel.getByText(/Checking local network permission/));
+ await tel.getByRole("button",{name:"Cancel",exact:true}).click();
+ await visible(tel.getByRole("button",{name:"Connect",exact:true}));
+ await page.evaluate(()=>{globalThis.wssHangPermission=false});
+ await tel.getByRole("button",{name:"Discover Alpaca servers",exact:true}).click();
+ await visible(tel.getByRole("button",{name:"Connect",exact:true}));
  await tel.getByRole("button",{name:"Connect",exact:true}).click();
  await visible(tel.getByText("Mock physical read-only mount",{exact:true}));
+ assert.equal(await page.evaluate(()=>!!globalThis.wssUnexpectedThen),false,"Native proxy must never be awaited");
  assert.equal(await tel.getByRole("button",{name:"Slew to object – GoTo",exact:true}).count(),0,"No motion controls on real mount");
  await page.evaluate(()=>{globalThis.wssTestFail=true});
  await visible(tel.getByText("Telemetry unavailable",{exact:true}));

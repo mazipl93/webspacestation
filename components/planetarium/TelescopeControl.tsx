@@ -16,7 +16,15 @@ export default function TelescopeControl(p:Props){
  function report(msg:string){setLog(old=>[new Date().toLocaleTimeString()+" · "+msg,...old].slice(0,20))}
  function publish(value:MountState|null){if(!mounted.current)return;state.current=value;setSnapshot(value);notify.current(value)}
  const errorText=(e:unknown)=>e instanceof Error?e.message:String(e);
- function disconnect(){session.current++;driver.current=null;notifySampler.current(null);frameContext.current=null;working.current=false;setBusy(false);setConnected(false);publish(null);setConsent(false);setError("");report(tr("Rozłączono","Disconnected"))}
+ // Native promises may never settle. Never return the raw Capacitor plugin
+ // proxy from an async function: its synthetic "then" can hang adoption.
+ function deadline<T>(task:()=>Promise<T>,ms:number,label:string):Promise<T>{
+  return new Promise<T>((resolve,reject)=>{
+   const timer=window.setTimeout(()=>reject(Error(label+": "+tr("przekroczono czas oczekiwania","timed out"))),ms);
+   Promise.resolve().then(task).then(v=>{window.clearTimeout(timer);resolve(v)},e=>{window.clearTimeout(timer);reject(e)});
+  });
+ }
+ function disconnect(){session.current++;permissionPending.current=false;driver.current=null;notifySampler.current(null);frameContext.current=null;working.current=false;setBusy(false);setConnected(false);publish(null);setConsent(false);setError("");report(tr("Rozłączono","Disconnected"))}
  async function poll(){
   const d=driver.current,id=session.current;if(!d||working.current||polling.current||!active.current)return;polling.current=true;
   try{const value=await d.read(d.sample?currentContext():ctx.current);if(mounted.current&&id===session.current&&active.current&&!working.current){publish(value);setError("")}}
@@ -29,27 +37,41 @@ export default function TelescopeControl(p:Props){
   const native=nativeBridge();if(native)void native.onActiveChange(value=>{active.current=value;if(!value){publish(null);if(!permissionPending.current){session.current++;working.current=false;setBusy(false)}}else void poll()}).then(remove=>{if(mounted.current)cleanup=remove;else remove()}).catch(()=>{});
   return()=>{mounted.current=false;session.current++;driver.current=null;notifySampler.current(null);frameContext.current=null;window.clearInterval(timer);cleanup?.();notify.current(null)};
  },[]);
- async function allowed(){const bridge=nativeBridge()?.telescope;if(!bridge)throw Error(tr("Wymagany Android","Android required"));permissionPending.current=true;try{if(!(await bridge.permission()).granted)throw Error(tr("Brak zgody na sieć lokalną","Local network permission denied"));return bridge}finally{permissionPending.current=false}}
+ async function allowed(id:number){
+  const bridge=nativeBridge()?.telescope;if(!bridge)throw Error(tr("Wymagany Android","Android required"));
+  permissionPending.current=true;report(tr("Sprawdzanie zgody na sieć lokalną","Checking local network permission"));
+  try{
+   if(!(await deadline(()=>bridge.permission(),20000,tr("Zgoda na sieć lokalną","Local network permission"))).granted)throw Error(tr("Brak zgody na sieć lokalną","Local network permission denied"));
+   if(id!==session.current)throw Error("Cancelled");
+   report(tr("Zgoda na sieć lokalną: OK","Local network permission: OK"));
+   return {bridge};
+  }finally{if(id===session.current)permissionPending.current=false}
+ }
  async function connect(){
   if(working.current)return;working.current=true;setBusy(true);setError("");const id=++session.current;driver.current=null;notifySampler.current(null);frameContext.current=null;publish(null);setConnected(false);
+  let opening=true,abandoned=false;
   try{
    let d:MountDriver;
    if(mode==="demo")d=demoMount(mountHorizontal,mountEquatorial);
    else{
     if(mode==="alpaca-sim"&&!consent)throw Error(tr("Potwierdź, że to wyłącznie symulator","Confirm this is a simulator only"));
-    const ep=endpoint(host.trim(),Number(port),Number(device)),bridge=await allowed();
+    const ep=endpoint(host.trim(),Number(port),Number(device)),{bridge}=await allowed(id);
     if(id!==session.current)return;if(!active.current)throw Error(tr("Wróć do aplikacji i ponów połączenie.","Return to the app and retry the connection."));
-    const transport=async(req:Parameters<typeof bridge.request>[0])=>(await bridge.request(req)).body;
+    const transport=async(req:Parameters<typeof bridge.request>[0])=>{
+     if(abandoned||!active.current||!mounted.current||(opening&&id!==session.current))throw Error("Cancelled");
+     if(opening)report(req.method+" "+req.member);
+     return (await deadline(()=>bridge.request(req),25000,req.method+" "+req.member)).body;
+    };
     d=mode==="synscan"?synscanMount(transport,ep):alpacaMount(transport,ep,mode==="alpaca-sim");
    }
-   const v=await d.read(ctx.current);if(id!==session.current||!mounted.current||!active.current)return;
+   const v=await deadline(()=>d.read(ctx.current),65000,tr("Odczyt montażu","Mount read"));if(id!==session.current||!mounted.current||!active.current)return;opening=false;
    driver.current=d;notifySampler.current(d.sample?(frame=>{if(!active.current||driver.current!==d)return null;frameContext.current=frame;return d.sample!(frame)}):null);setConnected(true);publish(v);report(tr("Połączono: ","Connected: ")+v.name);
   }catch(e){if(id===session.current){setError(errorText(e));report(errorText(e))}}
-  finally{if(id===session.current){working.current=false;setBusy(false)}}
+  finally{abandoned=opening;if(id===session.current){permissionPending.current=false;working.current=false;setBusy(false)}}
  }
  async function auxiliary(kind:"discover"|"usb"){
   if(working.current)return;working.current=true;setBusy(true);setError("");const id=++session.current;
-  try{if(kind==="discover"){const b=await allowed();if(id!==session.current||!active.current)return;const r=await b.discover();if(id!==session.current)return;setFound(r.devices);report(tr("Wykryto serwery: ","Discovered servers: ")+r.devices.length)}else{const b=nativeBridge()?.telescope;if(!b)throw Error("Android required");const r=await b.usb();if(id!==session.current)return;setUsb(r.devices);report(tr("Urządzenia USB: ","USB devices: ")+r.devices.length)}}catch(e){if(id===session.current)setError(errorText(e))}
+  try{if(kind==="discover"){const {bridge:b}=await allowed(id);if(id!==session.current||!active.current)return;report(tr("Rozgłoszenie Alpaca UDP","Alpaca UDP discovery"));const r=await deadline(()=>b.discover(),8000,tr("Wykrywanie Alpaca","Alpaca discovery"));if(id!==session.current)return;setFound(r.devices);report(tr("Wykryto serwery: ","Discovered servers: ")+r.devices.length)}else{const b=nativeBridge()?.telescope;if(!b)throw Error("Android required");report(tr("Sprawdzanie USB","Checking USB"));const r=await deadline(()=>b.usb(),8000,"USB");if(id!==session.current)return;setUsb(r.devices);report(tr("Urządzenia USB: ","USB devices: ")+r.devices.length)}}catch(e){if(id===session.current){setError(errorText(e));report(errorText(e))}}
   finally{if(id===session.current){working.current=false;setBusy(false)}}
  }
  async function command(k:"goto"|"track"|"abort"|"park"|"unpark"){
@@ -77,13 +99,14 @@ export default function TelescopeControl(p:Props){
  return <section className={s.telescopePanel} role="region" aria-label={tr("Teleskop","Telescope")}>
  <header className={s.telescopeHeader}><Telescope size={25}/><div><small>WSS / TELESCOPE CONTROL</small><h2>{tr("Teleskop","Telescope")}</h2></div><button type="button" onClick={p.close} aria-label={tr("Zamknij teleskop","Close telescope")}><X size={23}/></button></header>
  <div className={s.telescopeBody}>
- <p className={s.telescopeNotice}>{tr("ALPHA.28 • Ruch wyłącznie w symulatorach. Fizyczne montaże: odczyt. Nie podłączaj symulatora do prawdziwego montażu.","ALPHA.28 • Motion in simulators only. Physical mounts: read-only. Do not connect a simulator to a physical mount.")}</p>
+ <p className={s.telescopeNotice}>{tr("ALPHA.29 • Ruch wyłącznie w symulatorach. Fizyczne montaże: odczyt. Nie podłączaj symulatora do prawdziwego montażu.","ALPHA.29 • Motion in simulators only. Physical mounts: read-only. Do not connect a simulator to a physical mount.")}</p>
  {!connected?<><label>{tr("Tryb połączenia","Connection mode")}<select aria-label={tr("Tryb połączenia","Connection mode")} value={mode} disabled={busy} onChange={e=>{const m=e.target.value as MountMode;setMode(m);setPort(m==="synscan"?"11881":"32323");setConsent(false);setFound([]);setError("")}}><option value="demo">{tr("Wirtualny teleskop (offline)","Virtual telescope (offline)")}</option><option value="alpaca-sim">{tr("ASCOM Alpaca – symulator","ASCOM Alpaca – simulator")}</option><option value="alpaca">{tr("ASCOM Alpaca – odczyt","ASCOM Alpaca – monitor")}</option><option value="synscan">{tr("SynScan – odczyt","SynScan – monitor")}</option></select></label>
  {mode!=="demo"&&<><p>{tr("Telefon i serwer w tej samej sieci Wi-Fi/Ethernet. Wpisz lokalny adres IPv4.","Phone and server on the same Wi-Fi/Ethernet LAN. Enter a local IPv4 address.")}</p><div className={s.telescopeFields}><label>IP<input aria-label="IP" value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.10" disabled={busy} autoComplete="off"/></label><label>{tr("Port","Port")}<input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" disabled={busy}/></label>{mode!=="synscan"&&<label>{tr("Urządzenie","Device")}<input value={device} onChange={e=>setDevice(e.target.value)} inputMode="numeric" disabled={busy}/></label>}</div>
  {mode!=="synscan"&&<><button type="button" disabled={busy} onClick={()=>void auxiliary("discover")}><Wifi size={16}/> {tr("Wykryj serwery Alpaca","Discover Alpaca servers")}</button>{found.map(f=><button type="button" key={f.host+f.port} onClick={()=>{setHost(f.host);setPort(String(f.port))}}>{f.host}:{f.port}</button>)}</>}
  {mode==="alpaca-sim"&&<label className={s.telescopeCheck}><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>{tr("Potwierdzam: wyłącznie symulator, bez fizycznego sprzętu.","I confirm: simulator only, no physical equipment.")}</label>}</>}
  <button type="button" className={s.telescopePrimary} disabled={busy||mode==="alpaca-sim"&&!consent} onClick={()=>void connect()}>{busy?tr("Łączenie…","Connecting…"):tr("Połącz","Connect")}</button>
- <button type="button" disabled={busy} onClick={()=>void auxiliary("usb")}><Usb size={17}/> {tr("Sprawdź urządzenia USB","Check USB devices")}</button>{usb&&<p>{usb.length?usb.map(x=>x.name).join(" · "):tr("Brak urządzeń USB","No USB devices")}. {tr("Sterowniki USB/Bluetooth wymagają dalszych testów; dostępna jest tylko detekcja USB.","USB/Bluetooth drivers require further tests; USB detection only.")}</p>}
+ {busy&&<button type="button" onClick={disconnect}>{tr("Anuluj","Cancel")}</button>}
+  <button type="button" disabled={busy} onClick={()=>void auxiliary("usb")}><Usb size={17}/> {tr("Sprawdź urządzenia USB","Check USB devices")}</button>{usb&&<p>{usb.length?usb.map(x=>x.name).join(" · "):tr("Brak urządzeń USB","No USB devices")}. {tr("Sterowniki USB/Bluetooth wymagają dalszych testów; dostępna jest tylko detekcja USB.","USB/Bluetooth drivers require further tests; USB detection only.")}</p>}
  </>:<><div className={s.telescopeConnected}><strong>{snapshot?.name??tr("Utrata danych","Telemetry unavailable")}</strong><span>{snapshot?tr("Połączono","Connected"):tr("Sprawdzanie połączenia","Checking connection")}</span><button type="button" disabled={busy} onClick={disconnect}>{tr("Rozłącz","Disconnect")}</button></div>
  {snapshot&&<><div className={s.telescopeTelemetry}><div><small>RA</small><strong>{snapshot.ra.toFixed(4)} h</strong></div><div><small>Dec</small><strong>{snapshot.dec.toFixed(3)}°</strong></div><div><small>Az</small><strong>{snapshot.az.toFixed(2)}°</strong></div><div><small>Alt</small><strong>{snapshot.alt.toFixed(2)}°</strong></div></div><p>{snapshot.frame===2?"J2000":snapshot.frame===1?tr("Topocentryczny","Topocentric"):tr("Układ nieznany","Unknown frame")} · {snapshot.parked?tr("Zaparkowany","Parked"):snapshot.slewing?tr("Ruch GoTo","Slewing"):snapshot.tracking?tr("Śledzenie","Tracking"):tr("Zatrzymany","Stopped")}</p>
  <button type="button" onClick={()=>p.onCenter(snapshot)}><Crosshair size={17}/> {tr("Pokaż celownik na niebie","Show reticle on sky")}</button>
@@ -91,7 +114,7 @@ export default function TelescopeControl(p:Props){
  {snapshot.control?<><button type="button" className={s.telescopePrimary} disabled={busy||!!block} onClick={()=>void command("goto")}><Crosshair size={20}/> {tr("Skieruj na obiekt – GoTo","Slew to object – GoTo")}</button>{block&&<p>{reasons[block]??block}</p>}<div className={s.telescopeActions}><button type="button" disabled={busy||!snapshot.canTrack||snapshot.parked||snapshot.slewing} onClick={()=>void command("track")}>{snapshot.tracking?<Pause size={18}/>:<Play size={18}/>} {snapshot.tracking?tr("Wyłącz śledzenie","Stop tracking"):tr("Włącz śledzenie","Start tracking")}</button><button type="button" className={s.telescopeStop} disabled={busy} onClick={()=>void command("abort")}><Square size={18}/> {tr("Zatrzymaj","Stop")}</button><button type="button" disabled={busy||!(snapshot.parked?snapshot.canUnpark:snapshot.canPark)} onClick={()=>void command(snapshot.parked?"unpark":"park")}><House size={18}/> {snapshot.parked?tr("Odparkuj","Unpark"):tr("Parkuj","Park")}</button></div></>:<p className={s.telescopeNotice}>{tr("Tryb odczytu. Wszelkie ruchy i zatrzymanie wykonuj w aplikacji producenta lub pilotem. WSS nie steruje silnikami fizycznego sprzętu.","Read-only. Use the manufacturer app or hand controller to move or stop the physical mount. WSS does not control its motors.")}</p>}</>}
  {!snapshot&&<button type="button" onClick={()=>void poll()} disabled={busy}><RefreshCw size={17}/> {tr("Ponów odczyt","Retry telemetry")}</button>}</>}
  {error&&<p role="alert" className={s.telescopeError}>{reasons[error]??error}</p>}
- <details><summary>{tr("Diagnostyka","Diagnostics")}</summary>{log.length?log.map((l,i)=><p key={i}>{l}</p>):<p>{tr("Brak zdarzeń","No events")}</p>}</details>
+ <details open={busy||!!error||undefined}><summary>{tr("Diagnostyka","Diagnostics")}</summary>{log.length?log.map((l,i)=><p key={i}>{l}</p>):<p>{tr("Brak zdarzeń","No events")}</p>}</details>
  <p className={s.telescopeFoot}>{tr("Zamknięcie panelu nie rozłącza montażu. Dane są odczytywane tylko przy aktywnej aplikacji. Brak konta, serwera i opłat.","Closing the panel keeps the session. Polling only while the app is active. No account, server or charges.")}</p>
  </div></section>
 }
