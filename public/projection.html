@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WSS · Odbiornik</title>
+<style>
+body{margin:0;display:grid;place-items:center;min-height:100dvh;background:radial-gradient(ellipse at center,#182437,#030509 70%);color:#ffd697;font:15px monospace;text-align:center}
+input,button{display:block;font:inherit;color:inherit;background:#060a12;border:1px solid #ffdc9966;padding:14px;border-radius:8px;margin:18px auto;text-align:center}
+button{cursor:pointer}iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#020409}
+</style>
+<form><label>WSS &nbsp; / &nbsp; ODBIORNIK<input required maxlength="32" autocomplete="off" placeholder="Oznaczenie sygnału"></label><button>Odbierz sygnał</button><output></output></form>
+<script>
+// Alternate canvas renderer for viewers without a WebGL context.
+function installCanvas(){
+ const surface=sky.getContext('2d');
+ let n=442;
+ const random=()=> (n=n*16807%2147483647)/2147483647;
+ const stars=Array.from({length:2200},()=>[random(),random(),random()]);
+ const dust=Array.from({length:6700},()=>[random()*6.283,1.26+random()**2*5,random()-.5,random()]);
+ const original=draw;
+ draw=function(t){
+   original(t);
+   const w=sky.width,h=sky.height,m=Math.min(w,h),v=clamp((t-22)/5),u=clamp(t/20);
+   const r=m*((.033+.27*u+1.6*clamp((t-15)/7)**4)*(1-v)+v*.33);
+   surface.fillStyle='#030610';surface.fillRect(0,0,w,h);
+   surface.save();
+   surface.translate(w/2,h/2-.11*m*v);
+   surface.fillStyle='#d5efff';
+   for(const [x,y,b] of stars){
+     let z=1+.1*u+b*.15,dx=(x-.5)*w*z,dy=(y-.5)*h*z;
+     surface.globalAlpha=b*.85;surface.fillRect(dx,dy,1.5*b,1.5*b);
+   }
+   surface.rotate(-.43+.75*u-1.23*clamp((t-16)/6)+v);
+   surface.globalAlpha=1;
+   let glow=surface.createRadialGradient(0,0,r*.98,0,0,r*2.35);
+   for(const [p,c] of [[0,'#fff6ca'],[.01,'#f8b25b'],[.06,'#934220'],[.31,'#461d1188'],[1,'#44120500']])glow.addColorStop(p,c);
+   surface.fillStyle=glow;surface.fillRect(-3*r,-3*r,6*r,6*r);
+   surface.fillStyle='black';surface.beginPath();surface.arc(0,0,r*.988,0,7);surface.fill();
+   surface.globalCompositeOperation='lighter';
+   const colors=['#ff8032','#ffbd6e','#ffcd8b','#ffe7ba'];
+   for(const [a,d,b,l] of dust){
+     if(d*r>Math.max(w,h)*4)continue;const theta=a+2*t/d**1.5,x=Math.cos(theta),y=Math.sin(theta);
+     let scale=y<0?1.08+(d-1.26)*.22:d;
+     let thick=(y<0?.98:.135+.05*Math.sin(t*.51));
+     let ox=x*scale,oy=y*scale*thick+.08*b+.08;
+     let step=.102/scale;
+     surface.globalAlpha=Math.min(1,(.4+.22*Math.sin(d*53+a*.05))*(1.4-x*.75)*l/(d*d)*1.3);
+     surface.strokeStyle=colors[Math.floor(l*4)];surface.lineWidth=Math.max(.65,r*.013);
+     surface.beginPath();surface.moveTo(ox*r,oy*r);surface.lineTo((ox-y*step*scale)*r,(oy+x*step*scale*thick)*r);surface.stroke();
+   }
+   surface.restore();
+   surface.fillStyle='rgba(255,230,193,'+Math.exp(-((t-21.7)**2)*9)+')';surface.fillRect(0,0,w,h);
+ };
+ draw(0);
+}
+const form=document.querySelector('form');
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const input=form.querySelector('input'),out=form.querySelector('output');
+ const pass=new TextEncoder().encode(input.value.trim().toUpperCase());
+ input.value='';out.textContent='Odbieranie…';
+ try{
+   const response=await fetch('/sky-aux.dat');
+   const data=Uint8Array.from(atob(await response.text()),c=>c.charCodeAt(0));
+   const key=await crypto.subtle.importKey('raw',pass,'PBKDF2',false,['deriveKey']);
+   const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:240000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['decrypt']);
+   const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},aes,data.slice(28)));
+   const frame=document.createElement('iframe');
+   frame.sandbox.add('allow-scripts');frame.allowFullscreen=true;
+   frame.srcdoc=html+'<script>if(!gl)('+installCanvas.toString()+')();<\/script>';
+   document.body.append(frame);out.textContent='';
+   window.onmessage=event=>{if(event.source===frame.contentWindow&&event.data==='end-projection'){frame.remove();window.onmessage=null}};
+ }catch{out.textContent='Brak sygnału. Sprawdź oznaczenie.'}
+};
+</script></html>
