@@ -6,6 +6,16 @@ import type {SkyCatalogue} from "@/lib/astronomy/sky-types";
 
 import {parseLibrary,type OpticalLibrary,type LibraryField} from "./engine/library";
 import {appendNgc} from "./messier";
+function describeField(id:string,type:string,size:number|undefined,language:"pl"|"en"){
+ const pl=language==="pl";
+ // https://science.nasa.gov/missions/hubble/an-old-star-gives-up-the-ghost/
+ if(id==="ngc6369")return pl
+  ?"Mgławica planetarna w Wężowniku. Jasny pierścień tworzy gaz odrzucony przez umierającą gwiazdę. Jej gorące jądro oświetla go od środka."
+  :"A planetary nebula in Ophiuchus. Its bright ring is gas shed by a dying star and illuminated by the hot stellar core at its centre.";
+ if(!size||!Number.isFinite(size)||size<=0)return type+".";
+ const angularSize=(size<1?size*60:size).toLocaleString(pl?"pl-PL":"en-US",{maximumFractionDigits:2})+(size<1?"″":"′");
+ return type+(pl?" o rozmiarze kątowym około ":" spanning about ")+angularSize+".";
+}
 // Keep supplementary targets outside the CMS row limit and never cache them twice.
 export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
  const remote=parseLibrary((c as SkyCatalogue&{plates?:unknown}).plates);
@@ -23,7 +33,7 @@ export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
    const plate=checkAvm(item.plate);
    avmTarget(plate,target.ra,target.dec);
    const name="NGC "+id.slice(3);
-   const row={slug:id,name,category:"deep",href:"",ra:target.ra,dec:target.dec,constellation:"",equipment:"telescope" as const,source:"https://github.com/mattiaverga/OpenNGC",note:(Object.hasOwn(types,kind)?types[kind]:"Obiekt głębokiego nieba")+" · "+name+". "+(Number.isFinite(target.size)?"Rozmiar kątowy w katalogu OpenNGC to "+target.size+"′. ":"")+"Kadr Hubble’a może obejmować tylko część obiektu.",noteEn:(Object.hasOwn(typesEn,kind)?typesEn[kind]:"Deep-sky object")+" · "+name+". "+(Number.isFinite(target.size)?"OpenNGC angular size: "+target.size+"′. ":"")+"The Hubble image may cover only part of the object.",angularSize:Number.isFinite(target.size)?String(target.size):undefined,magnitude:Number.isFinite(target.mag)?target.mag:undefined,plate};
+   const row={slug:id,name,category:"deep",href:"",ra:target.ra,dec:target.dec,constellation:"",equipment:"telescope" as const,source:"https://github.com/mattiaverga/OpenNGC",note:describeField(id,Object.hasOwn(types,kind)?types[kind]:"Obiekt głębokiego nieba",target.size,"pl"),noteEn:describeField(id,Object.hasOwn(typesEn,kind)?typesEn[kind]:"Deep-sky object",target.size,"en"),angularSize:Number.isFinite(target.size)?String(target.size):undefined,magnitude:Number.isFinite(target.mag)?target.mag:undefined,plate};
    fixed.push(row);ids.add(id);
   }catch{continue}
  }

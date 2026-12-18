@@ -82,3 +82,16 @@ test("catalogue sync accepts edited existing object, but retains last good catal
   for(const [key,d] of descriptors){if(d)Object.defineProperty(globalThis,key,d);else Reflect.deleteProperty(globalThis,key)}
  }
 });
+
+test("remote field descriptions keep metadata separate from user-facing text in both languages",async()=>{
+ const additions=(await import("../../data/planetarium/sky-additions.json")).default;
+ const plates={schema:1,revision:"a".repeat(64),fields:OPTICAL_FIELDS.map(f=>({...f,sha256:"a".repeat(64),calibration:"avm",tiled:false}))};
+ const catalogue={limited:false,solarLinks:{},fixed:[],plates,additions};
+ const rows=withRemoteTargets(catalogue).fixed.filter(o=>additions.some(a=>a.id===o.slug));
+ assert.equal(rows.length,additions.length);
+ for(const row of rows){
+  assert.doesNotMatch(row.note+" "+row.noteEn,/OpenNGC|Kadr Hubble|may cover only/);
+  assert.ok(row.source.includes("OpenNGC"));
+ }
+ assert.match(rows.find(o=>o.slug==="ngc6369")!.note,/pierścień/);
+});
