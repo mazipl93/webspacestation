@@ -20,7 +20,7 @@ import org.json.JSONObject;
 public class WssTelescope extends Plugin {
  private final ExecutorService pool=Executors.newFixedThreadPool(3);
  private final AtomicInteger tx=new AtomicInteger(1);
- private static final Set<String> GET=new HashSet<>(Arrays.asList("name","connected","rightascension","declination","azimuth","altitude","tracking","slewing","atpark","equatorialsystem","sitelatitude","sitelongitude","canslewasync","cansettracking","canpark","canunpark"));
+ private static final Set<String> GET=new HashSet<>(Arrays.asList("name","connected","rightascension","declination","azimuth","altitude","tracking","slewing","atpark","equatorialsystem","sitelatitude","sitelongitude","trackingrate","canslewasync","cansettracking","canpark","canunpark"));
  private static final Set<String> PUT=new HashSet<>(Arrays.asList("connected","slewtocoordinatesasync","tracking","abortslew","park","unpark"));
  private static final Set<String> SYN=new HashSet<>(Arrays.asList("RightAscensionDeclinationGet","AzimuthAltitudeGet","TrackingGet","SlewingGet","AtParkGet","EquatorialSystemGet","SiteLatitudeGet","SiteLongitudeGet"));
  private boolean lan(){return Build.VERSION.SDK_INT<37||getPermissionState("lan")==PermissionState.GRANTED;}

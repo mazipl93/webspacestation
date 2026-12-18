@@ -1,0 +1,38 @@
+name: Observatory ALPHA.30 offline browser checks
+on:
+  push:
+    branches: [experiment/observatory-alpha30]
+    paths: [.github/workflows/observatory-alpha30-browser.yml, scripts/test-observatory-browser.mjs, lib/astronomy/**, lib/atlas/**, lib/planetarium/**, components/planetarium/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: observatory-alpha30-browser
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/experiment/observatory-alpha30'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - name: Restore verified original visual assets
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' --fail --location --retry 2 --max-time 120 --max-filesize 50000000 'https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.23/WSS-Observatory-3.0-alpha.23.apk' -o "$RUNNER_TEMP/alpha23.apk"
+          python3 scripts/restore-observatory-base-assets.py "$RUNNER_TEMP/alpha23.apk" public/planetarium "$RUNNER_TEMP/alpha23-assets.json"
+      - run: WSS_REQUIRE_HYG=1 node scripts/prepare-hyg-metadata.mjs
+      - run: WSS_VERIFIED_ALPHA23_RECEIPT="$RUNNER_TEMP/alpha23-assets.json" npm run observatory:android:pack
+      - name: Check packaged software notice inventory
+        run: |
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("tools/observatory-native/workspace-cap9/www/runtime-licenses.json"));console.log(JSON.stringify(r,null,2));if(!r.packages.length||r.reviewRequired!==0)process.exit(1)'
+      - name: Install isolated pinned browser testing tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/wss-browser" --no-save --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/wss-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test real mobile and desktop layout, with all external requests blocked
+        run: WSS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/wss-browser/node_modules/playwright/index.mjs" node scripts/test-observatory-browser.mjs

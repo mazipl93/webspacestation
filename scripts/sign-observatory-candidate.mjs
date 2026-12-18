@@ -23,7 +23,7 @@ function call(name,args,interactive=false){
 }
 function metadata(file){
  const badging=call("aapt",["dump","badging",file]);
- if(!/^package: name='pl\.webspacestation\.observatory' versionCode='22' versionName='3\.0-alpha\.29'/m.test(badging)||!/^sdkVersion:'26'/m.test(badging))throw Error("Unexpected package ID, version or minimum SDK");
+ if(!/^package: name='pl\.webspacestation\.observatory' versionCode='23' versionName='3\.0-alpha\.30'/m.test(badging)||!/^sdkVersion:'26'/m.test(badging))throw Error("Unexpected package ID, version or minimum SDK");
 }
 metadata(input);
 const dir=mkdtempSync(path.join(path.dirname(path.resolve(output)),".wss-sign-"));
