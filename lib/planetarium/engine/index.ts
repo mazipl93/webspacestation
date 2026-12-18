@@ -2,7 +2,7 @@
 import {SkyScene,type ScreenPoint} from "../scene";
 import {createBrowserPlatform,type ObservatoryPlatform} from "./platform";
 export type EngineEvents={projected?:(points:ScreenPoint[])=>void;photoStatus?:(loaded:boolean)=>void;landStatus?:(loaded:boolean)=>void;detailStatus?:(loaded:boolean)=>void;assetStatus?:(loaded:number,total:number,done:boolean,failed:number)=>void;imageStatus?:(value:string)=>void};
-export type ObservatoryEngine=Pick<SkyScene,"setPose"|"setSky"|"setStars"|"setStarManifest"|"setOpticalLibrary"|"setGround"|"setAtmosphere"|"setBortle"|"setTerrain"|"setBrightness"|"setMilkyWay"|"setGrid"|"setFigures"|"setPath"|"setImageMode"|"pickStar"|"prepareFirstFrame"|"engineStats"|"setActive"|"dispose">;
+export type ObservatoryEngine=Pick<SkyScene,"setPose"|"setSky"|"setTelescope"|"setStars"|"setStarManifest"|"setOpticalLibrary"|"setGround"|"setAtmosphere"|"setBortle"|"setTerrain"|"setBrightness"|"setMilkyWay"|"setGrid"|"setFigures"|"setPath"|"setImageMode"|"pickStar"|"prepareFirstFrame"|"engineStats"|"setActive"|"dispose">;
 export function createObservatoryEngine(host:HTMLElement,events:EngineEvents={},platform:ObservatoryPlatform=createBrowserPlatform()):ObservatoryEngine{
  return new SkyScene(host,events.projected??(()=>{}),events.photoStatus,events.landStatus,events.detailStatus,events.assetStatus,events.imageStatus,platform);
 }

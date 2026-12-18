@@ -19,3 +19,14 @@ export function horizonEvents(samples:SkyPathSample[]){
  return {rise,set,state};
 }
 export function parseCatalogueQuery(value:string){const m=value.trim().match(/^(HYG|HIP|HD|HR)\s*[- ]?\s*(\d{1,7})$/i);return m?{key:m[1].toUpperCase()+Number(m[2]),shard:Number(m[2])%16}:null}
+
+/** Canonical Tycho-2 ID with decimal components, independently sharded. */
+export function parseTychoQuery(value:string){
+ const m=value.trim().match(/^TYC(?:HO)?[\s-]+(\d{1,4})[\s-]+(\d{1,5})[\s-]+([1-3])$/i);
+ if(!m)return null;
+ const a=Number(m[1]),b=Number(m[2]),c=Number(m[3]);
+ if(a<1||a>9537||b<1||b>12121)return null;
+ const key=a+"-"+b+"-"+c;
+ let h=2166136261;for(const char of key)h=Math.imul(h^char.charCodeAt(0),16777619)>>>0;
+ return {key,shard:h&63};
+}

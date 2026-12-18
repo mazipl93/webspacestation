@@ -1,0 +1,11 @@
+{
+  "files": {
+    "stars/index.json": "ebef897945a6273f9ef9441057e04cb8a66f240b3f10431ae72ed3cb5f4b6b5f",
+    "stars-hyg-v41.json": "3a4f603a21cb13ae316d586e762137f09e40632f344a8cba2666b7621cee9797",
+    "stars-hyg-v41-faint.json": "97cef6f321be8e5f885977c9959d74d0e3bd687af7f249ba076ce43887ade756",
+    "survey/manifest.json": "8bc8cd1d4adcce05a88616b8d37a54529c69cbd2731bf4e215b538412bd66eba",
+    "openngc.json": "bae8aaac722c075fd38c47780abe7c8efbc3f1fe65acb0161fabeeea776055c8",
+    "tycho2/manifest.json": "daf4330fc57132c0e8fa64752c63030d35210113e9e65be67f1d4e7b663114c7"
+  },
+  "plates": "9d932aa1657fd72aa8cc4d981798d54a572fe16dfaa46215da871bfa00cb40a2"
+}

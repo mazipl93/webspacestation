@@ -69,3 +69,16 @@ await Promise.allSettled(Object.entries(bodyMaps).map(async ([name,file])=>{
   console.log("[planetarium] planet map "+name+" "+bytes.length+" bytes");
  }catch(error){console.warn("[planetarium] planet map unavailable: "+name+": "+error.message);if(process.env.WSS_REQUIRE_VISUALS==="1")process.exitCode=1}
 }));
+
+// Some upstream responses return an HTML page with HTTP 200. Only use the
+// existing, checksum-pinned WSS copies of those same maps as a fallback.
+for(const [name,sha] of Object.entries({
+ sun:"ff0f076ba65e03b5ab518451bc96699325be38e3ccbdd5869ee1c00f3a0c8816",
+ mercury:"5a5c80607f643496bac9a631e71957def35ed788895f18b678ac849c2b38e48a",
+ neptune:"cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6"
+})){
+ const dest=path.join(bodyDir,name+".jpg");
+ if(await readFile(dest).catch(()=>null))continue;
+ const data=await source("https://webspacestation.pl/planetarium/textures/"+name+".jpg",sha);
+ await writeFile(dest,data);
+}
