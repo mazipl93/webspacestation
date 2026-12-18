@@ -14,7 +14,8 @@ export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
  appendNgc(fixed,remote.fields.filter(f=>!Object.hasOwn(hashes,f.id)&&!f.tiled&&f.calibration!=="approximate"));
  const additions=(c as typeof c&{additions?:unknown}).additions;
  const ids=new Set(fixed.map(f=>f.slug.replace(/^ngc-/,"ngc")));
- const types:Record<string,string>={G:"Galaktyka",PN:"Mgławica planetarna",HII:"Obszar zjonizowanego wodoru",GCl:"Gromada kulista",OCl:"Gromada otwarta",SNR:"Pozostałość po supernowej",RfN:"Mgławica refleksyjna",EmN:"Mgławica emisyjna","Cl+N":"Gromada z mgławicą",GPair:"Para galaktyk"};
+ const types:Record<string,string>={G:"Galaktyka",PN:"Mgławica planetarna",HII:"Obszar zjonizowanego wodoru",GCl:"Gromada kulista",OCl:"Gromada otwarta",SNR:"Pozostałość po supernowej",RfN:"Mgławica refleksyjna",EmN:"Mgławica emisyjna","Cl+N":"Gromada z mgławicą",GPair:"Para galaktyk",Neb:"Mgławica"};
+ const typesEn:Record<string,string>={G:"Galaxy",PN:"Planetary nebula",HII:"Ionised hydrogen region",GCl:"Globular cluster",OCl:"Open cluster",SNR:"Supernova remnant",RfN:"Reflection nebula",EmN:"Emission nebula","Cl+N":"Cluster with nebula",GPair:"Galaxy pair",Neb:"Nebula"};
  if(Array.isArray(additions))for(const item of additions.slice(0,2000)){
   try{
    const {id,target,kind}=item;
@@ -22,7 +23,7 @@ export function withRemoteTargets(c:SkyCatalogue&{plates?:unknown}){
    const plate=checkAvm(item.plate);
    avmTarget(plate,target.ra,target.dec);
    const name="NGC "+id.slice(3);
-   const row={slug:id,name,category:"deep",href:"",ra:target.ra,dec:target.dec,constellation:"",equipment:"telescope" as const,source:"https://github.com/mattiaverga/OpenNGC",note:(Object.hasOwn(types,kind)?types[kind]:"Obiekt głębokiego nieba")+" · "+name+". "+(Number.isFinite(target.size)?"Rozmiar kątowy w katalogu OpenNGC to "+target.size+"′. ":"")+"Kadr Hubble’a może obejmować tylko część obiektu.",angularSize:Number.isFinite(target.size)?String(target.size):undefined,magnitude:Number.isFinite(target.mag)?target.mag:undefined,plate};
+   const row={slug:id,name,category:"deep",href:"",ra:target.ra,dec:target.dec,constellation:"",equipment:"telescope" as const,source:"https://github.com/mattiaverga/OpenNGC",note:(Object.hasOwn(types,kind)?types[kind]:"Obiekt głębokiego nieba")+" · "+name+". "+(Number.isFinite(target.size)?"Rozmiar kątowy w katalogu OpenNGC to "+target.size+"′. ":"")+"Kadr Hubble’a może obejmować tylko część obiektu.",noteEn:(Object.hasOwn(typesEn,kind)?typesEn[kind]:"Deep-sky object")+" · "+name+". "+(Number.isFinite(target.size)?"OpenNGC angular size: "+target.size+"′. ":"")+"The Hubble image may cover only part of the object.",angularSize:Number.isFinite(target.size)?String(target.size):undefined,magnitude:Number.isFinite(target.mag)?target.mag:undefined,plate};
    fixed.push(row);ids.add(id);
   }catch{continue}
  }
@@ -59,7 +60,7 @@ export function preview(id:string){
  const a=calibrated.get(id);if(a)return hubbleUrl(a.asset,true);
  return (extra.has(id)?origin():"")+"/planetarium/optical/"+id+"/512.webp"+(extra.has(id)?"?v="+extra.get(id)!.sha256:"");
 }
-export const portal="https://webspacestation-free-staging.dawidm948.workers.dev";
+export const portal="https://webspacestation.pl";
 export const origin=()=>nativeBridge()?portal:"";
 export type Mode="auto"|"wifi"|"offline";
 export function networkMode():Mode{
@@ -80,7 +81,7 @@ export async function sha256(bytes:ArrayBuffer){
 }
 export function validCatalogue(value:unknown):value is SkyCatalogue{
  const v=value as SkyCatalogue;
- return !!v&&typeof v.limited==="boolean"&&v.solarLinks!==null&&typeof v.solarLinks==="object"&&Object.values(v.solarLinks).every(p=>typeof p==="string"&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(p))&&Array.isArray(v.fixed)&&v.fixed.length<=12000&&v.fixed.every(f=>f&&typeof f.slug==="string"&&/^[a-z0-9-]+$/.test(f.slug)&&typeof f.name==="string"&&f.name.length<250&&Number.isFinite(f.ra)&&f.ra>=0&&f.ra<360&&Number.isFinite(f.dec)&&Math.abs(f.dec)<=90&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(f.href)&&typeof f.constellation==="string"&&typeof f.note==="string"&&["eye","binoculars","telescope"].includes(f.equipment));
+ return !!v&&typeof v.limited==="boolean"&&v.solarLinks!==null&&typeof v.solarLinks==="object"&&Object.values(v.solarLinks).every(p=>typeof p==="string"&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(p))&&Array.isArray(v.fixed)&&v.fixed.length<=12000&&v.fixed.every(f=>f&&typeof f.slug==="string"&&/^[a-z0-9-]+$/.test(f.slug)&&typeof f.name==="string"&&f.name.length<250&&Number.isFinite(f.ra)&&f.ra>=0&&f.ra<360&&Number.isFinite(f.dec)&&Math.abs(f.dec)<=90&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(f.href)&&typeof f.constellation==="string"&&typeof f.note==="string"&&(f.noteEn===undefined||(typeof f.noteEn==="string"&&f.noteEn.length<=10000))&&["eye","binoculars","telescope"].includes(f.equipment));
 }
 export let offerDetails={bytes:0,photos:0};
 const key="wss-sky-v21";
@@ -113,6 +114,7 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
  if(!force&&old&&Date.now()-old.checked>=0&&Date.now()-old.checked<1800000)return "Zapisany katalog";
  const path="/api/atlas/sky-catalogue?v=23";
  const signal=AbortSignal.timeout(10000);
+ let announcedRevision:string|undefined;
  try{
    if(!await allowed())return "Tryb lokalny";
    if(old){
@@ -121,6 +123,7 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
      const meta=await result.json();
      const revision=meta.version;
      if(typeof revision!=="string"||!/^[a-f0-9]{64}$/.test(revision))throw Error("Invalid revision");
+     announcedRevision=revision;
      if(revision===old.version){
        try{await save({...old,checked:Date.now()})}catch{}
        return "Katalog aktualny";
@@ -140,6 +143,7 @@ async function runSync(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
    const data=JSON.parse(new TextDecoder().decode(bytes));
    if(!validCatalogue(data)||!parseLibrary((data as SkyCatalogue&{plates?:unknown}).plates))throw Error();
    const version=await sha256(bytes);
+   if(announcedRevision&&version!==announcedRevision)return "Katalog się zmienił. Sprawdź ponownie.";
    if(nativeBridge()&&version!==approved)return "Katalog się zmienił. Sprawdź ponownie.";
    for(let page=1;data.limited&&page<50;page++){
     const r=await publicRequest(path+"&page="+page,AbortSignal.timeout(12000));

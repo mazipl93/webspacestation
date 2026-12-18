@@ -51,7 +51,7 @@ export function orbitObjects(rows:Orbits,time:number,loc:SkyPosition,now=Date.no
    if(!state?.position)continue;
    const look=ecfToLookAngles(observer,eciToEcf(state.position,gstime(date)));
    if(!Number.isFinite(look.azimuth+look.elevation))continue;
-   objects.push({id:row.id,name:row.name,aliases:row.id==="iss"?"Międzynarodowa Stacja Kosmiczna 25544":row.sat.satnum,kind:"solar",alt:look.elevation/rad,az:look.azimuth/rad,equipment:"eye",note:"Odległość "+Math.round(look.rangeSat)+" km · epoka orbity "+new Date(row.epoch).toLocaleString("pl-PL")});
+   objects.push({id:row.id,name:row.name,aliases:row.id==="iss"?"Międzynarodowa Stacja Kosmiczna 25544":row.sat.satnum,kind:"solar",alt:look.elevation/rad,az:look.azimuth/rad,equipment:"eye",noteEn:"Distance "+Math.round(look.rangeSat)+" km · orbital epoch "+new Date(row.epoch).toISOString(),note:"Odległość "+Math.round(look.rangeSat)+" km · epoka orbity "+new Date(row.epoch).toLocaleString("pl-PL")});
   }catch{}
  }
  return objects;

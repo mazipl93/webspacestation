@@ -2,17 +2,20 @@ import type {StarRow} from "./star-catalogue";
 import {catalogueDirection,horizontalAngles,horizonBasis} from "./star-transform";
 import type {SkyPosition,SkyObject} from "@/lib/astronomy/sky-types";
 import {midnight,moveDay} from "@/lib/astronomy/warsaw-time";
+import {observationNightBounds} from "@/lib/astronomy/observer-time";
 import type {SkyPathSample} from "@/lib/astronomy/sky-engine";
 import {Body,Equator,Horizon,Observer} from "astronomy-engine";
-export type StarMetadata={hyg:number;hip?:number;hd?:number;hr?:number;name?:string;bayer?:string;flam?:string;con?:string;spectrum?:string;distance?:number};
+export type StarMetadata={hyg?:number;tyc?:string;estimatedJohnson?:boolean;hip?:number;hd?:number;hr?:number;name?:string;bayer?:string;flam?:string;con?:string;spectrum?:string;distance?:number};
 export function starKey(r:StarRow){return [r[0],r[1],r[2]].map(n=>n.toFixed(5)).join(":")}
 export function catalogueStarId(r:StarRow){return "catalogue-star-"+starKey(r)}
 export function starObject(r:StarRow,time:Date,loc:SkyPosition,meta?:StarMetadata):SkyObject{
- const name=meta?.name||(meta?.hip?"HIP "+meta.hip:meta?.hd?"HD "+meta.hd:meta?.hyg?"HYG "+meta.hyg:"Gwiazda katalogowa");
- return {id:catalogueStarId(r),name,kind:"star",equipment:"eye",mag:r[2],constellation:meta?.con,...horizontalAngles(catalogueDirection(r[0],r[1],horizonBasis(time,loc)))};
+ const name=meta?.name||(meta?.hip?"HIP "+meta.hip:meta?.hd?"HD "+meta.hd:meta?.hyg?"HYG "+meta.hyg:meta?.tyc?"TYC "+meta.tyc:"Gwiazda katalogowa");
+ return {id:catalogueStarId(r),name,kind:"star",equipment:r[2]>8?"telescope":r[2]>6?"binoculars":"eye",mag:r[2],constellation:meta?.con,...horizontalAngles(catalogueDirection(r[0],r[1],horizonBasis(time,loc)))};
 }
-export function catalogueStarPath(r:StarRow,day:string,loc:SkyPosition):SkyPathSample[]{
- const start=midnight(day)+12*3600000,end=midnight(moveDay(day,1))+12*3600000,obs=new Observer(loc.lat,loc.lon,0),samples:SkyPathSample[]=[];
+export function catalogueStarPath(r:StarRow,day:string,loc:SkyPosition,zone?:string):SkyPathSample[]{
+ const bounds=zone?observationNightBounds(day,zone):null;
+ if(zone&&!bounds)return [];
+ const start=bounds?.start??(midnight(day)+12*3600000),end=bounds?.end??(midnight(moveDay(day,1))+12*3600000),obs=new Observer(loc.lat,loc.lon,0),samples:SkyPathSample[]=[];
  for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);samples.push({time:t,...horizontalAngles(catalogueDirection(r[0],r[1],horizonBasis(date,loc))),sunAlt:Horizon(date,obs,eq.ra,eq.dec).altitude})}return samples;
 }
 export function starColor(bv:number|null):[number,number,number]{

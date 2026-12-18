@@ -1,0 +1,3 @@
+GeoNames geographical database — https://www.geonames.org/
+CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
+Modified: selected fields, country/region labels and search shards. Source SHA-256: e5b0046d6272e81a0a20b16e4157166f0033972677417fe8891acabf81af9b58

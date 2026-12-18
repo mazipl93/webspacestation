@@ -6,7 +6,7 @@ import type {NgcEntry} from "@/lib/planetarium/survey";
 
 export type Target = {id:string; name:string; star?:StarRow; ngc?:NgcEntry};
 type Profile = {
-  city:ObservationCity;
+  city?:ObservationCity;
   brightness:number;
   bortle:number;
   terrain:"natural"|"flat";
