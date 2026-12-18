@@ -30,9 +30,15 @@ async function project(input: string, fly: (ra: number, dec: number) => () => vo
   },{signal});
   dialog.onclose = () => { abort.abort(); restore(); dialog.remove() };
   try {
-    await new Promise(resolve=>setTimeout(resolve,4800));
+    const start=performance.now();
+    while(!signal.aborted && performance.now()-start<4800){
+      const dt=(performance.now()-start)/1000;
+      const stamp=(37+Math.min(dt,1.5)-Math.max(0,dt-1.5)*7).toFixed(2);
+      label.textContent=(dt<1.5?"Namierzanie sygnału":dt<3?"Zakłócenia czasu":"Utracono synchronizację")+" · "+stamp+" s  ×";
+      await new Promise(resolve=>setTimeout(resolve,75));
+    }
     if(signal.aborted)return;
-    const response = await fetch("/sky-aux.dat",{signal});
+    const response = await fetch("/sky-aux.dat",{signal,cache:"no-cache"});
     if(!response.ok)throw Error();
     const data = Uint8Array.from(atob(await response.text()), c=>c.charCodeAt(0));
     const key = await crypto.subtle.importKey("raw",bytes,"PBKDF2",false,["deriveKey"]);

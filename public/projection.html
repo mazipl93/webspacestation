@@ -21,6 +21,8 @@ function installCanvas(){
  const original=draw;
  draw=function(t){
    original(t);
+   if(t>63)return;
+   t=Math.min(t,36)+Math.max(0,t-47);
    const w=sky.width,h=sky.height,m=Math.min(w,h),v=clamp((t-22)/5),u=clamp(t/20);
    const r=m*((.033+.27*u+1.6*clamp((t-15)/7)**4)*(1-v)+v*.33);
    surface.fillStyle='#030610';surface.fillRect(0,0,w,h);
@@ -61,7 +63,7 @@ form.onsubmit=async e=>{
  const pass=new TextEncoder().encode(input.value.trim().toUpperCase());
  input.value='';out.textContent='Odbieranie…';
  try{
-   const response=await fetch('/sky-aux.dat');
+   const response=await fetch('/sky-aux.dat',{cache:'no-cache'});
    const data=Uint8Array.from(atob(await response.text()),c=>c.charCodeAt(0));
    const key=await crypto.subtle.importKey('raw',pass,'PBKDF2',false,['deriveKey']);
    const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:240000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['decrypt']);
