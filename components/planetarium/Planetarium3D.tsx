@@ -44,7 +44,8 @@ const angle=(n:number)=>n.toFixed(1)+"°";
 import {moonImages} from "@/lib/planetarium/moon-images";
 const norm=(s:string)=>s.toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ł/g,"l");
 const atLocal=localTimeAt;
-export default function Planetarium3D({standalone=false}:{standalone?:boolean}={}){
+type Projection = (input:string,fly:(ra:number,dec:number)=>()=>void)=>Promise<void>;
+export default function Planetarium3D({standalone=false,projection}:{standalone?:boolean;projection?:Projection}={}){
  const platform=useMemo(()=>standalone?standalonePlatform():webPlatform,[standalone]),assetUrl=platform.assetUrl,catalogueLoader=useMemo(()=>createCatalogueLoader(platform),[platform]);
  const [profile] = useState(()=>readProfile(standalone));
  const [favorites,setFavorites] = useState<Target[]>(profile.favorites ?? []);
@@ -290,6 +291,21 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
      stopGlide();cancelAnimationFrame(m.hud);
    };
  },[]);
+ function flyToField(ra:number,dec:number){
+   const from=poseRef.current, start=performance.now();
+   const target=horizontalAngles(catalogueDirection(ra,dec,horizonBasis(new Date(time??Date.now()),loc)));
+   const delta=(target.az-from.az+540)%360-180;
+   openSky();stopAim();setTracking(false);setGround(false);setCleanView(true);
+   let raf=0;
+   function step(now:number){
+     const u=Math.min(1,(now-start)/4600), v=Math.min(1,u*2.2), s=v*v*(3-2*v);
+     const z=Math.max(0,(u-.32)/.68);
+     move(cameraPose(from.az+delta*s,from.alt+(target.alt-from.alt)*s,from.fov*Math.pow(.12/from.fov,z*z*(3-2*z))));
+     if(u<1)raf=requestAnimationFrame(step);
+   }
+   raf=requestAnimationFrame(step);
+   return ()=>{cancelAnimationFrame(raf);move(from);setGround(ground);setCleanView(false);setTracking(tracking)};
+ }
  function move(p:CameraPose){
    stopGlide();poseRef.current=p;setPose(p);scene.current?.setPose(p)
  }
@@ -469,7 +485,7 @@ export default function Planetarium3D({standalone=false}:{standalone?:boolean}={
  </section>}
  <div ref={host} className={s.canvas} tabIndex={0} role="application" aria-label="Niebo 3D. Przeciągnij, użyj strzałek, plusa lub minusa." onPointerDown={e=>{if(mobilePanel==="object")openSky();down(e)}} onPointerMove={drag} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={e=>{const p=poseRef.current;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-","="].includes(e.key)){e.preventDefault();setTracking(false);move(e.key==="+"||e.key==="="?zoomCamera(p,.8):e.key==="-"?zoomCamera(p,1.25):cameraPose(p.az+(e.key==="ArrowLeft"?-5:e.key==="ArrowRight"?5:0),p.alt+(e.key==="ArrowUp"?5:e.key==="ArrowDown"?-5:0),p.fov))}}}/>
  <div className={s.labels}>{points.filter(p=>p.kind!=="star"||p.selected||!atmosphere||(sky?.sunAlt??-24)<-6).map(p=>p.kind==="compass"?<span key={p.id} className={s.cardinal} style={{left:p.x,top:p.y}}>{p.name}</span>:p.kind==="constellation"?<span key={p.id} className={s.constellationLabel} style={{left:p.x,top:p.y}}>{p.name}</span>:<button key={p.id} type="button" className={s.object} data-kind={p.kind} data-object={p.id} data-selected={p.selected} data-below={p.below} data-satellite={p.satellite} data-disc={(p.diameter??0)/pose.fov*(host.current?.clientHeight??600)>5} data-name={p.kind!=="star"||starNames||p.selected||(p.mag??9)<.6} style={{left:p.x,top:p.y}} onClick={()=>{const obj=sky?.objects.find(x=>x.id===p.id);if(obj)choose(obj);else if(pickedObject?.id===p.id&&pickedStar)chooseCatalogue(pickedStar,true)}} aria-label={p.name}><i/><span>{p.name}</span></button>)}</div>
- <header className={s.header}><div className={s.brand}><Link href="/" aria-label="Web Space Station, wróć do portalu" title="Wróć do portalu"><WssLogoWordmark height={44}/></Link><div><strong>{standalone?"Observatory":"Obserwatorium"}</strong></div></div><div className={s.search}><Search size={18}/><input aria-label="Znajdź obiekt" value={query} onChange={e=>{setLookupResult(null);setQuery(e.target.value)}} onKeyDown={e=>{if(e.key==="Escape")setQuery("");if(e.key==="Enter"){if(lookup)chooseCatalogue(lookup,true);else if(matches.length)choose(matches[0]);else if(ngcMatches.length)chooseNgc(ngcMatches[0])}}} placeholder="Obiekt, HIP, HD, HYG…"/>{standalone&&mobilePanel==="search"&&!query.trim()&&<div className={s.results}><div className={s.shelves}>
+ <header className={s.header}><div className={s.brand}><Link href="/" aria-label="Web Space Station, wróć do portalu" title="Wróć do portalu"><WssLogoWordmark height={44}/></Link><div><strong>{standalone?"Observatory":"Obserwatorium"}</strong></div></div><div className={s.search}><Search size={18}/><input aria-label="Znajdź obiekt" value={query} onChange={e=>{setLookupResult(null);setQuery(e.target.value)}} onKeyDown={e=>{if(e.key==="Escape")setQuery("");if(e.key==="Enter"){if(lookup)chooseCatalogue(lookup,true);else if(matches.length)choose(matches[0]);else if(ngcMatches.length)chooseNgc(ngcMatches[0]);else if(projection){e.preventDefault();e.stopPropagation();if(!e.repeat)void projection(query,flyToField)}}}} placeholder="Obiekt, HIP, HD, HYG…"/>{standalone&&mobilePanel==="search"&&!query.trim()&&<div className={s.results}><div className={s.shelves}>
    <button type="button" aria-pressed={shelf==="discover"} onClick={()=>setShelf("discover")}>Odkrywaj</button>
    <button type="button" aria-pressed={shelf==="favorites"} onClick={()=>setShelf("favorites")}>Ulubione</button>
    <button type="button" aria-pressed={shelf==="recent"} onClick={()=>setShelf("recent")}>Ostatnie</button>
