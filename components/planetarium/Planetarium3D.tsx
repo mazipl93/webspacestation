@@ -569,7 +569,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  {notice&&<div role="status" className={s.syncToast}>{language==="en"?englishSyncStatus(notice):notice}</div>}
  {offer&&<section className={s.syncOffer} role="dialog" aria-label={t("Aktualizacja katalogu","Catalogue update")}>
    <strong>{t("Nowa wersja katalogu nieba","New sky catalogue version")}</strong>
-   <p>{offerDetails.photos>0?t("Nowe kadry: ","New images: ")+offerDetails.photos+". ":""}{t("Pobrać zmiany w katalogu","Download catalogue changes")}{offerDetails.bytes?" ("+Math.ceil(offerDetails.bytes/1024)+t(" KiB, pierwsza strona)"," KiB, first page)"):""}? {t("Pełne zdjęcia pobierzesz dopiero przy zbliżeniu.","Full-resolution photos are downloaded only when zooming in.")}</p>
+   <p>{offerDetails.photos>0?t("Nowe zdjęcia w katalogu: ","New catalogue images: ")+offerDetails.photos+". ":""}{t("Pobrać aktualizację?","Download the update?")}</p>
    <small>{networkMode()==="wifi"?t("Tylko Wi-Fi","Wi-Fi only"):t("Wi-Fi i dane komórkowe","Wi-Fi and mobile data")}</small>
    <div><button type="button" onClick={()=>{void deferCatalogue(offer).catch(()=>{});setOffer("");report(t("Aktualizacja odłożona","Update postponed"))}}>{t("Później","Later")}</button>
    <button type="button" onClick={()=>{approved.current=offer;setOffer("");request(x=>x+1);setNotice(t("Pobieranie katalogu…","Downloading catalogue…"))}}>{t("Pobierz","Download")}</button></div>
