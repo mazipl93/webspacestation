@@ -20,6 +20,7 @@ async function project(input: string, fly: (ra: number, dec: number) => () => vo
   dialog.append(label);
   document.body.append(dialog);
   dialog.showModal();
+  dialog.focus();
   const restore = fly((Number(code.slice(5,7))+Number(code.slice(7,9))/60)*15,Number(code.slice(10,12)));
   const frame = document.createElement("iframe");
   const abort = new AbortController();
