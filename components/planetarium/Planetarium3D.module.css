@@ -723,3 +723,5 @@
 .radioInset img{display:block;width:100%;height:auto;mask-image:radial-gradient(circle,#000 47%,transparent 71%)}
 .radioInset small{display:block;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f6cb97;font:10px monospace;text-shadow:0 1px 3px #000}
 .object[data-object=sgr]:has(.radioInset){outline:none;box-shadow:none;background:none}
+
+.solarMonitor{position:absolute;top:calc(95px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;z-index:5;white-space:nowrap;font:11px/1.5 system-ui;color:#ffdfa4;background:#09101cda;border:1px solid #ffc76644;border-radius:20px;padding:4px 11px}
