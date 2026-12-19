@@ -2,6 +2,8 @@ import {Tonight} from "./Tonight";
 import type {SkyCatalogue,SkyPosition} from "@/lib/astronomy/sky-types";
 import {useEffect,useState} from "react";
 import {nativeBridge} from "@/lib/planetarium/engine/native-bridge";
+import {PhotoPlate,StationIcon} from "./SkyPhoto";
+import {photoIds} from "@/lib/planetarium/sky-photos";
 import {photoLimit,setPhotoLimit,allowed,preview as platePreview,clearPhotos,photoBytes,networkMode,photo,type Mode} from "@/lib/planetarium/sky-network";
 import type {OpticalField} from "@/lib/planetarium/optical-geometry";
 import type {SkyObject} from "@/lib/astronomy/sky-types";
@@ -44,20 +46,22 @@ export function ObservatoryHub({time,loc,catalogue,fields,objects,choose,close,i
   const obj=objects.find(o=>o.id===field.id||"m"+o.messier===field.id);
   return obj&&(!above||obj.alt>=0)?[{field,obj}]:[];
  });
+ const portraits=photoIds.filter(id=>!above||objects.some(o=>o.id===id&&o.alt>=0));
  const sats=objects.filter(o=>o.id==="iss"||o.id.startsWith("sat-"));
  return <section className={s.hub} aria-label="Odkrywaj">
  <header><small>WSS / OBSERVATORY</small><button onClick={close} aria-label="Zamknij galerię">×</button></header>
  <nav>{["Fotografie","Satelity","Dane","Tej nocy"].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</nav>
  <div key={tab} className={s.hubPage}>
- {tab===3?<Tonight time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
- <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
+ {tab===3?<Tonight time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length+portraits.length} kadrów <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> Nad horyzontem</span></label>
+ {portraits.length>0&&<><h3>Układ Słoneczny, ISS i Sagittarius A*</h3><div className={s.albumGrid}>{portraits.map(id=><PhotoPlate key={id} id={id} thumbnail/>)}</div></>}
+ <h3>Głęboki kosmos</h3><div className={s.frames}>{list.map(({field,obj})=><button key={field.id} onClick={()=>choose(obj)}>
  <SkyPreview lazy src={platePreview(field.id)}/><small>{field.id.toUpperCase()}　{obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{field.name.replace(/^M[0-9]+ · /,"")}</strong></button>)}</div></>:tab===1?<>
- <label>Stacja ISS<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
+ <label><span><StationIcon/>Stacja ISS</span><input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
  <label>Starlink · do 24 obiektów<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.</p>
  {iss&&!sats.some(o=>o.id==="iss")&&<p>Brak aktualnej orbity ISS dla tej chwili.</p>}
  {star&&!sats.some(o=>o.id.startsWith("sat-"))&&<p>Brak aktualnych orbit Starlink dla tej chwili.</p>}
- {sats.map(o=><button key={o.id} onClick={()=>choose(o)}>{o.name} · {o.alt.toFixed(1)}°　↗</button>)}
+ {sats.map(o=><button key={o.id} onClick={()=>choose(o)}>{o.id==="iss"&&<StationIcon/>}{o.name} · {o.alt.toFixed(1)}°　↗</button>)}
  <p>Źródła orbit · CelesTrak, Where the ISS at, SatNOGS, TLE API (Ivan Stanojević)</p></>:<>
  <p>{status}</p>
  <label>Pobieranie<select value={mode} onChange={e=>{const m=e.target.value as Mode;localStorage.setItem("wss-network",m);change(m);window.dispatchEvent(new Event("wss-mode"));sync()}}><option value="auto">{nativeBridge()?"Wi-Fi i dane komórkowe":"Dostęp do internetu"}</option>{nativeBridge()&&<option value="wifi">Tylko Wi-Fi</option>}<option value="offline">Offline</option></select></label>
