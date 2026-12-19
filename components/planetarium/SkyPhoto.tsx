@@ -15,16 +15,16 @@ export function StationIcon(){
  </g></svg>
 }
 
-export function PhotoPlate({id,thumbnail=false}:{id:string;thumbnail?:boolean}){
+export function PhotoPlate({id}:{id:string}){
  const ref=useRef<HTMLDialogElement>(null);
  const [active,setActive]=useState<string|null>(null);
  const item=photos[id],photo=active?photos[active]:null;
  if(!item)return null;
  function move(delta:number){setActive(prev=>photoIds[(photoIds.indexOf(prev??id)+delta+photoIds.length)%photoIds.length])}
- const trigger=<button type="button" className={thumbnail?s.albumTile:s.plateButton} aria-label={"Powiększ zdjęcie · "+item.name} onClick={()=>{setActive(id);ref.current?.showModal()}}>
+ const trigger=<button type="button" className={s.plateButton} aria-label={"Powiększ zdjęcie · "+item.name} onClick={()=>{setActive(id);ref.current?.showModal()}}>
  <img src={item.url} alt={item.name} loading="lazy" decoding="async"/>
- {thumbnail?<span>{item.name}</span>:<Expand size={18}/>}</button>;
- return <>{thumbnail?trigger:<figure className={s.moonPlate}>{trigger}<figcaption><a href={item.source} target="_blank" rel="noreferrer">{item.credit}</a></figcaption></figure>}
+ <Expand size={18}/></button>;
+ return <><figure className={s.moonPlate}>{trigger}<figcaption><a href={item.source} target="_blank" rel="noreferrer">{item.credit}</a></figcaption></figure>
  <dialog ref={ref} className={s.album} aria-label={photo?.name??item.name} onClose={()=>setActive(null)} onKeyDown={e=>{e.stopPropagation();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)}}>
  {photo&&<><header><strong>{photo.name}</strong><button onClick={()=>ref.current?.close()} aria-label="Zamknij fotografię"><X/></button></header>
  <img src={photo.url} alt={photo.name}/>

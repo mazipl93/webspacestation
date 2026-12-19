@@ -1,4 +1,5 @@
-import type {SkyCatalogue} from "@/lib/astronomy/sky-types";
+import type {SkyCatalogue,SkyObject} from "@/lib/astronomy/sky-types";
+import type {OpticalField} from "./optical-geometry";
 import {moonImages} from "./moon-images";
 
 type Photo={name:string;url:string;source:string;credit:string;note?:string};
@@ -29,4 +30,40 @@ export function withGalacticCentre(c:SkyCatalogue):SkyCatalogue{
  const existing=c.fixed[match];
  const centre={...existing,slug:"sgr",name:"Sagittarius A*",aliases:"Sgr A* · SgrA* · Sagittarius A · Centrum Drogi Mlecznej · Centrum Galaktyki · Czarna dziura",category:"czarne-dziury",constellation:"Strzelec",equipment:"telescope" as const,href:existing?.href??"",ra:266.416816625,dec:-29.0078249722,note:"Supermasywna czarna dziura w centrum Drogi Mlecznej. Znacznik wskazuje jej położenie. Obraz uzyskano dzięki sieci radioteleskopów EHT.",source:"https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=Sgr+A%2A"};
  return {...c,fixed:[...c.fixed.filter((_,i)=>i!==match),centre]};
+}
+
+
+function targetLabel(id:string){
+ if(id==="iss")return "SATELITA";
+ if(id==="sgr")return "SGR A*";
+ if(id==="slonce")return "GWIAZDA";
+ if(id==="pluton")return "PLANETA KARŁOWATA";
+ return id==="ksiezyc"||Object.hasOwn(moonImages,id)?"KSIĘŻYC":"PLANETA";
+}
+
+export function discoveryFrames(objects:readonly SkyObject[],fields:readonly OpticalField[]){
+ const index=new Map(objects.map(o=>[o.id,o]));
+ for(const o of objects)if(o.messier)index.set("m"+o.messier,o);
+ const seen=new Set<string>();
+ const frames=fields.flatMap(field=>{
+  const obj=index.get(field.id);
+  if(!obj||seen.has(obj.id))return [];
+  seen.add(obj.id);
+  return [{obj,title:field.name.replace(/^M[0-9]+ · /,""),label:field.id.toUpperCase(),fieldId:field.id}];
+ });
+ // Use only objects with an actual position at the selected instant.
+ const targets=photoIds.flatMap(id=>{
+  const obj=index.get(id);
+  if(!obj||seen.has(id)||id==="ziemia")return [];
+  return [{obj,title:obj.name,label:targetLabel(id),fieldId:""}];
+ });
+ // Preserve the featured field and interleave the rest before applying the horizon filter.
+ const stride=Math.min(5,Math.max(1,Math.floor(frames.length/Math.max(1,targets.length))));
+ const result=[];
+ let i=0;
+ for(const [position,frame] of frames.entries()){
+  result.push(frame);
+  if(i<targets.length&&position%stride===0)result.push(targets[i++]);
+ }
+ return result.concat(targets.slice(i));
 }
