@@ -35,7 +35,7 @@ export function vectorAt(id:string,tt:number){
  const i=Math.min(Math.floor(index),data.length/6-2),t=index-i,j=i*6;
  return [0,1,2].map(k=>(1-t)**2*((1+2*t)*data[j+k]+t*step/1440*data[j+k+3])+t*t*((3-2*t)*data[j+k+6]+(t-1)*step/1440*data[j+k+9]));
 }
-export function outerMoons(date:Date,loc:SkyPosition,only?:string):SkyObject[]{
+export function outerMoons(date:Date,loc:SkyPosition,only?:string,refraction=true):SkyObject[]{
  if(!tables.size)return [];
  const time=new AstroTime(date),obs=new Observer(loc.lat,loc.lon,0),site=ObserverVector(time,obs,false),rot=Rotation_EQJ_EQD(time);
  const out:SkyObject[]=[];
@@ -43,7 +43,7 @@ export function outerMoons(date:Date,loc:SkyPosition,only?:string):SkyObject[]{
   if(only&&only!==id)continue;
   const v=vectorAt(id,time.tt);if(!v)continue;
   const eq=EquatorFromVector(RotateVector(rot,new Vector(v[0]-site.x,v[1]-site.y,v[2]-site.z,time)));
-  const h=Horizon(time,obs,eq.ra,eq.dec,"normal");
+  const h=Horizon(time,obs,eq.ra,eq.dec,refraction?"normal":undefined);
   out.push({id,name,aliases,kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope",source:"https://ssd.jpl.nasa.gov/horizons/",note:"Księżyc "+parent+". Odległość od obserwatora "+eq.dist.toFixed(4)+" au. Pozycja według JPL Horizons (grudzień 2026 i styczeń 2027). Model nie uwzględnia zakryć przez planetę."});
  }
  return out;

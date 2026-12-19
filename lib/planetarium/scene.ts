@@ -1,3 +1,4 @@
+import type {MountState} from "./telescope/core.mjs";
 import {outerIds} from "./outer-moons";
 import * as THREE from "three";
 import {starColor} from "./catalogue-star";
@@ -22,7 +23,7 @@ import type {SkyObject,SkyPosition} from "@/lib/astronomy/sky-types";
 import type {SkyPathSample} from "@/lib/astronomy/sky-engine";
 import {limitingMagnitude,visibleStarCount,type StarRow} from "./star-catalogue";
 export type {StarRow} from "./star-catalogue";
-export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass"|"constellation";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
+export type ScreenPoint={id:string;x:number;y:number;name:string;kind:SkyObject["kind"]|"compass"|"constellation"|"telescope";selected:boolean;mag?:number;diameter?:number;below?:boolean;satellite?:boolean;occulted?:boolean};
 const estimatedPanorama8k=textureBytes(8192,4096);
 const skyVertex=`varying vec3 vDir;void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const skyFragment=`varying vec3 vDir;
@@ -162,6 +163,9 @@ export class SkyScene{
  private budget:ReturnType<typeof engineBudget>;private meter=new FrameMeter();private nativeRatio=1;private frameRatio=1;
  private hips:HipsLayer;private localOptical:OpticalLayer;private infrared=false;private opticalDetail=true;private lastImageStatus="";private imageStatus?:(value:string)=>void;
  private stars:THREE.Points<THREE.BufferGeometry,THREE.ShaderMaterial>|null=null;private rows:StarRow[]=[];private starStream:StarStream|null=null;
+ private telescope:((time:Date,loc:SkyPosition,basis:[Vec3,Vec3,Vec3])=>MountState|null)|null=null;
+ private skyTime:Date|null=null;private skyLocation:SkyPosition|null=null;
+ setTelescope(provider:typeof this.telescope){this.telescope=provider;this.invalidate()}
  private track=new THREE.Group();private grid=new THREE.Group();private horizon:THREE.Line|null=null;private photo:THREE.CubeTexture|null=null;private detailPhoto:THREE.Texture|null=null;private landPhoto:THREE.Texture|null=null;private nasaPhoto:THREE.Texture|null=null;private maskedPhoto:THREE.Texture|null=null;private maskedGround:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>|null=null;private landMask:ImageData|null=null;private terrainMode:"natural"|"flat"="natural";private figures=new THREE.Group();private figuresOn=true;private groundVisible=true;private atmosphere=true;private pollution=pollutionStrength(DEFAULT_BORTLE);private moonGlow=0;private satellites:GalileanMoon[]=[];private path:SkyPathSample[]=[];private bodies:BodyRenderer;private discs:BodyDisc[]=[];private brightness=DEFAULT_BRIGHTNESS;private milkyWayOn=true;private basis:[Vec3,Vec3,Vec3]|null=null;private stopResize:()=>void=()=>{};private stopLifecycle:()=>void=()=>{};private active=true;private width=1;private height=1;private objects:SkyObject[]=[];private selected:string|null=null;private pose:CameraPose={az:180,alt:25,fov:65};private frame=0;private disposed=false;private projected:(p:ScreenPoint[])=>void;
  constructor(host:HTMLElement,projected:(p:ScreenPoint[])=>void,photoStatus?:(loaded:boolean)=>void,landStatus?:(loaded:boolean)=>void,detailStatus?:(loaded:boolean)=>void,assetStatus?:(loaded:number,total:number,done:boolean,failed:number)=>void,imageStatus?:(value:string)=>void,private platform:ObservatoryPlatform=createBrowserPlatform()){
   this.imageStatus=imageStatus;
@@ -210,6 +214,15 @@ export class SkyScene{
  private render(){if(this.contextLost||this.disposed||!this.active)return;const frameStart=this.platform.now();this.camera.updateMatrixWorld();const dir=this.camera.getWorldDirection(new THREE.Vector3());const dec=this.basis?Math.asin(Math.max(-1,Math.min(1,dir.dot(new THREE.Vector3(...this.basis[2])))))*180/Math.PI:0;const source=activeSurvey(this.infrared,false,this.pose.fov,this.sky.material.uniforms.sunAlt.value,this.atmosphere,dec);this.hips.setSource(source);const archiveTiles=this.basis?this.hips.update(this.camera,this.basis,this.height*this.renderer.getPixelRatio()):0;if(this.stars)this.stars.visible=archiveTiles===0;if(this.starStream&&this.basis&&this.stars){const eq=this.basis.map(b=>dir.dot(new THREE.Vector3(...b))) as Vec3,cone=Math.atan(Math.tan(this.camera.fov*Math.PI/360)*Math.hypot(1,this.camera.aspect));this.starStream.update(eq,cone,this.stars.material.uniforms.magLimit.value,archiveTiles===0&&(!this.atmosphere||this.sky.material.uniforms.sunAlt.value< -3))}const localPlates=this.basis?this.localOptical.update(this.camera,this.basis,this.height*this.nativeRatio,!this.infrared&&this.opticalDetail,this.atmosphere?1-THREE.MathUtils.smoothstep(this.sky.material.uniforms.sunAlt.value,-18,-6):1):[];const imageStatus=source?archiveTiles?source+":ready":source+":fallback":localPlates.length?"local:"+localPlates.join(","):"natural";if(this.lastImageStatus!==imageStatus){this.lastImageStatus=imageStatus;this.imageStatus?.(imageStatus)}this.bodies.update(this.camera,this.height*this.nativeRatio);this.renderer.render(this.scene,this.camera);const points:ScreenPoint[]=[];const forward=new THREE.Vector3();this.camera.getWorldDirection(forward);
   const project=(id:string,name:string,kind:ScreenPoint["kind"],alt:number,az:number,mag?:number)=>{if(kind!=="compass"&&this.terrainOccludes(alt,az))return;const v=new THREE.Vector3(...direction(alt,az));if(v.dot(forward)<=0)return;v.multiplyScalar(80).project(this.camera);if(Math.abs(v.x)>1.05||Math.abs(v.y)>1.05||v.z>1)return;points.push({id,name,kind,x:(v.x+1)*this.width/2,y:(1-v.y)*this.height/2,selected:id===this.selected,mag,diameter:this.discs.find(d=>d.id===id)?.diameter??this.satellites.find(m=>m.id===id)?.diameter,below:alt<0,satellite:GALILEAN_IDS.has(id)||outerIds.has(id),occulted:this.satellites.find(m=>m.id===id)?.occulted})};
   for(const p of this.objects)if((!outerIds.has(p.id)||this.pose.fov<=.65||p.id===this.selected)&&(p.kind!=="star"||p.id===this.selected||(p.mag??0)<=(this.pose.fov>30?3:this.pose.fov>6?6:12))&&((!p.messier&&!/^ngc[0-9]+$/.test(p.id))||p.id===this.selected||((!this.atmosphere||this.sky.material.uniforms.sunAlt.value< -6)&&(this.pose.fov<=25||((p.mag??99)<=6&&this.pose.fov<=70))))&&canShowAltitude(p.alt,this.groundVisible)&&(!GALILEAN_IDS.has(p.id)||((this.pose.fov<=2||p.id===this.selected)&&!this.satellites.find(m=>m.id===p.id)?.occulted)))project(p.id,p.name,p.kind,p.alt,p.az,p.mag);
+  // A telescope reticle shares the exact camera, viewport, horizon basis and projection
+  // used by every other point in this render. Never use React's delayed HUD pose.
+  if(this.telescope&&this.skyTime&&this.skyLocation&&this.basis){
+   const mount=this.telescope(this.skyTime,this.skyLocation,this.basis);
+   if(mount&&Number.isFinite(mount.az)&&Number.isFinite(mount.alt)&&canShowAltitude(mount.alt,this.groundVisible)){
+    project("wss-telescope",mount.mode,"telescope",mount.alt,mount.az);
+    if(mount.mode==="demo"&&mount.slewing)this.invalidate();
+   }
+  }
   for(const [name,az] of [["N",0],["NE",45],["E",90],["SE",135],["S",180],["SW",225],["W",270],["NW",315]] as const)project("direction-"+name,name,"compass",0,az);
   if(this.figures.visible&&this.pose.fov>=8){
    const placed:{x:number;y:number}[]=[];
@@ -224,7 +237,7 @@ export class SkyScene{
   }
   const reserved:{x:number;y:number;w:number}[]=[];
   const ordered=points.sort((a,b)=>Number(b.selected)-Number(a.selected)||Number(b.kind==="solar")-Number(a.kind==="solar")||(a.mag??8)-(b.mag??8));
-  this.projected(ordered.filter(p=>{if(p.kind==="compass")return true;const w=Math.min(180,Math.max(40,p.name.length*6));if(p.selected){reserved.push({x:p.x,y:p.y,w});return true}if(reserved.some(q=>Math.abs(p.y-q.y)<19&&p.x<q.x+q.w+8&&q.x<p.x+w+8))return false;reserved.push({x:p.x,y:p.y,w});return true}));
+  this.projected(ordered.filter(p=>{if(p.kind==="compass"||p.kind==="telescope")return true;const w=Math.min(180,Math.max(40,p.name.length*6));if(p.selected){reserved.push({x:p.x,y:p.y,w});return true}if(reserved.some(q=>Math.abs(p.y-q.y)<19&&p.x<q.x+q.w+8&&q.x<p.x+w+8))return false;reserved.push({x:p.x,y:p.y,w});return true}));
   if(this.meter.record(frameStart,this.platform.now())){this.applyRenderRatio();this.invalidate()}
  }
  setPose(p:CameraPose){const zoomChanged=this.camera.fov!==p.fov;this.pose=p;this.sky.material.uniforms.panoramaFade.value=THREE.MathUtils.smoothstep(p.fov,4,22);this.camera.fov=p.fov;this.camera.lookAt(new THREE.Vector3(...direction(p.alt,p.az)));if(zoomChanged)this.camera.updateProjectionMatrix();if(zoomChanged&&this.stars){this.stars.material.uniforms.zoom.value=65/p.fov;this.updateStarLimit()}this.invalidate()}
@@ -252,7 +265,7 @@ export class SkyScene{
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(positions,3));g.setAttribute("mag",new THREE.BufferAttribute(mags,1));g.setAttribute("tint",new THREE.BufferAttribute(tints,3));
   this.stars=new THREE.Points(g,new THREE.ShaderMaterial({vertexShader:starVertex,fragmentShader:starFragment,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{shimmer:{value:0},pixelRatio:{value:this.renderer.getPixelRatio()},zoom:{value:65/this.pose.fov},magLimit:{value:limitingMagnitude(this.pose.fov)},sunAlt:{value:this.sky.material.uniforms.sunAlt.value},exposure:{value:this.brightness},groundVisible:{value:this.groundVisible?1:0},atmosphere:{value:this.atmosphere?1:0},pollution:{value:this.pollution},moonGlow:{value:this.moonGlow}}}));this.stars.matrixAutoUpdate=false;this.stars.frustumCulled=false;this.scene.add(this.stars);this.starStream?.setMaterial(this.stars.material);if(this.basis){const [x,y,z]=this.basis.map(v=>new THREE.Vector3(...v));this.stars.matrix.makeBasis(x,y,z);this.stars.matrixWorldNeedsUpdate=true}this.updateStarLimit();this.invalidate();
  }
- setSky(time:Date,loc:SkyPosition,sunAlt:number,objects:SkyObject[],selected:string|null,sunAz=0,discs:BodyDisc[]=[],satellites:GalileanMoon[]=[]){this.discs=discs;this.satellites=satellites;this.bodies.set(discs,this.groundVisible);this.objects=objects;this.selected=selected;this.sky.material.uniforms.sunAlt.value=sunAlt;this.sky.material.uniforms.sunDirection.value.set(...direction(sunAlt,sunAz));
+ setSky(time:Date,loc:SkyPosition,sunAlt:number,objects:SkyObject[],selected:string|null,sunAz=0,discs:BodyDisc[]=[],satellites:GalileanMoon[]=[]){this.skyTime=time;this.skyLocation=loc;this.discs=discs;this.satellites=satellites;this.bodies.set(discs,this.groundVisible);this.objects=objects;this.selected=selected;this.sky.material.uniforms.sunAlt.value=sunAlt;this.sky.material.uniforms.sunDirection.value.set(...direction(sunAlt,sunAz));
   const moon=objects.find(o=>o.id==="ksiezyc"),moonDisc=discs.find(d=>d.id==="ksiezyc");
   this.moonGlow=moon&&moonDisc?lunarGlow(moon.alt,moonDisc.phase):0;
   this.sky.material.uniforms.moonGlow.value=this.moonGlow;

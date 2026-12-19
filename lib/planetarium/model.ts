@@ -8,8 +8,8 @@ import {bodyDiscs} from "./bodies";
 import {withMessierCatalogue} from "./messier";
 import {NAMED_STARS,STAR_BY_ID} from "./named-stars";
 import {catalogueDirection,horizonBasis,horizontalAngles} from "./star-transform";
-export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
- const combined=withMessierCatalogue(catalogue),sky=skyAt(time,loc,combined),basis=horizonBasis(time,loc);
+export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue,refraction=true){
+ const combined=withMessierCatalogue(catalogue),sky=skyAt(time,loc,combined,refraction),basis=horizonBasis(time,loc);
  // The photographic plates and catalogued stars are in geometric J2000 directions.
  // Use that same projection for fixed objects in the 3D view, not the planner\u0027s refracted positions.
  const fixedById=new Map(combined.fixed.map(p=>[p.slug,p]));
@@ -19,8 +19,8 @@ export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue){
  const ids=new Set(named.map(p=>p.id));
  const obs=new Observer(loc.lat,loc.lon,0),eq=Equator(Body.Sun,time,obs,true,true),sun=Horizon(time,obs,eq.ra,eq.dec);
  const objects:SkyObject[]=[{id:"slonce",name:"Słońce",kind:"solar",equipment:"eye",alt:sun.altitude,az:sun.azimuth},...sky.objects.filter(p=>!ids.has(p.id)),...named];
- const satellites=galileanMoons(time,loc);
- return {...sky,objects:[...objects,...satellites,...outerMoons(time,loc)],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
+ const satellites=galileanMoons(time,loc,refraction);
+ return {...sky,objects:[...objects,...satellites,...outerMoons(time,loc,undefined,refraction)],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
 }
 export function planetariumPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue):SkyPathSample[]{
  // Photographs and their nightly paths must share the same geometric horizon.
