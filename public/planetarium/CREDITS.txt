@@ -57,3 +57,28 @@ M104 · Galaktyka Sombrero: ESO/IDA/Danish 1.5 m/R. Gendler and J.-E. Ovaldsen �
 Calibration: pyavm (MIT), Astropy (BSD), optional Astrometry.net local solve-field; these are preparation tools, no runtime external app. AVM metadata is not independent plate solving.
 
 Engine 3.0 alpha.6/7 HYG spatial pages and fixed-point binary encoding are adaptations of the same HYG v41 data; CC BY-SA 4.0 applies to the data, with exact numeric round-trip or JSON fallback. OpenNGC spatial indexing uses the existing CC BY-SA 4.0 snapshot. No new Gaia catalogue data imported.
+
+Tycho-2: /planetarium/tycho2/COPYRIGHT.txt
+Mapy księżyców i Plutona: NASA Science, NASA/JPL-Caltech, USGS. Tekstury z modeli 3D, zmniejszone i skompresowane do WebP. Mapy mogą zawierać obszary bez danych. Orientacja przybliżona.
+ariel · https://science.nasa.gov/resource/ariel-3d-model/
+callisto · https://science.nasa.gov/resource/callisto-3d-model/
+charon · https://science.nasa.gov/resource/charon-3d-model/
+dione · https://science.nasa.gov/resource/dione-3d-model/
+enceladus · https://science.nasa.gov/resource/enceladus-3d-model/
+europa · https://science.nasa.gov/resource/europa-3d-model/
+ganymede · https://science.nasa.gov/resource/ganymede-3d-model/
+iapetus · https://science.nasa.gov/resource/iapetus-3d-model/
+io · https://science.nasa.gov/resource/io-3d-model/
+mar1kuu2 · https://space.jpl.nasa.gov/tmaps/pix/mar1kuu2.jpg
+mar2kuu2 · https://space.jpl.nasa.gov/tmaps/pix/mar2kuu2.jpg
+miranda · https://science.nasa.gov/resource/miranda-3d-model/
+oberon · https://science.nasa.gov/resource/oberon-3d-model/
+pluto · https://science.nasa.gov/resource/pluto-3d-model/
+rhea · https://science.nasa.gov/resource/rhea-3d-model/
+sat1vuu2 · https://space.jpl.nasa.gov/tmaps/pix/sat1vuu2.jpg
+tethys · https://science.nasa.gov/resource/tethys-3d-model/
+titan · https://science.nasa.gov/resource/titan-3d-model/
+titania · https://science.nasa.gov/resource/titania-3d-model/
+triton · https://science.nasa.gov/resource/triton-3d-model/
+umbriel · https://science.nasa.gov/resource/umbriel-3d-model/
+Sagittarius A*: EHT Collaboration, CC BY 4.0, https://www.eso.org/public/images/eso2208-eht-mwa/ · powiększony obraz radiowy, poza skalą.

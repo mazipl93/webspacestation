@@ -1,5 +1,5 @@
 export const RAD=Math.PI/180;
-export const MIN_FOV=.001;
+export const MIN_FOV=.000002;
 export type CameraPose={az:number;alt:number;fov:number};
 export const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 export const wrap=(n:number)=>((n%360)+360)%360;

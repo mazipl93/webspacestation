@@ -58,6 +58,8 @@ await mkdir(bodyDir,{recursive:true});
 const bodyMaps={mercury:"2k_mercury.jpg",venus:"2k_venus_atmosphere.jpg",uranus:"2k_uranus.jpg",neptune:"2k_neptune.jpg",sun:"2k_sun.jpg"};
 await Promise.allSettled(Object.entries(bodyMaps).map(async ([name,file])=>{
  try{
+  const local=await sharp(path.join(bodyDir,name+".jpg")).metadata().catch(()=>null);
+  if(local?.format==="jpeg"&&local.width===2048&&local.height===1024)return;
   const response=await fetch("https://www.solarsystemscope.com/textures/download/"+file,{signal:AbortSignal.timeout(45000)});
   if(!response.ok)throw Error("HTTP "+response.status);
   const bytes=Buffer.from(await response.arrayBuffer());

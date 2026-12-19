@@ -19,15 +19,21 @@ export function planetariumAt(time:Date,loc:SkyPosition,catalogue:SkyCatalogue,r
  const ids=new Set(named.map(p=>p.id));
  const obs=new Observer(loc.lat,loc.lon,0),eq=Equator(Body.Sun,time,obs,true,true),sun=Horizon(time,obs,eq.ra,eq.dec);
  const objects:SkyObject[]=[{id:"slonce",name:"Słońce",kind:"solar",equipment:"eye",alt:sun.altitude,az:sun.azimuth},...sky.objects.filter(p=>!ids.has(p.id)),...named];
+ const pluto=Equator(Body.Pluto,time,obs,true,true);
+ const h=Horizon(time,obs,pluto.ra,pluto.dec,refraction?"normal":undefined);
+ if(!objects.some(o=>o.id==="pluton"))objects.push({id:"pluton",name:"Pluton",aliases:"Pluto",kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope"});
  const satellites=galileanMoons(time,loc,refraction);
- return {...sky,objects:[...objects,...satellites,...outerMoons(time,loc,undefined,refraction)],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects),satellites};
+ const moons=[...satellites,...outerMoons(time,loc,undefined,refraction)];
+ return {...sky,objects:[...objects,...moons],sunAz:sun.azimuth,basis,discs:bodyDiscs(time,loc,basis,objects,moons),satellites};
 }
 export function planetariumPath(id:string,day:string,loc:SkyPosition,catalogue:SkyCatalogue):SkyPathSample[]{
  // Photographs and their nightly paths must share the same geometric horizon.
  const combined=withMessierCatalogue(catalogue);
  const s=STAR_BY_ID.get(id)??combined.fixed.find(row=>row.slug===id);
- if(!s&&id!=="slonce"&&!GALILEAN_IDS.has(id)&&!outerIds.has(id))return objectNightPath(id,day,loc,combined);
+ if(!s&&id!=="pluton"&&id!=="slonce"&&!GALILEAN_IDS.has(id)&&!outerIds.has(id))return objectNightPath(id,day,loc,combined);
  const start=midnight(day)+12*3600000,end=midnight(moveDay(day,1))+12*3600000;
  const out:SkyPathSample[]=[];const obs=new Observer(loc.lat,loc.lon,0);
- for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);const sun=Horizon(date,obs,eq.ra,eq.dec);const moon=outerIds.has(id)?outerMoons(date,loc,id)[0]:GALILEAN_IDS.has(id)?galileanMoons(date,loc).find(m=>m.id===id):null;if(!moon&&outerIds.has(id))continue;out.push({time:t,...(s?horizontalAngles(catalogueDirection(s.ra,s.dec,horizonBasis(date,loc))):moon?{alt:moon.alt,az:moon.az}:{alt:sun.altitude,az:sun.azimuth}),sunAlt:sun.altitude})}return out;
+ for(let t=start;t<=end;t+=15*60000){const date=new Date(t),eq=Equator(Body.Sun,date,obs,true,true);const sun=Horizon(date,obs,eq.ra,eq.dec);const moon=id==="pluton"?plutoPoint(date,obs):outerIds.has(id)?outerMoons(date,loc,id)[0]:GALILEAN_IDS.has(id)?galileanMoons(date,loc).find(m=>m.id===id):null;if(!moon&&outerIds.has(id))continue;out.push({time:t,...(s?horizontalAngles(catalogueDirection(s.ra,s.dec,horizonBasis(date,loc))):moon?{alt:moon.alt,az:moon.az}:{alt:sun.altitude,az:sun.azimuth}),sunAlt:sun.altitude})}return out;
 }
+
+function plutoPoint(date:Date,obs:Observer){const eq=Equator(Body.Pluto,date,obs,true,true),h=Horizon(date,obs,eq.ra,eq.dec,"normal");return {alt:h.altitude,az:h.azimuth}}
