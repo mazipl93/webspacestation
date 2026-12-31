@@ -257,7 +257,7 @@ function PlanetariumScene({standalone,platform,location,openLocation,locationPan
  const [ephemeris,loaded]=useState(false);
  useEffect(()=>{
   const controller=new AbortController();
-  void fetch("/observatory-moons/2026-12.bin",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>{loadTables(b);loaded(true)}).catch(()=>{if(!controller.signal.aborted)setNotice(t("Dodatkowe efemerydy księżyców niedostępne","Additional moon ephemerides unavailable"))});
+  void fetch("/observatory-moons/2026-27.bin",{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>{loadTables(b);loaded(true)}).catch(()=>{if(!controller.signal.aborted)setNotice(t("Dodatkowe efemerydy księżyców niedostępne","Additional moon ephemerides unavailable"))});
   return ()=>controller.abort();
  },[]);
  const sky=useMemo(()=>{

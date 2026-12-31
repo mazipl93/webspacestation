@@ -36,6 +36,7 @@ export function locationLabel(p:ObserverLocation,language:ObservatoryLanguage="p
 }
 export default function LocationPicker(p:Props){
  const {language,t}=useObservatoryLocale();
+ const [limit,setLimit]=useState(30),[more,setMore]=useState(false);
  const [tab,setTab]=useState<"city"|"gps"|"coordinates">("city"),[query,setQuery]=useState(""),[results,setResults]=useState<CityRow[]>([]),[count,setCount]=useState(0),[searchStatus,setSearchStatus]=useState<"idle"|"loading"|"ready"|"error">("idle");
  const [lat,setLat]=useState(""),[lon,setLon]=useState(""),[zone,setZone]=useState(""),[label,setLabel]=useState("");
  const [fix,setFix]=useState<{lat:number;lon:number;accuracy?:number}|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState("");
@@ -52,11 +53,11 @@ export default function LocationPicker(p:Props){
  useEffect(()=>{
   if(tab!=="city"||!query.trim()){setResults([]);setSearchStatus("idle");return}
   const ctl=new AbortController();setResults([]);setSearchStatus("loading");
-  const timer=setTimeout(()=>{void fetchCityResults(query,p.assetUrl,ctl.signal).then(result=>{
-   if(!ctl.signal.aborted){setResults(result.rows);setCount(result.count);setSearchStatus("ready")}
+  const timer=setTimeout(()=>{void fetchCityResults(query,p.assetUrl,ctl.signal,limit).then(result=>{
+   if(!ctl.signal.aborted){setMore(result.more);setResults(result.rows);setCount(result.count);setSearchStatus("ready")}
   }).catch(()=>{if(!ctl.signal.aborted)setSearchStatus("error")})},150);
   return()=>{clearTimeout(timer);ctl.abort()};
- },[tab,query,p.assetUrl]);
+ },[tab,query,p.assetUrl,limit]);
  function switchTab(t:typeof tab){setTab(t);setError("");setGpsError(null);setZone("");setUseDeviceZone(false);setFix(null);setBusy(false);request.current++}
  async function gps(){
   const seq=++request.current;setBusy(true);setError("");setGpsError(null);setFix(null);
@@ -103,14 +104,15 @@ export default function LocationPicker(p:Props){
     <button type="button" aria-pressed={tab==="coordinates"} onClick={()=>switchTab("coordinates")}>{t("Współrzędne","Coordinates")}</button>
    </nav>
    {tab==="city"&&<>
-    <label className={s.locationField}>{t("Szukaj miejscowości","Search for a city")}<div className={s.locationSearch}><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("Wpisz nazwę miejscowości","Enter city name")} autoComplete="off"/></div></label>
+    <label className={s.locationField}>{t("Szukaj miejscowości","Search for a city")}<div className={s.locationSearch}><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);setLimit(30)}} placeholder={t("Wpisz nazwę miejscowości","Enter city name")} autoComplete="off"/></div></label>
     {searchStatus==="loading"&&<p role="status">{t("Wyszukiwanie…","Searching…")}</p>}
     {searchStatus==="error"&&<p role="alert">{t("Baza miejscowości jest niedostępna. Możesz użyć GPS lub podać współrzędne.","City database unavailable. Use GPS or enter coordinates.")}</p>}
-    {searchStatus==="ready"&&<><small>{count.toLocaleString(language==="pl"?"pl-PL":"en-US")} {t("miejscowości w bazie · do 30 wyników","places in database · up to 30 results")}</small>{!results.length&&<p>{t("Brak wyników. Spróbuj nazwy lokalnej lub pisowni bez znaków diakrytycznych.","No results. Try the local name or spelling without accents.")}</p>}</>}
+    {searchStatus==="ready"&&<><small>{count.toLocaleString(language==="pl"?"pl-PL":"en-US")} {t("miejscowości w bazie","places in database")}</small>{!results.length&&<p>{t("Brak wyników. Spróbuj nazwy lokalnej lub pisowni bez znaków diakrytycznych.","No results. Try the local name or spelling without accents.")}</p>}</>}
     <div className={s.locationResults}>{results.map(row=>{
       const place=cityLocation(row);
       return <button key={row[0]} type="button" disabled={!place} onClick={()=>place&&p.choose(place)}><strong>{row[1]}, {countryName(row[3],language)}</strong><small>{row[4]&&row[4]+" · "}{row[5].toFixed(3)}°, {row[6].toFixed(3)}° · {row[7]}{!place?t(" · strefa niedostępna na urządzeniu"," · time zone unavailable on device"):""}</small></button>
     })}</div>
+    {searchStatus==="ready"&&more&&limit<999&&<button className={s.locationPrimary} type="button" onClick={()=>setLimit(n=>Math.min(n+30,999))}>{t("Pokaż więcej miejscowości","Show more places")}</button>}
     {!query.trim()&&p.favorites.length>0&&<><h3>{t("Ulubione miejsca","Favourite places")}</h3><div className={s.locationResults}>{p.favorites.map(f=><div className={s.locationFavorite} key={f.id}><button type="button" onClick={()=>p.choose(f)}><strong>{locationLabel(f,language)}</strong><small>{f.region&&f.region+" · "}{f.zone}</small></button><button type="button" onClick={()=>p.favorite(f)} aria-label={t("Usuń "+f.name+" z ulubionych","Remove "+f.name+" from favourites")}><X size={18}/></button></div>)}</div></>}
     <p className={s.locationCredit}>{t("Źródło miejscowości:","City data source:")} <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. {t("Dane przetworzone na lokalny indeks wyszukiwania.","Data adapted into a local search index.")}</p>
    </>}

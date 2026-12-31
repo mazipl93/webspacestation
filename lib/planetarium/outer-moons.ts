@@ -18,7 +18,7 @@ export function loadTables(bytes:ArrayBuffer){
  const result=new Map<string,{step:number;data:Float64Array}>();
  for(const [id] of moons){
   const step=view[offset++],count=view[offset++];
-  if(![20,45,60,90].includes(step)||count!==62*1440/step+1)throw Error("Invalid ephemeris");
+  if(![20,45,60,90].includes(step)||count!==(bytes.byteLength===1072384?62:397)*1440/step+1)throw Error("Invalid ephemeris");
   const data=view.subarray(offset,offset+count*6);offset+=count*6;
   if(!data.every(Number.isFinite))throw Error("Invalid vector");
   result.set(id,{step,data});
@@ -45,7 +45,7 @@ export function outerMoons(date:Date,loc:SkyPosition,only?:string,refraction=tru
   const v=vectorAt(id,time.tt);if(!v)continue;
   const eq=EquatorFromVector(RotateVector(rot,new Vector(v[0]-site.x,v[1]-site.y,v[2]-site.z,time)));
   const h=Horizon(time,obs,eq.ra,eq.dec,refraction?"normal":undefined);
-  out.push({id,name,distanceAu:eq.dist,geometricAlt:Horizon(time,obs,eq.ra,eq.dec).altitude,aliases,kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope",source:"https://ssd.jpl.nasa.gov/horizons/",noteEn:"Moon of "+parentEn[parent]+". Observer distance: "+eq.dist.toFixed(4)+" au. Position from JPL Horizons (December 2026 and January 2027). Planetary occultations are not modelled.",note:"Księżyc "+parent+". Odległość od obserwatora "+eq.dist.toFixed(4)+" au. Pozycja według JPL Horizons (grudzień 2026 i styczeń 2027). Model nie uwzględnia zakryć przez planetę."});
+  out.push({id,name,distanceAu:eq.dist,geometricAlt:Horizon(time,obs,eq.ra,eq.dec).altitude,aliases,kind:"solar",alt:h.altitude,az:h.azimuth,equipment:"telescope",source:"https://ssd.jpl.nasa.gov/horizons/",noteEn:"Moon of "+parentEn[parent]+". Observer distance: "+eq.dist.toFixed(4)+" au. Position from JPL Horizons (December 2026 through December 2027). Planetary occultations are not modelled.",note:"Księżyc "+parent+". Odległość od obserwatora "+eq.dist.toFixed(4)+" au. Pozycja według JPL Horizons (grudzień 2026 – grudzień 2027). Model nie uwzględnia zakryć przez planetę."});
  }
  return out;
 }

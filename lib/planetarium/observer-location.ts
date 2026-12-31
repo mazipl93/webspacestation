@@ -91,7 +91,7 @@ export function searchCityRows(rows:CityRow[],query:string,limit=30){
  if(!q)return [];
  const exact=(r:CityRow)=>Number(normalizeCity(r[1])===q||normalizeCity(r[2])===q);
  return rows.filter(r=>[r[1],r[2]].some(n=>Array.from(q).length===1?normalizeCity(n)===q:normalizeCity(n).startsWith(q)))
-  .sort((a,b)=>exact(b)-exact(a)||b[8]-a[8]||a[0]-b[0]).slice(0,Math.max(1,Math.min(100,limit)));
+  .sort((a,b)=>exact(b)-exact(a)||b[8]-a[8]||a[0]-b[0]).slice(0,Math.max(1,Math.min(1000,limit)));
 }
 export function cityLocation(r:CityRow):ObserverLocation|null{
  return parseObserverLocation({id:"geonames:"+r[0],name:r[1],country:r[3],region:r[4]||undefined,lat:r[5],lon:r[6],zone:r[7],mode:"city"});
@@ -125,9 +125,10 @@ async function readShard(assetUrl:(key:string)=>string,prefix:string,entry:Entry
  }
  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }
-export async function fetchCityResults(query:string,assetUrl:(key:string)=>string,signal:AbortSignal){
+export async function fetchCityResults(query:string,assetUrl:(key:string)=>string,signal:AbortSignal,limit=30){
  const q=normalizeCity(query);
- if(!q)return {count:0,rows:[] as CityRow[]};
+ const size=Math.max(1,Math.min(999,Math.floor(limit)||30));
+ if(!q)return {count:0,rows:[] as CityRow[],more:false};
  const [manifest,aliases]=await Promise.all([
   readManifest(assetUrl,"locations/manifest.json",signal),
   readManifest(assetUrl,"locations/aliases/manifest.json",signal,true)
@@ -142,12 +143,14 @@ export async function fetchCityResults(query:string,assetUrl:(key:string)=>strin
   aliasEntry?readShard(assetUrl,"locations/aliases/",aliasEntry,revision,signal).then(v=>parseCityAliases(v,aliasEntry.count)):Promise.resolve([] as CityAlias[])
  ]);
  type Match={id:number;label?:string;exact:boolean;population:number;key:string;row?:CityRow};
- const matches:Match[]=searchCityRows(primary,q).map(row=>({id:row[0],exact:[row[1],row[2]].some(n=>normalizeCity(n)===q),population:row[8],key,row}));
+ const matches:Match[]=searchCityRows(primary,q,size+1).map(row=>({id:row[0],exact:[row[1],row[2]].some(n=>normalizeCity(n)===q),population:row[8],key,row}));
  const aliasMatches=variants.filter(a=>{const n=normalizeCity(a[0]);return Array.from(q).length===1?n===q:n.startsWith(q)});
  for(const a of aliasMatches)matches.push({id:a[1],label:a[0],exact:normalizeCity(a[0])===q,population:a[3],key:a[2]});
  matches.sort((a,b)=>Number(b.exact)-Number(a.exact)||b.population-a.population||a.id-b.id||Number(!!a.label)-Number(!!b.label));
  const seen=new Set<number>(),selected:Match[]=[];
- for(const m of matches){if(seen.has(m.id))continue;seen.add(m.id);selected.push(m);if(selected.length===30)break}
+ for(const m of matches){if(seen.has(m.id))continue;seen.add(m.id);selected.push(m);if(selected.length>size)break}
+ const more=selected.length>size;
+ if(more)selected.pop();
  const rowsByKey=new Map<string,Map<number,CityRow>>([[key,new Map(primary.map(r=>[r[0],r]))]]);
  const missing=[...new Set(selected.filter(m=>!m.row&&!rowsByKey.has(m.key)).map(m=>m.key))];
  // Bounded parallel reads: do not request an entire world catalogue for one query.
@@ -161,5 +164,5 @@ export async function fetchCityResults(query:string,assetUrl:(key:string)=>strin
   if(!row||row[8]!==m.population)throw Error("Alias points to missing or changed city");
   return m.label?[row[0],m.label,row[2],row[3],row[4],row[5],row[6],row[7],row[8]] as CityRow:row;
  });
- return {count:manifest.count,rows};
+ return {count:manifest.count,rows,more};
 }
