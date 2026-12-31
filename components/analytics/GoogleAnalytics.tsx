@@ -1,7 +1,6 @@
 "use client";
 
 import { GoogleAnalytics as NextGoogleAnalytics } from "@next/third-parties/google";
-import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import type { CookieConsentChoice } from "@/lib/analytics/consent";
 import {
@@ -10,7 +9,6 @@ import {
   getGaMeasurementId,
   grantAnalyticsConsent,
   removeGaScripts,
-  sendGaPageView,
 } from "@/lib/analytics/gtag";
 
 type Props = {
@@ -23,8 +21,6 @@ type Props = {
  */
 export default function GoogleAnalytics({ consent }: Props) {
   const measurementId = getGaMeasurementId();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const analyticsGranted = consent?.analytics === true;
   const analyticsRejected = consent?.analytics === false;
 
@@ -35,13 +31,7 @@ export default function GoogleAnalytics({ consent }: Props) {
     removeGaScripts();
   }, [analyticsRejected, measurementId]);
 
-  useEffect(() => {
-    if (!measurementId || !analyticsGranted) return;
-    const query = searchParams.toString();
-    const path = query ? `${pathname}?${query}` : pathname;
-    const timer = window.setTimeout(() => sendGaPageView(path), 1500);
-    return () => window.clearTimeout(timer);
-  }, [analyticsGranted, measurementId, pathname, searchParams]);
+  // Google tag sends the initial view. Enhanced Measurement handles history changes.
 
   if (!measurementId || !analyticsGranted) return null;
 
