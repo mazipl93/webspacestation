@@ -1,0 +1,31 @@
+name: Publish signed Observatory alpha 33
+on:
+  push:
+    branches: [release/observatory-alpha33]
+    paths: [.github/workflows/publish-alpha33.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/alpha33
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: WSS-Observatory-alpha33-unsigned
+          run-id: 52955950189
+          github-token: ${{ github.token }}
+      - name: Restore public signed ZIP headers and verify both file hashes
+        run: |
+          cp .github/alpha33/headers.b64 .
+          python3 .github/alpha33/apply.py
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs WSS-Observatory-3.0-alpha.33.apk
+      - name: Publish verified test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create observatory-3.0-alpha.33 WSS-Observatory-3.0-alpha.33.apk --target 9bc17ad0f88662439621f17d4dee671f08322329 --prerelease --title 'WSS Observatory 3.0 ALPHA.33' --notes 'Android 8+. Przewodnik w 8 krokach (PL/EN), zaktualizowany katalog i nowe cele w Odkrywaj. Wersja testowa. Kompas i sterowanie montażem wymagają weryfikacji na sprzęcie. SHA-256 8a6868f5608816fa3b9c20fe6e142dd8ee988ce1dad006f1439e3ea4dc4ca591'
