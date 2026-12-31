@@ -1,3 +1,4 @@
+import {discoveryFrames,photos} from "@/lib/planetarium/sky-photos";
 import {useObservatoryLocale} from "./ObservatoryLocale";
 import {displayObjectName,englishSyncStatus} from "@/lib/planetarium/english-objects";
 import {Tonight} from "./Tonight";
@@ -45,20 +46,26 @@ export function ObservatoryHub({zone,time,loc,catalogue,fields,surveyCards,asset
  const [limit,setLimit]=useState(photoLimit);
  const [tab,select]=useState(0),[above,filter]=useState(false),[bytes,size]=useState(0),[mode,change]=useState(networkMode);
  useEffect(()=>{if(tab===2)void photoBytes().then(size).catch(()=>{})},[tab]);
- const list=fields.flatMap(field=>{
-  const obj=objects.find(o=>o.id===field.id||"m"+o.messier===field.id);
-  return obj&&(!above||obj.alt>=0)?[{field,obj}]:[];
- });
+ const list=tab===0?discoveryFrames(objects,fields).filter(({obj})=>!above||obj.alt>=0):[];
+ const shown=new Set(list.map(({obj})=>obj.id));
  const surveyMap=new Map(surveyCards.map(c=>[c.id,c]));
- const surveyList=objects.flatMap(obj=>{const card=surveyCardForObject(obj,surveyMap);return card&&(!above||obj.alt>=0)?[{card,obj}]:[]});
+ const surveyList=objects.flatMap(obj=>{const card=surveyCardForObject(obj,surveyMap);return card&&!shown.has(obj.id)&&(!above||obj.alt>=0)?[{card,obj}]:[]});
  const sats=objects.filter(o=>o.id==="iss"||o.id.startsWith("sat-"));
  return <section className={s.hub} aria-label={t("Odkrywaj","Explore")}>
  <header><small>WSS / OBSERVATORY</small><button onClick={close} aria-label={t("Zamknij galerię","Close gallery")}>×</button></header>
  <nav>{[t("Fotografie","Photos"),t("Satelity","Satellites"),t("Dane","Data"),t("Tej nocy","Tonight")].map((t,i)=><button key={t} aria-pressed={tab===i} onClick={()=>select(i)}>{t}</button>)}</nav>
  <div key={tab} className={s.hubPage}>
  {tab===3?<Tonight zone={zone} time={time} loc={loc} catalogue={catalogue} choose={o=>{const current=objects.find(p=>p.id===o.id);if(current)choose(current)}}/>:tab===0?<><label>{list.length+surveyList.length} {t("kadrów","images")} <span><input type="checkbox" checked={above} onChange={()=>filter(!above)}/> {t("Nad horyzontem","Above horizon")}</span></label>
- <div className={s.frames}>{list.map(({field,obj})=><button key={field.id} type="button" onClick={()=>openPhoto(obj)} aria-label={displayObjectName(obj,language)+" · "+t("Fotografia, autorzy i licencja","Photograph, credits and licence")}>
- <SkyPreview lazy src={platePreview(field.id)}/><div className={s.frameCaption}><small>{field.id.toUpperCase()} · {obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small><strong>{displayObjectName(obj,language)}</strong><small>{t("Autorzy i licencja","Credits and licence")} ↗</small></div></button>)}{surveyList.map(({card,obj})=><button key={"survey-"+card.id} type="button" onClick={()=>openPhoto(obj)} aria-label={displayObjectName(obj,language)+" · "+t("Fotografia, autorzy i licencja","Photograph, credits and licence")}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><div className={s.frameCaption}><small>{card.name} · {obj.alt.toFixed(1)}°</small><strong>{displayObjectName(obj,language)}</strong><small>{t("Autorzy i licencja","Credits and licence")} ↗</small></div></button>)}</div></>:tab===1?<>
+ <div className={s.frames}>{list.map(({fieldId,obj,label})=>{
+   const name=displayObjectName(obj,language);
+   const credit=t("Autorzy i licencja","Credits and licence");
+   return <button key={obj.id} type="button" data-target={obj.id}
+     onClick={()=>fieldId?openPhoto(obj):choose(obj)} aria-label={name+" · "+(fieldId?credit:t("Pokaż na niebie","Show in sky"))}>
+     <SkyPreview lazy src={fieldId?platePreview(fieldId):photos[obj.id].url}/>
+     <div className={s.frameCaption}><small>{fieldId?label:language==="pl"?label:""} {obj.alt>0?"+":""}{obj.alt.toFixed(1)}°</small>
+     <strong>{name}</strong><small>{fieldId?credit:t("Pokaż na niebie","Show in sky")} ↗</small></div>
+   </button>
+ })}{surveyList.map(({card,obj})=><button key={"survey-"+card.id} type="button" onClick={()=>openPhoto(obj)} aria-label={displayObjectName(obj,language)+" · "+t("Fotografia, autorzy i licencja","Photograph, credits and licence")}><SkyPreview lazy src={assetUrl(surveyImageKey(card))}/><div className={s.frameCaption}><small>{card.name} · {obj.alt.toFixed(1)}°</small><strong>{displayObjectName(obj,language)}</strong><small>{t("Autorzy i licencja","Credits and licence")} ↗</small></div></button>)}</div></>:tab===1?<>
  <label>{t("Stacja ISS","International Space Station")}<input type="checkbox" checked={iss} onChange={()=>toggle("iss")}/></label>
  <label>{t("Starlink · do 24 obiektów","Starlink · up to 24 objects")}<input type="checkbox" checked={star} onChange={()=>toggle("star")}/></label>
  <p>{t("Położenie obliczone z orbity. Widoczność zależy także od oświetlenia satelity i jasności nieba.","Positions calculated from orbital elements. Visibility also depends on illumination and sky brightness.")}</p>

@@ -60,7 +60,7 @@ export function preview(id:string){
  const a=calibrated.get(id);if(a)return hubbleUrl(a.asset,true);
  return (extra.has(id)?origin():"")+"/planetarium/optical/"+id+"/512.webp"+(extra.has(id)?"?v="+extra.get(id)!.sha256:"");
 }
-export const portal="https://webspacestation-free-staging.dawidm948.workers.dev";
+export const portal="https://webspacestation.pl";
 export const origin=()=>nativeBridge()?portal:"";
 export type Mode="auto"|"wifi"|"offline";
 export function networkMode():Mode{
@@ -84,18 +84,18 @@ export function validCatalogue(value:unknown):value is SkyCatalogue{
  return !!v&&typeof v.limited==="boolean"&&v.solarLinks!==null&&typeof v.solarLinks==="object"&&Object.values(v.solarLinks).every(p=>typeof p==="string"&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(p))&&Array.isArray(v.fixed)&&v.fixed.length<=12000&&v.fixed.every(f=>f&&typeof f.slug==="string"&&/^[a-z0-9-]+$/.test(f.slug)&&typeof f.name==="string"&&f.name.length<250&&Number.isFinite(f.ra)&&f.ra>=0&&f.ra<360&&Number.isFinite(f.dec)&&Math.abs(f.dec)<=90&&/^\/atlas\/[\w-]+\/[\w-]+$/.test(f.href)&&typeof f.constellation==="string"&&typeof f.note==="string"&&(f.noteEn===undefined||(typeof f.noteEn==="string"&&f.noteEn.length<=10000))&&["eye","binoculars","telescope"].includes(f.equipment));
 }
 export let offerDetails={bytes:0,photos:0};
-const key="wss-sky-v21";
+const key="wss-sky-v22";
 let inFlight:Promise<string>|null=null;
 const subscribers=new Set<(c:SkyCatalogue)=>void>();
 let snapshot:SkyCatalogue|undefined;
 function broadcast(c:SkyCatalogue){snapshot=c;for(const listener of subscribers)listener(c)}
 async function saved(){
- try{const item=await (await caches.open(key)).match("/catalogue-v21");if(item)return await item.json()}catch{}
+ try{const item=await (await caches.open(key)).match("/catalogue-v22");if(item)return await item.json()}catch{}
  return JSON.parse(localStorage.getItem(key)??"null");
 }
 async function save(value:unknown){
  const text=JSON.stringify(value);
- try{await (await caches.open(key)).put("/catalogue-v21",new Response(text));return}catch{}
+ try{await (await caches.open(key)).put("/catalogue-v22",new Response(text));return}catch{}
  localStorage.setItem(key,text);
 }
 export async function syncSky(apply:(c:SkyCatalogue)=>void,force=false,approved=""){
