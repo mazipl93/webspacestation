@@ -20,3 +20,17 @@ test("cache keys have unambiguous bounded serialization", () => {
   assert.equal(publicCacheKey([]), null);
   assert.match(publicCacheKey(["article","m31"])!, /^https:\/\/webspacestation\.pl\/__wss_data_cache\/v1\//);
 });
+
+import { readPublicOnceMore } from "./public-read";
+test("retries one transient read but never a missing record or an unknown failure", async () => {
+  let n = 0;
+  assert.equal(await readPublicOnceMore(async () => {
+    if (++n === 1) throw {code: "ECONNRESET"};
+    return 17;
+  }), 17);
+  for (const [code, expected] of [["P1017", 2], ["P2025", 1], ["unknown", 1]] as const) {
+    n = 0;
+    await assert.rejects(readPublicOnceMore(async () => { n++; throw {code}; }));
+    assert.equal(n, expected);
+  }
+});

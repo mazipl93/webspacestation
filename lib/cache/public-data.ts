@@ -1,3 +1,4 @@
+import { readPublicOnceMore } from "./public-read";
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { nonEmptyPublicData, publicCacheKey } from "./public-data-codec";
@@ -37,7 +38,7 @@ export async function publicData<T>(
     }
   } catch { /* Treat unavailable or malformed cache entries as misses. */ }
 
-  const result = await read();
+  const result = await readPublicOnceMore(read);
   try {
     if (cache && (options.shouldStore ?? nonEmptyPublicData)(result)) {
       const json = JSON.stringify(result);

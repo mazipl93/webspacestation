@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
     if (process.env.VERCEL_ENV === "preview") return [{source:"/:path*",headers:robots}];
     return [
       {source:"/:path*",missing:[{type:"host" as const,value:"webspacestation\\.pl"}],headers:robots},
-      ...["/admin/:path*","/api/:path*","/login","/obserwatorium"].map(source=>({source,headers:robots})),
+      ...["/admin/:path*","/api/:path*","/login"].map(source=>({source,headers:robots})),
     ];
   },
   async redirects() {

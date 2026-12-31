@@ -29,6 +29,12 @@ export type OgPageEntry = {
 };
 
 export const OG_PAGE_REGISTRY: Record<string, OgPageEntry> = {
+  observatory: {
+    id: "observatory", path: "/obserwatorium",
+    headline: "WSS Observatory",
+    subtitle: "Planetarium online · gwiazdy, planety i księżyce na mapie nieba",
+    alt: "WSS Observatory · interaktywna mapa nieba", backgroundImage: "/og/home-cover.jpg",
+  },
   home: {
     id: "home",
     path: "/",
@@ -455,7 +461,7 @@ export function getOgPageByPath(path: string): OgPageEntry | undefined {
 
 /** Absolute URL to dynamic OG image (1200×630 WebP/JPEG). */
 export function getPageOgImageUrl(pageId: string): string {
-  return `${getSiteUrl()}/og/${pageId}`;
+  return `${getSiteUrl()}/social/${pageId}.jpg`;
 }
 
 export function resolvePageOgImage(path: string): {

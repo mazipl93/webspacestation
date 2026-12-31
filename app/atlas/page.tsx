@@ -20,7 +20,10 @@ function catalogueHref(raw:string,category:string,page:number){
 }
 export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const {raw,category,page}=filters(await searchParams);
- return {title:"Katalog obiektów Atlasu Wszechświata",alternates:{canonical:catalogueHref(raw,category,page)},...(raw?{robots:{index:false,follow:true}}:{})};
+ const url=catalogueHref(raw,category,page);
+ const title="Katalog obiektów Atlasu Wszechświata";
+ const description="Wyszukaj w Atlasie kosmosu gwiazdy, planety, galaktyki i mgławice. Poznaj ich położenie, parametry i zdjęcia.";
+ return {title,description,openGraph:{title,description,url,images:["/social/home.jpg"],locale:"pl_PL",type:"website"},alternates:{canonical:url},...(raw?{robots:{index:false,follow:true}}:{})};
 }
 export default async function AtlasCatalogue({searchParams}:Props){
  const {raw,category,page,terms}=filters(await searchParams);

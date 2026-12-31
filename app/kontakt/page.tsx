@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Kontakt",
   description:
     "Skontaktuj się z Web Space Station — sprawy redakcyjne, techniczne i RODO.",
+  openGraph: { title: "Kontakt",
+  description:
+    "Skontaktuj się z Web Space Station — sprawy redakcyjne, techniczne i RODO.", url: "/kontakt", type: "website", locale: "pl_PL", images: ["/social/home.jpg"] },
   alternates: { canonical: `${getSiteUrl()}/kontakt` },
 };
 
