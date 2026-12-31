@@ -1,0 +1,32 @@
+name: Publish signed Observatory alpha 34
+on:
+  push:
+    branches: [release/observatory-alpha34]
+    paths: [.github/workflows/publish-alpha34.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/alpha34
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: WSS-Observatory-alpha34-unsigned
+          run-id: 53025609100
+          github-token: ${{ github.token }}
+      - name: Restore public signed ZIP headers and verify both file hashes
+        run: |
+          cp .github/alpha34/headers.b64 .
+          python3 .github/alpha34/apply.py
+          "$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)" verify --print-certs WSS-Observatory-3.0-alpha.34.apk
+      - name: Publish verified test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create observatory-3.0-alpha.34 WSS-Observatory-3.0-alpha.34.apk --target faee304a63c45e6499a8f9cfe9441b7872455a51 --prerelease --title 'WSS Observatory 3.0 ALPHA.34' --notes 'Android 8+. Rozszerzona lista miejscowości offline i pozycje 16 księżyców do końca 2027 roku. Wersja testowa. Kompas i sterowanie montażem wymagają weryfikacji na sprzęcie. SHA-256 14bbe75b7524bab7673a164eba9f2d4d2bfcee86cbabe87d7ee7c03d980f1298'
+
