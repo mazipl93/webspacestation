@@ -1,0 +1,26 @@
+name: Prepare WSS sky data
+on:
+  push:
+    branches: [data/observatory-34]
+    paths: [.github/workflows/sky-data34.yml]
+permissions:
+  contents: write
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in cities500.zip PL.zip admin1CodesASCII.txt; do
+            curl -fsSL --retry 3 "https://download.geonames.org/export/dump/$f" -o "/tmp/$f"
+          done
+          node scripts/expand-places.mjs
+          mkdir /tmp/jpl
+          python3 scripts/extend-horizons.py /tmp/jpl
+          sha256sum public/observatory-moons/2026-27.bin
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add -f public/planetarium/locations public/observatory-moons/2026-27.bin
+          git commit -m 'Expand GeoNames places and JPL Horizons moon tables through 2027'
+          git push origin HEAD:refs/heads/data/observatory-34
