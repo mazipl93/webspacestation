@@ -7,9 +7,9 @@ export const metadata: Metadata = {
   description: "Bezpłatne planetarium WSS Observatory. Pobierz testową wersję alpha na Androida. Wersja iOS w przygotowaniu.",
 };
 
-const version = "3.0-alpha.23";
-const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.23/WSS-Observatory-3.0-alpha.23.apk";
-const sha256 = "88fa9a9f1b7f4de04f2736fac65628fe04d464172af5e2bd41d04ffe4221df90";
+const version = "3.0-alpha.33";
+const apk = "https://github.com/mazipl93/webspacestation/releases/download/observatory-3.0-alpha.33/WSS-Observatory-3.0-alpha.33.apk";
+const sha256 = "8a6868f5608816fa3b9c20fe6e142dd8ee988ce1dad006f1439e3ea4dc4ca591";
 
 export default function AppDownloadPage() {
   return (
@@ -62,14 +62,14 @@ export default function AppDownloadPage() {
           <div className="eyebrow">Mobilne obserwatorium · WSS</div>
           <h1>WSS <span>Observatory.</span></h1>
           <p className="intro">Odkrywaj nocne niebo z telefonu. Poznawaj gwiazdy, planety i obiekty głębokiego kosmosu, przeglądaj fotografie astronomiczne i sprawdzaj pozycje obiektów na interaktywnej mapie nieba.</p>
-          <div className="status">WCZESNY DOSTĘP / ALPHA 23</div>
+          <div className="status">WCZESNY DOSTĘP / ALPHA 33</div>
         </section>
         <section className="grid" aria-label="Wybierz platformę">
           <article className="platform">
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 19a11 11 0 0 1 22 0v5H5zM10 10 7 5m15 5 3-5"/><circle cx="11" cy="16" r="1" fill="currentColor"/><circle cx="21" cy="16" r="1" fill="currentColor"/></svg>
             <h2>Android</h2>
             <p>Bezpłatna wersja testowa. Instalator APK do pobrania bezpośrednio, poza Google Play.</p>
-            <div className="meta">{version} · 40,4 MB · Android 8.0+ (minimum techniczne)</div>
+            <div className="meta">{version} · 83,3 MB · Android 8.0+ (minimum techniczne)</div>
             <a className="button" href={apk}>Pobierz APK na Androida ↓</a>
           </article>
           <article className="platform ios">
@@ -81,7 +81,11 @@ export default function AppDownloadPage() {
           </article>
         </section>
         <aside className="notice" aria-label="Informacje o wersji alpha">
-          <h2>Ważne: aplikacja jest w trakcie rozwoju</h2>
+          <h2>Pierwsze kroki w ALPHA.33</h2>
+          <p>Wybierz miejsce obserwacji. Przewodnik w ośmiu krokach pokaże Ci, jak poruszać się po niebie, szukać obiektów i zmieniać czas. Możesz go pominąć i wrócić do niego w menu <strong>Ustawienia → Przewodnik</strong>.</p>
+          <p>Mapa obejmuje 500 000 gwiazd. W sekcji „Odkrywaj” znajdziesz też planety i księżyce. Pozycje części księżyców są dostępne tylko w zakresie dat zapisanym w aplikacji.</p>
+          <h2>Wersja testowa</h2>
+          <p>Kompas zależy od czujników telefonu. Sterowanie teleskopem jest eksperymentalne. Do testów używaj symulatora ASCOM Alpaca.</p>
           <p>Udostępniamy wczesną wersję ALPHA do dobrowolnych testów. Mogą występować błędy, spadki wydajności, problemy z kompatybilnością, niepełne dane astronomiczne lub utrata lokalnych ustawień. Funkcje i wygląd mogą zmienić się bez uprzedzenia.</p>
           <p>Aplikacja ma charakter edukacyjny i obserwacyjny. Nie należy używać jej do nawigacji ani działań, w których błędne wskazanie może zagrozić zdrowiu, bezpieczeństwu lub mieniu. Nie gwarantujemy nieprzerwanej dostępności ani dokładności danych. Informacja ta nie ogranicza praw użytkownika wynikających z obowiązujących przepisów.</p>
         </aside>
