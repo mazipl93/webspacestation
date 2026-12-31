@@ -47,3 +47,15 @@ test("JPL positions are bounded, usable in both hemispheres, all moons illustrat
   assert.deepEqual(outerMoons(new Date("2028-01-01"),loc),[]);
  }
 });
+test("JPL extension covers 2027 without extrapolation",()=>{
+ const bytes=Uint8Array.from(readFileSync("public/observatory-moons/2026-27.bin"));
+ loadTables(bytes.buffer);
+ const site={lat:54.35,lon:18.65};
+ for(const date of ["2027-02-01","2027-07-20","2027-12-31T23:59:59Z"]){
+  const found=outerMoons(new Date(date),site);
+  assert.equal(found.length,16);
+  assert.ok(found.every(m=>Number.isFinite(m.alt)&&Number.isFinite(m.az)));
+ }
+ assert.throws(()=>loadTables(bytes.buffer.slice(0,-8)));
+ assert.equal(outerMoons(new Date("2028-01-03"),site).length,0);
+});

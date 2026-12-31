@@ -720,3 +720,11 @@
 .object[data-object=sgr]:has(.radioInset){outline:none;box-shadow:none;background:none}
 
 .solarMonitor{position:absolute;top:calc(95px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;z-index:5;white-space:nowrap;font:11px/1.5 system-ui;color:#ffdfa4;background:#09101cda;border:1px solid #ffc76644;border-radius:20px;padding:4px 11px}
+
+.placeSearch{padding:14px;display:grid;gap:8px;color:#d5e0ed;font-size:14px}
+.placeSearch label,.placeSearch form{display:grid;gap:8px}
+.placeSearch input{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;background:#0b1521;color:#fff;border:1px solid #53677d;border-radius:9px;padding:12px}
+.placeSearch summary{cursor:pointer;padding:12px 0;color:#f5cf9f}
+.placeSearch small{color:#abc0d6;line-height:1.55}
+.placeSearch a{color:inherit;text-decoration:underline}
+.placeSearch button:disabled{opacity:.6}
