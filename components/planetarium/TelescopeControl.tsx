@@ -11,6 +11,7 @@ type Props={onNow:()=>void;open:boolean;ctx:MountContext;close:()=>void;onSnapsh
 export default function TelescopeControl(p:Props){
 
  const [mode,setMode]=useState<MountMode>("demo"),[host,setHost]=useState(""),[port,setPort]=useState("32323"),[device,setDevice]=useState("0"),[consent,setConsent]=useState(false),[snapshot,setSnapshot]=useState<MountState|null>(null),[connected,setConnected]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[log,setLog]=useState<string[]>([]);
+ const [commandError,setCommandError]=useState("");
  const driver=useRef<MountDriver|null>(null),ctx=useRef(p.ctx),session=useRef(0),working=useRef(false),polling=useRef(false),active=useRef(true),state=useRef<MountState|null>(null),mounted=useRef(false),notify=useRef(p.onSnapshot),notifySampler=useRef(p.onSampler),frameContext=useRef<MountContext|null>(null);
  ctx.current=p.ctx;notify.current=p.onSnapshot;notifySampler.current=p.onSampler;
  function currentContext(){const f=frameContext.current,c=ctx.current;return f&&Math.abs(f.lat-c.lat)<1e-8&&Math.abs(f.lon-c.lon)<1e-8&&f.speed===c.speed&&f.time!==null&&c.time!==null&&Math.abs(f.time-c.time)<=Math.max(1500,Math.abs(c.speed)*200)?{...c,time:f.time,basis:f.basis}:c}
@@ -23,7 +24,7 @@ export default function TelescopeControl(p:Props){
    Promise.resolve().then(task).then(v=>{window.clearTimeout(timer);resolve(v)},e=>{window.clearTimeout(timer);reject(e)});
   });
  }
- function disconnect(){session.current++;driver.current=null;notifySampler.current(null);frameContext.current=null;working.current=false;setBusy(false);setConnected(false);publish(null);setConsent(false);setError("");report("Rozłączono")}
+ function disconnect(){setCommandError("");session.current++;driver.current=null;notifySampler.current(null);frameContext.current=null;working.current=false;setBusy(false);setConnected(false);publish(null);setConsent(false);setError("");report("Rozłączono")}
  async function poll(){
   const d=driver.current,id=session.current;if(!d||working.current||polling.current||!active.current)return;polling.current=true;
   try{const value=await d.read(d.sample?currentContext():ctx.current);if(mounted.current&&id===session.current&&active.current&&!working.current){publish(value);setError("")}}
@@ -70,7 +71,7 @@ export default function TelescopeControl(p:Props){
  }
  async function command(k:"goto"|"track"|"abort"|"park"|"unpark"){
   const d=driver.current,v=state.current;if(!d||!v||!v.control||working.current||!active.current)return;
-  const id=++session.current;working.current=true;setBusy(true);setError("");
+  const id=++session.current;working.current=true;setBusy(true);setError("");setCommandError("");
   const commandContext=d.sample?currentContext():ctx.current;
   try{
    if(k==="goto"){if(Date.now()-v.at>6000)throw Error("stale");const block=targetBlock(commandContext,v);if(block)throw Error(block);await d.goto(commandContext,()=>{
@@ -87,7 +88,7 @@ export default function TelescopeControl(p:Props){
    if(k==="unpark")await d.unpark();
    if(id!==session.current||!active.current)return;
    const fresh=await d.read(d.sample?currentContext():ctx.current);if(id!==session.current||!active.current)return;publish(fresh);report(k==="goto"?"GoTo":k==="abort"?"Stop":k);
-  }catch(e){if(id===session.current){publish(null);setError(errorText(e));report(errorText(e))}}
+  }catch(e){if(id===session.current){publish(null);setCommandError(errorText(e));report(errorText(e))}}
   finally{if(id===session.current){working.current=false;setBusy(false)}}
  }
  const block=snapshot?targetBlock(p.ctx,snapshot):"readonly";
@@ -97,14 +98,15 @@ export default function TelescopeControl(p:Props){
  const age=snapshot?Date.now()-snapshot.at:0;
  const stale=age>3000||age<0;
  const errorArcsec=snapshot&&snapshot.mode!=="demo"&&snapshot.mode!=="synscan"&&target?(projectMount(snapshot,p.ctx)?axisError(snapshot,target,p.ctx):null):snapshot&&reference&&(snapshot.mode==="demo"||snapshot.lat!==null&&snapshot.lon!==null)?angularDistance(snapshot.az,snapshot.alt,reference.az,reference.alt)*3600:null;
- const reasons:Record<string,string>={target:"Wybierz gwiazdę, planetę, księżyc lub obiekt głębokiego nieba z dostępną pozycją.",horizon:"Cel poniżej bezpiecznej wysokości 5°.",sun:"Cel zbyt blisko Słońca (minimum 30°).",parked:"Montaż zaparkowany.",slewing:"Montaż jest w ruchu.",readonly:"Fizyczny montaż: tylko odczyt.",time:"Ustaw czas rzeczywisty i tempo 1×.",site:"Ustaw tę samą lokalizację w symulatorze i WSS.",frame:"Nieobsługiwany układ współrzędnych.",tracking:"Najpierw włącz śledzenie.",stale:"Nieaktualne dane montażu."};
+ const reasons:Record<string,string>={noSlew:"Sterownik nie obsługuje asynchronicznego GoTo. W OmniSim włącz Equatorial Asynchronous i połącz ponownie.",target:"Wybierz gwiazdę, planetę, księżyc lub obiekt głębokiego nieba z dostępną pozycją.",horizon:"Cel poniżej bezpiecznej wysokości 5°.",sun:"Cel zbyt blisko Słońca (minimum 30°).",parked:"Montaż zaparkowany.",slewing:"Montaż jest w ruchu.",readonly:"Fizyczny montaż: tylko odczyt.",time:"Ustaw czas rzeczywisty i tempo 1×.",site:"Ustaw tę samą lokalizację w symulatorze i WSS.",frame:"Nieobsługiwany układ współrzędnych.",tracking:"Najpierw włącz śledzenie.",stale:"Nieaktualne dane montażu."};
  if(!p.open)return null;
  return <section className={s.telescopePanel} role="region" aria-label={"Teleskop"}>
  <header className={s.telescopeHeader}><Telescope size={25}/><div><small>WSS / TELESCOPE CONTROL</small><h2>{"Teleskop"}</h2></div><button type="button" onClick={p.close} aria-label={"Zamknij teleskop"}><X size={23}/></button></header>
  <div className={s.telescopeBody}>
  <p className={s.telescopeNotice}>{"Sterowanie działa tylko w symulatorach. Z fizycznego montażu możesz odczytać położenie."}</p>
  {!connected?<><label>{"Tryb połączenia"}<select aria-label={"Tryb połączenia"} value={mode} disabled={busy} onChange={e=>{const m=e.target.value as MountMode;setMode(m);setPort("32323");setConsent(false);setError("")}}><option value="demo">{"Wirtualny teleskop (offline)"}</option><option value="alpaca-sim">{"ASCOM Alpaca – symulator"}</option><option value="alpaca">{"ASCOM Alpaca – odczyt"}</option></select></label>
- {mode!=="demo"&&<><p>{"Wpisz lokalny adres IPv4 serwera w tej samej sieci."}</p><div className={s.telescopeFields}><label>IP<input aria-label="IP" value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.10" disabled={busy} autoComplete="off"/></label><label>{"Port"}<input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" disabled={busy}/></label>{mode!=="synscan"&&<label>{"Urządzenie"}<input value={device} onChange={e=>setDevice(e.target.value)} inputMode="numeric" disabled={busy}/></label>}</div>
+ {mode==="alpaca"&&<p>{"HEQ5 i inne montaże ASCOM · Uruchom sterownik i ASCOM Remote na komputerze. Użyj adresu i portu serwera Alpaca."}</p>}
+  {mode!=="demo"&&<><p>{"Wpisz lokalny adres IPv4 serwera w tej samej sieci."}</p><div className={s.telescopeFields}><label>IP<input aria-label="IP" value={host} onChange={e=>setHost(e.target.value)} placeholder="192.168.1.10" disabled={busy} autoComplete="off"/></label><label>{"Port"}<input value={port} onChange={e=>setPort(e.target.value)} inputMode="numeric" disabled={busy}/></label>{mode!=="synscan"&&<label>{"Urządzenie"}<input value={device} onChange={e=>setDevice(e.target.value)} inputMode="numeric" disabled={busy}/></label>}</div>
 
  {<p>{"Przeglądarka łączy się bezpośrednio z serwerem. Obsługa ruchu tylko w OmniSim. Zmiana karty rozłącza panel. Montaż może nadal pracować."}</p>}
  {mode==="alpaca-sim"&&<label className={s.telescopeCheck}><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>{"Potwierdzam: wyłącznie symulator, bez fizycznego sprzętu."}</label>}</>}
@@ -112,8 +114,10 @@ export default function TelescopeControl(p:Props){
  {busy&&<button type="button" onClick={disconnect}>{"Anuluj"}</button>}
 
  </>:<><div className={s.telescopeConnected}><strong>{snapshot?.name??"Utrata danych"}</strong><span>{snapshot?"Połączono":"Sprawdzanie połączenia"}</span><button type="button" disabled={busy} onClick={disconnect}>{"Rozłącz"}</button></div>
- {snapshot&&<><div className={s.telescopeTelemetry}><div><small>RA</small><strong>{snapshot.ra.toFixed(7)} h</strong></div><div><small>Dec</small><strong>{snapshot.dec.toFixed(6)}°</strong></div><div><small>Az</small><strong>{snapshot.az.toFixed(2)}°</strong></div><div><small>Alt</small><strong>{snapshot.alt.toFixed(2)}°</strong></div></div><p>{snapshot.frame===2?"J2000":snapshot.frame===1?"Topocentryczny":"Układ nieznany"} · {snapshot.parked?"Zaparkowany":snapshot.slewing?"Ruch GoTo":snapshot.tracking?"Śledzenie":"Zatrzymany"}</p>
+ {snapshot&&<><div className={s.telescopeTelemetry}><div><small>RA</small><strong>{snapshot.ra.toFixed(7)} h</strong></div><div><small>Dec</small><strong>{snapshot.dec.toFixed(6)}°</strong></div><div><small>Az</small><strong>{snapshot.az.toFixed(2)}°</strong></div><div><small>Alt</small><strong>{snapshot.alt.toFixed(2)}°</strong></div></div><p>{snapshot.frame===2?"J2000":snapshot.frame===1?"Topocentryczny":"Układ nieznany"} · {snapshot.parkUnknown?"Stan parkowania nieznany":snapshot.parked?"Zaparkowany":snapshot.slewing?"Ruch GoTo":snapshot.tracking?"Śledzenie":"Zatrzymany"}</p>
  {snapshot.mode!=="demo"&&<>
+ <p>{snapshot.mode==="synscan"?"SynScan":"ASCOM Alpaca"} · {snapshot.frame===1?"EQD":snapshot.frame===2?"J2000":"ASCOM "+snapshot.frame} · {snapshot.control?"Symulator":"Tylko odczyt"}</p>
+ {block==="site"&&<p role="status">WSS {p.ctx.lat.toFixed(4)}°, {p.ctx.lon.toFixed(4)}° · Δ {Math.abs((snapshot.lat??0)-p.ctx.lat).toFixed(3)}°, {Math.abs((((snapshot.lon??0)-p.ctx.lon+540)%360)-180).toFixed(3)}°</p>}
  <p>{snapshot.lat!==null&&snapshot.lon!==null&&<>{"Montaż"} {snapshot.lat.toFixed(5)}°, {snapshot.lon.toFixed(5)}° · </>}
  {stale?reasons.stale:"Wiek pomiaru"+" "+(age/1000).toFixed(2)+" s"}
  {snapshot.span!==undefined&&<> · {"Odczyt osi"} {snapshot.span} ms</>}</p>
@@ -124,6 +128,7 @@ export default function TelescopeControl(p:Props){
  <div className={s.telescopeTarget}>{target?.movingId&&<span>{"Jednorazowe GoTo. Tempo śledzenia pozostaje bez zmian."}</span>}<small>{"Wybrany cel"}</small><strong>{p.ctx.target?.name??"Brak – wybierz obiekt na niebie"}</strong>{p.ctx.target&&<span>{p.ctx.target.alt.toFixed(1)}° Alt · {p.ctx.target.az.toFixed(1)}° Az</span>}{errorArcsec!==null&&<span data-pointing-error={errorArcsec.toFixed(6)}>{snapshot.mode==="demo"?"Odchylenie symulowane":"Odchylenie orientacyjne"}: {errorArcsec.toFixed(2)}″</span>}</div>
  {snapshot.control?<><button type="button" className={s.telescopePrimary} disabled={busy||!!block} onClick={()=>void command("goto")}><Crosshair size={20}/> {"Skieruj na obiekt – GoTo"}</button>{block&&<p>{reasons[block]??block}</p>}<div className={s.telescopeActions}><button type="button" disabled={busy||!snapshot.canTrack||snapshot.parked||snapshot.slewing} onClick={()=>void command("track")}>{snapshot.tracking?<Pause size={18}/>:<Play size={18}/>} {snapshot.tracking?"Wyłącz śledzenie":"Włącz śledzenie"}</button><button type="button" className={s.telescopeStop} disabled={busy} onClick={()=>void command("abort")}><Square size={18}/> {"Zatrzymaj"}</button><button type="button" disabled={busy||!(snapshot.parked?snapshot.canUnpark:snapshot.canPark)} onClick={()=>void command(snapshot.parked?"unpark":"park")}><House size={18}/> {snapshot.parked?"Odparkuj":"Parkuj"}</button></div></>:<p className={s.telescopeNotice}>{"Tryb odczytu. Wszelkie ruchy i zatrzymanie wykonuj w aplikacji producenta lub pilotem. WSS nie steruje silnikami fizycznego sprzętu."}</p>}</>}
  {!snapshot&&<button type="button" onClick={()=>void poll()} disabled={busy}><RefreshCw size={17}/> {"Ponów odczyt"}</button>}</>}
+ {commandError&&<p role="alert" className={s.telescopeError}>{reasons[commandError]??commandError} <button type="button" onClick={()=>setCommandError("")}>{"Zamknij"}</button></p>}
  {error&&<p role="alert" className={s.telescopeError}>{reasons[error]??error}</p>}
  <details open={busy||!!error||undefined}><summary>{"Diagnostyka"}</summary>{log.length?log.map((l,i)=><p key={i}>{l}</p>):<p>{"Brak zdarzeń"}</p>}</details>
  <p className={s.telescopeFoot}>{"Zamknięcie panelu nie rozłącza montażu. Dane są odczytywane tylko przy aktywnej aplikacji. "}</p>

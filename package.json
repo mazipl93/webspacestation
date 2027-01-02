@@ -57,7 +57,7 @@
     "planetarium:stars": "node scripts/prepare-star-pages.mjs",
     "observatory:lab": "node scripts/observatory-lab.mjs",
     "observatory:lab:build": "node scripts/observatory-lab.mjs --build-only",
-    "test:observatory-all": "node --import tsx --test lib/planetarium/*.test.ts lib/planetarium/engine/*.test.ts",
+    "test:observatory-all": "node --import tsx --test lib/planetarium/*.test.ts lib/planetarium/engine/*.test.ts lib/planetarium/telescope/*.test.ts",
     "observatory:check": "npm run type-check && npm run test:observatory-all && npm run observatory:lab:build && npm run observatory:mobile:build",
     "observatory:mobile": "node scripts/observatory-lab.mjs --mobile",
     "observatory:mobile:build": "node scripts/observatory-lab.mjs --mobile --build-only",

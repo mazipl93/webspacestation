@@ -2,7 +2,7 @@
 export type MountMode="demo"|"alpaca"|"alpaca-sim"|"synscan";
 export type MountTarget={movingId?:string;name:string;ra:number;dec:number;raDate:number;decDate:number;az:number;alt:number};
 export type MountContext={time:number|null;speed:number;lat:number;lon:number;sunAlt:number;sunAz:number;target:MountTarget|null;basis?:import('../star-transform').Vec3[]};
-export type MountState={rate?:number|null;span?:number;mode:MountMode;name:string;at:number;skyTime?:number|null;ra:number;dec:number;az:number;alt:number;tracking:boolean;slewing:boolean;parked:boolean;frame:number;lat:number|null;lon:number|null;control:boolean;canSlew:boolean;canTrack:boolean;canPark:boolean;canUnpark:boolean};
+export type MountState={rate?:number|null;span?:number;mode:MountMode;name:string;at:number;skyTime?:number|null;ra:number;dec:number;az:number;alt:number;tracking:boolean;slewing:boolean;parked:boolean;parkUnknown?:boolean;frame:number;lat:number|null;lon:number|null;control:boolean;canSlew:boolean;canTrack:boolean;canPark:boolean;canUnpark:boolean};
 export type Endpoint={host:string;port:number;device:number};
 export type Request=Endpoint&{protocol:"alpaca"|"synscan";member:string;method:"GET"|"PUT";args:Record<string,string|number|boolean>;simulator:boolean};
 export type Transport=(req:Request)=>Promise<string>;
