@@ -71,7 +71,7 @@ public class WssTelescope extends Plugin {
   if(member.equals("tracking")||member.equals("connected")){String key=member.equals("tracking")?"Tracking":"Connected";if(args==null||!(args.get(key) instanceof Boolean))throw new IOException("Invalid boolean");return key+"="+args.getBoolean(key);}
   return "";
  }
- private static boolean simName(String name){return name!=null&&(name.toLowerCase(Locale.ROOT).matches(".*\\bsimulator\\b.*")||name.toLowerCase(Locale.ROOT).contains("alpaca telescope sim"));}
+ private static boolean simName(String name){return "Alpaca Telescope Simulator".equals(name);}
  @PluginMethod public void request(PluginCall c){
   if(!lan()){c.reject("Local network permission required");return;}
   pool.execute(()->{try{
@@ -80,7 +80,7 @@ public class WssTelescope extends Plugin {
    if("alpaca".equals(protocol)){
     if("GET".equals(method)&&GET.contains(member))body=http(host,port,device,member,method,"");
     else if("PUT".equals(method)&&PUT.contains(member)&&Boolean.TRUE.equals(c.getBoolean("simulator",false))){
-     // Physical mount writes are not enabled in ALPHA.27, even if a caller bypasses the UI.
+     // Physical mount writes are not enabled in this build, even if a caller bypasses the UI.
      JSONObject info=new JSONObject(http(host,port,device,"name","GET",""));
      if(info.optInt("ErrorNumber",-1)!=0||!simName(info.optString("Value")))throw new IOException("Only an explicitly selected simulator can receive motion commands.");
      body=http(host,port,device,member,method,form(member,c.getObject("args")));

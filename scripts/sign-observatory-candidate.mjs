@@ -1,3 +1,4 @@
+import release from "../observatory-version.json" with {type:"json"};
 // Run locally with the owner's existing WSS signing key. Never send or store a password.
 // Usage: node scripts/sign-observatory-candidate.mjs unsigned.apk /private/key.jks alias output.apk
 import {spawnSync} from "node:child_process";
@@ -23,7 +24,7 @@ function call(name,args,interactive=false){
 }
 function metadata(file){
  const badging=call("aapt",["dump","badging",file]);
- if(!/^package: name='pl\.webspacestation\.observatory' versionCode='26' versionName='3\.0-alpha\.33'/m.test(badging)||!/^sdkVersion:'26'/m.test(badging))throw Error("Unexpected package ID, version or minimum SDK");
+ if(!badging.startsWith(`package: name='pl.webspacestation.observatory' versionCode='${release.code}' versionName='${release.name}'`)||!/^sdkVersion:'26'/m.test(badging))throw Error("Unexpected package ID, version or minimum SDK");
 }
 metadata(input);
 const dir=mkdtempSync(path.join(path.dirname(path.resolve(output)),".wss-sign-"));
