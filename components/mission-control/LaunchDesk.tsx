@@ -1,3 +1,6 @@
+"use client";
+import {useEffect,useState} from "react";
+import {pickPrimaryLaunch} from "@/lib/ops/launch-phase";
 import Link from "next/link";
 import {ArrowUpRight,MapPin} from "lucide-react";
 import LaunchCountdown from "@/components/discover/LaunchCountdown";
@@ -11,6 +14,30 @@ function MissionLinks({launch,article}:{launch:OpsLaunch;article?:LaunchWssArtic
  return <div className={css.links}>{launch.detailUrl&&<a href={launch.detailUrl} target="_blank" rel="noreferrer">Szczegóły misji <ArrowUpRight size={15}/></a>}{article&&<Link href={article.href}>Czytaj w WSS <ArrowUpRight size={15}/></Link>}</div>
 }
 export default function LaunchDesk({launches,recent,primary,articleLinks,updatedAt,live}:{launches:OpsLaunch[];recent:OpsLaunch[];primary:OpsLaunch|null;articleLinks:Map<string,LaunchWssArticleLink>;updatedAt:string;live:boolean}){
+ const [data,setData] = useState<{upcoming:OpsLaunch[];recent:OpsLaunch[];fetchedAt:string}|null>(null);
+ useEffect(()=>{
+   let active=true;
+   const refresh=async()=>{
+     if(document.hidden)return;
+     try {
+       const response=await fetch("/api/ops/launch-schedule",{signal:AbortSignal.timeout(26000)});
+       if(!response.ok)return;
+       const next=await response.json();
+       if(active && Array.isArray(next.upcoming) && next.upcoming.length && Array.isArray(next.recent) && Number.isFinite(Date.parse(next.fetchedAt)))setData(next);
+     } catch { /* Keep the last confirmed schedule. */ }
+   };
+   void refresh();
+   const timer=setInterval(refresh,1800000);
+   document.addEventListener("visibilitychange",refresh);
+   return ()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",refresh)};
+ },[]);
+ if(data){
+   launches=data.upcoming;
+   recent=data.recent;
+   primary=pickPrimaryLaunch(launches);
+   updatedAt=data.fetchedAt;
+   live=true;
+ }
  const others=launches.filter(l=>l.id!==primary?.id);
  return <>
  <div className={css.dataLine}><span>Harmonogram / Launch Library 2</span><span>{live?"Dane z ostatniego pobrania":"Zapisane dane / brak potwierdzenia świeżości"} · {date(updatedAt)}</span></div>
