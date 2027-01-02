@@ -4,6 +4,7 @@ import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   ...downloadMetadata,
+  openGraph: { title: downloadMetadata.title as string, description: downloadMetadata.description ?? undefined, url: "/apk", type: "website", locale: "pl_PL", images: ["/social/home.jpg"] },
   alternates: { canonical: getSiteUrl() + "/apk" },
 };
 

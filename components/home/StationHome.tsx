@@ -109,7 +109,7 @@ function AtlasCarousel({objects}: {objects: HomeAtlasObject[]}) {
       </div>
       {lead.image&&<PhotoExplorer key={lead.slug} photo={lead.image.url} title={lead.name} credit={lead.image.credit} caption={lead.summary} onOpenChange={setViewerOpen}/>}
       <div key={lead.slug+"-body"} className={`${css.atlasBody} ${css.slideBody}`}><p className={css.eyebrow}>{ATLAS_CATEGORIES[lead.category]}</p>
-      <h1 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h1>
+      <h2 className={orbit.atlasTitle}><Link href={atlasHref(lead)}>{lead.name}</Link></h2>
       <p className={css.deck}>{lead.summary}</p><Link className={css.read} href={atlasHref(lead)}>Poznaj obiekt <ArrowRight size={17}/></Link>
       </div>
       <div className={css.slideFoot}>{lead.image&&<a href={lead.image.sourceUrl}>{lead.image.credit} · {lead.image.license}</a>}<span>{active+1} / {count}</span></div>

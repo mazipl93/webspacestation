@@ -19,6 +19,6 @@ export async function generateMetadata({params,searchParams}:Props):Promise<Meta
   const title = `${group.title} | Atlas kosmosu WSS`;
   const page=atlasPageNumber((await searchParams).page);
   const url = `${ATLAS_PATH}/${group.slug}`+(page>1?"?page="+page:"");
-  return {title:{absolute:title},description:group.description,alternates:{canonical:url},openGraph:{title,description:group.description,url,type:"website",locale:"pl_PL"}};
+  return {title:{absolute:title},description:group.description,alternates:{canonical:url},openGraph:{title,description:group.description,url,type:"website",locale:"pl_PL",images:["/social/home.jpg"]}};
 }
 export default async function AtlasGroupPage({params,searchParams}:Props) {return <AtlasView group={await resolve(params)} page={atlasPageNumber((await searchParams).page)}/>;}

@@ -29,7 +29,7 @@ def page(path):
     h,b=check(path)
     assert "text/html" in h.get("Content-Type",""),path
     noindex="noindex" in h.get("X-Robots-Tag","").lower()
-    assert noindex==(base==technical or path=="/obserwatorium"),("unexpected indexing header",base,path)
+    assert noindex==(base==technical),("unexpected indexing header",base,path)
     parser=Scripts();parser.feed(b.decode("utf-8","replace"))
     assert parser.paths,("missing scripts",path)
     paths=list(dict.fromkeys(src for src in parser.paths if src not in seen))

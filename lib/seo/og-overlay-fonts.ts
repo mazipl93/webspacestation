@@ -24,7 +24,13 @@ export function loadOgOverlayFonts(): Promise<Font[]> {
       fetchFont(INTER_REGULAR),
       fetchFont(INTER_SEMIBOLD),
       fetchFont(INTER_EXTRABOLD),
-    ]).then(([regular, semiBold, extraBold]) => [
+    ]).catch(async () => {
+      // Keep builds independent of the font CDN when it is unavailable.
+      const { readFile } = await import("node:fs/promises");
+      const data = await readFile("node_modules/next/dist/compiled/@vercel/og/noto-sans-v27-latin-regular.ttf");
+      const font = Uint8Array.from(data).buffer;
+      return [font, font, font];
+    }).then(([regular, semiBold, extraBold]) => [
       { name: "Inter", data: regular, weight: 400, style: "normal" },
       { name: "Inter", data: semiBold, weight: 600, style: "normal" },
       { name: "Inter", data: extraBold, weight: 800, style: "normal" },

@@ -31,7 +31,18 @@ const getPublished = cache(async (category:string,slug:string)=>{
 export async function generateMetadata({params}: Props): Promise<Metadata> {
   const {category,slug}=await params;
   const found=await getPublished(category,slug);
-  return found ? { title: found.draft.name, description: found.draft.summary, alternates:{canonical:`/atlas/${category}/${slug}`} } : {};
+  if (!found) return {};
+  const {draft} = found;
+  const title = draft.name;
+  const description = draft.summary;
+  const url = "/atlas/" + category + "/" + slug;
+  const image = atlasHeroImage(slug, draft.image)?.url || draft.image?.url || "/opengraph-image";
+  return {
+    title, description, alternates: {canonical: url},
+    openGraph: {title, description, url, type: "website", locale: "pl_PL",
+      siteName: "Web Space Station", images: [{url: image, alt: title}]},
+    twitter: {card: "summary_large_image", title, description, images: [image]},
+  };
 }
 
 export default async function AtlasObjectPage({params}: Props) {

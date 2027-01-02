@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { ArticleContentKind } from "@prisma/client";
 import { describe, it } from "node:test";
 import {
+  buildPagesSitemapEntries,
   buildSitemapIndexLocations,
   filterFreshNewsSitemapEntries,
   matchesFreshNewsSitemapCriteria,
@@ -14,6 +15,11 @@ import {
 } from "./sitemap-builders";
 
 describe("sitemap-builders", () => {
+  it("lists the public planetarium once and omits unknown modification dates", () => {
+    const pages = buildPagesSitemapEntries();
+    assert.equal(pages.filter(p => p.url === "https://webspacestation.pl/obserwatorium").length, 1);
+    assert.doesNotMatch(renderSitemapIndexXml(buildSitemapIndexLocations()), /<lastmod>/);
+  });
   it("builds index locations for pages, articles, news and Atlas", () => {
     assert.deepEqual(buildSitemapIndexLocations(), [
       "https://webspacestation.pl/sitemaps/pages.xml",

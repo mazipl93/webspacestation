@@ -27,11 +27,28 @@ const nextConfig: NextConfig = {
     if (process.env.VERCEL_ENV === "preview") return [{source:"/:path*",headers:robots}];
     return [
       {source:"/:path*",missing:[{type:"host" as const,value:"webspacestation\\.pl"}],headers:robots},
-      ...["/admin/:path*","/api/:path*","/login","/obserwatorium"].map(source=>({source,headers:robots})),
+      ...["/admin/:path*","/api/:path*","/login"].map(source=>({source,headers:robots})),
     ];
   },
   async redirects() {
     return [
+      { source: "/index.html", destination: "/", permanent: true },
+      { source: "/og/kalendarz", destination: "/social/starty.jpg", permanent: true },
+      {
+        source: "/aktualnosci/blue-origin-chce-wznowic-starty-new-glenn-do-konca-roku-f939bb61",
+        destination: "/aktualnosci/blue-origin-new-glenn-wznowienie-lotow-koniec-2026",
+        permanent: true,
+      },
+      {
+        source: "/aktualnosci/jwst-czarne-dziury-wczesny-wszechswiat-nowe-badanie",
+        destination: "/aktualnosci/jwst-czerwone-kropki-wczesny-wszechswiat-czarne-dziury",
+        permanent: true,
+      },
+      {
+        source: "/aktualnosci/roman-space-telescope-start-30-sierpnia-2026",
+        destination: "/aktualnosci/roman-space-telescope-nasa-start-2026-ciemna-energia-egzoplanety",
+        permanent: true,
+      },
       // Only redirect the page itself. /planetarium/* contains assets used by installed APKs.
       { source: "/planetarium", destination: "/obserwatorium", permanent: true },
       { source: "/aplikacja", destination: "/apk", permanent: true },

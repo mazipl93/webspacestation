@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Polityka prywatności",
   description:
     "Informacje o przetwarzaniu danych osobowych i plikach cookies w serwisie Web Space Station.",
+  openGraph: { title: "Polityka prywatności",
+  description:
+    "Informacje o przetwarzaniu danych osobowych i plikach cookies w serwisie Web Space Station.", url: "/polityka-prywatnosci", type: "website", locale: "pl_PL", images: ["/social/home.jpg"] },
   alternates: { canonical: `${getSiteUrl()}/polityka-prywatnosci` },
 };
 

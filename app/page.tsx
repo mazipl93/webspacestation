@@ -59,6 +59,7 @@ export default async function HomePage() {
     <>
       <Navbar home />
       <main className="relative z-[1]">
+        <h1 className="sr-only">Web Space Station · Astronomia, wiadomości kosmiczne i planetarium online</h1>
         <StationHome articles={allPublished.map(card)} atlasObjects={atlasObjects}
         />
       </main>

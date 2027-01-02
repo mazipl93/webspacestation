@@ -231,15 +231,15 @@ export function renderNewsUrlsetXml(entries: NewsSitemapEntry[]): string {
   ].join("\n");
 }
 
-export function renderSitemapIndexXml(locations: string[], lastmod = new Date()): string {
-  const stamp = lastmod.toISOString();
+export function renderSitemapIndexXml(locations: string[], lastmod?: Date): string {
+  const stamp = lastmod?.toISOString();
   const body = locations
     .map(
       (loc) =>
         [
           "  <sitemap>",
           `    <loc>${escapeXml(loc)}</loc>`,
-          `    <lastmod>${stamp}</lastmod>`,
+          ...(stamp ? [`    <lastmod>${stamp}</lastmod>`] : []),
           "  </sitemap>",
         ].join("\n"),
     )
