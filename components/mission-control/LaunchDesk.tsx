@@ -14,7 +14,7 @@ function MissionLinks({launch,article}:{launch:OpsLaunch;article?:LaunchWssArtic
  return <div className={css.links}>{launch.detailUrl&&<a href={launch.detailUrl} target="_blank" rel="noreferrer">Szczegóły misji <ArrowUpRight size={15}/></a>}{article&&<Link href={article.href}>Czytaj w WSS <ArrowUpRight size={15}/></Link>}</div>
 }
 export default function LaunchDesk({launches,recent,primary,articleLinks,updatedAt,live}:{launches:OpsLaunch[];recent:OpsLaunch[];primary:OpsLaunch|null;articleLinks:Map<string,LaunchWssArticleLink>;updatedAt:string;live:boolean}){
- const [data,setData] = useState<{upcoming:OpsLaunch[];recent:OpsLaunch[];fetchedAt:string}|null>(null);
+ const [data,setData] = useState<{upcoming:OpsLaunch[];recent:OpsLaunch[];fetchedAt:string;saved?:boolean}|null>(null);
  useEffect(()=>{
    let active=true;
    const refresh=async()=>{
@@ -36,7 +36,7 @@ export default function LaunchDesk({launches,recent,primary,articleLinks,updated
    recent=data.recent;
    primary=pickPrimaryLaunch(launches);
    updatedAt=data.fetchedAt;
-   live=true;
+   live=!data.saved;
  }
  const others=launches.filter(l=>l.id!==primary?.id);
  return <>
